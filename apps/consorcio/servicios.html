@@ -67,6 +67,10 @@ footer{text-align:center}
 .steps{margin:0;padding-left:20px;display:grid;gap:8px}
 .os{display:flex;gap:8px}
 .ico{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-radius:6px;font-weight:700}
+.clist{display:flex;gap:8px;flex-wrap:wrap}
+.cit{position:relative;width:52px;height:52px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;background:var(--surface);font-size:.75rem}
+.cit img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.cit .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--danger);font-weight:700;cursor:pointer;line-height:1;padding:0}
 .pay{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:16px;display:grid;gap:10px}
 .pay .alias{font-family:var(--f-display);font-size:1.35rem;font-weight:700;overflow-wrap:anywhere;user-select:all}
 .pay .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -102,7 +106,7 @@ footer{text-align:center}
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast" hidden></div>
 
-<script type="application/json" id="state">{"edificio":"Consorcio","actualizado":"2026-11-27","meses":[{"id":"2026-09","titulo":"Septiembre 2026","servicios":[{"id":"s1","concepto":"Prosegur","monto":204000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s2","concepto":"Prosegur","monto":337875,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s3","concepto":"Marino mantenimiento y reparación","monto":182100,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s4","concepto":"Fumigación","monto":19000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s5","concepto":"Seguro","monto":123378,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s6","concepto":"EPE (boleta de luz)","monto":576514,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s7","concepto":"Limpieza","monto":156000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s8","concepto":"Seguro limpieza ART","monto":63827,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s9","concepto":"Honorarios tareas administrativas","monto":120000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s10","concepto":"Ferretería y materiales","monto":225528,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s11","concepto":"Herrero","monto":197000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s12","concepto":"Mantenimiento edificio","monto":343000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s13","concepto":"Electricidad","monto":231262,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s14","concepto":"Plomero","monto":40000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s15","concepto":"Mano de obra y materiales gas","monto":1850000,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s16","concepto":"Tasa de ascensores","monto":0,"alias":"","pagado":false,"fecha":"","comp":null},{"id":"s17","concepto":"Mantenimiento matafuegos","monto":211800,"alias":"","pagado":false,"fecha":"","comp":null}]}]}</script>
+<script type="application/json" id="state">{"edificio":"Consorcio TORRE 3","actualizado":"2026-11-30","meses":[{"id":"2026-09","titulo":"Septiembre 2026","servicios":[{"id":"s1","concepto":"Prosegur","monto":204000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s2","concepto":"Prosegur","monto":337875,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s3","concepto":"Marino mantenimiento y reparación","monto":182100,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s4","concepto":"Fumigación","monto":19000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s5","concepto":"Seguro","monto":123378,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s6","concepto":"EPE (boleta de luz)","monto":576514,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s7","concepto":"Limpieza","monto":156000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s8","concepto":"Seguro limpieza ART","monto":63827,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s9","concepto":"Honorarios tareas administrativas","monto":120000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s10","concepto":"Ferretería y materiales","monto":225528,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s11","concepto":"Herrero","monto":197000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s12","concepto":"Mantenimiento edificio","monto":343000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s13","concepto":"Electricidad","monto":231262,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s14","concepto":"Plomero","monto":40000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s15","concepto":"Mano de obra y materiales gas","monto":1850000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s16","concepto":"Tasa de ascensores","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s17","concepto":"Mantenimiento matafuegos","monto":211800,"alias":"","pagado":false,"fecha":"","comps":[]}]},{"id":"2026-11","titulo":"Noviembre 2026","servicios":[{"id":"s1","concepto":"Prosegur","monto":353060.31,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[{"id":"f23a5cb3d4737fa85351c309cc11ad42","tipo":"image/jpeg","nombre":"WhatsApp Image 2026-11-30 at 15.56.52.jpeg"}]},{"id":"s2","concepto":"Prosegur","monto":213168.27,"alias":"","pagado":true,"fecha":"2026-11-02","comps":[{"id":"cfeb7e22895a71f7d7ad8500a0ea2c8b","tipo":"image/png","nombre":"Screenshot_20261130-155711_Banco del Sol.png"}]},{"id":"s3","concepto":"Marino mantenimiento y reparación","monto":258582,"alias":"","pagado":true,"fecha":"2026-11-20","comps":[{"id":"1c33df34e3245dda6e43b46c35dcfa03","tipo":"image/jpeg","nombre":"IMG-20261130-WA0039.jpg"}]},{"id":"s4","concepto":"Fumigación","monto":19000,"alias":"","pagado":true,"fecha":"2026-11-20","comps":[{"id":"a8e686d5130fa9ea8f2f3e1a67e6ab46","tipo":"image/jpeg","nombre":"IMG-20261130-WA0040.jpg"}]},{"id":"s5","concepto":"Seguro San Cristobal","monto":135711,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[{"id":"bd2688ddca5413e2f4eacd3f7551e315","tipo":"image/jpeg","nombre":"IMG-20261130-WA0034.jpg"}]},{"id":"s6","concepto":"EPE (boleta de luz)","monto":574965,"alias":"","pagado":true,"fecha":"2026-11-11","comps":[{"id":"5e0c351bcb8ca8b852e75c449c9df5a3","tipo":"image/jpeg","nombre":"IMG-20261130-WA0032.jpg"}]},{"id":"s7","concepto":"Limpieza","monto":156000,"alias":"","pagado":true,"fecha":"2026-11-20","comps":[{"id":"e30bf2c93ad6282b7eeeea05bc21ca9e","tipo":"image/jpeg","nombre":"IMG-20261130-WA0037.jpg"}]},{"id":"s8","concepto":"Seguro limpieza ART","monto":63819.72,"alias":"","pagado":true,"fecha":"2026-11-18","comps":[]},{"id":"s9","concepto":"Honorarios tareas administrativas","monto":120000,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[]},{"id":"s10","concepto":"Ferretería y materiales","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s11","concepto":"Herrero","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s12","concepto":"Mantenimiento edificio","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s13","concepto":"Electricidad","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s14","concepto":"Plomero","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s15","concepto":"Mano de obra y materiales gas","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s16","concepto":"Tasa de ascensores","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s17","concepto":"Mantenimiento matafuegos","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1796067119852","concepto":"POCERA","monto":130000,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[{"id":"13e38941e9fc7528cff617096cbafa35","tipo":"image/jpeg","nombre":"IMG-20261130-WA0036.jpg"}]},{"id":"s1796067524148","concepto":"Deuda LOCALES NORTE Y SUR","monto":1185784.45,"alias":"","pagado":true,"fecha":"2026-11-24","comps":[{"id":"5933070e873c4c9a8533064eb0632800","tipo":"image/jpeg","nombre":"IMG-20261130-WA0041.jpg"}]},{"id":"s1796068188597","concepto":"AGUAS Santafesinas LN","monto":34931.4,"alias":"","pagado":true,"fecha":"2026-11-27","comps":[]},{"id":"s1796068666506","concepto":"Aguas Santafesinas LS","monto":34931.4,"alias":"","pagado":true,"fecha":"2026-11-27","comps":[{"id":"7f8484ced40d14f3a5c79676b86ff7c5","tipo":"image/jpeg","nombre":"IMG-20261130-WA0045.jpg"}]},{"id":"s1796068763349","concepto":"Aguas Santafesinas ON","monto":33716.39,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[{"id":"84640b760ba4c083adff798e621ab337","tipo":"image/jpeg","nombre":"IMG-20261130-WA0046.jpg"}]},{"id":"s1796068787861","concepto":"AGUAS Santafesinas LS","monto":33716.39,"alias":"","pagado":true,"fecha":"2026-11-30","comps":[{"id":"8fabd40b27243da070c92eef2ece708b","tipo":"image/jpeg","nombre":"IMG-20261130-WA0046.jpg"}]},{"id":"s1796069023730","concepto":"Diferencia Ascensores","monto":18210,"alias":"","pagado":true,"fecha":"2026-11-02","comps":[]}]},{"id":"2026-12","titulo":"Diciembre 2026","servicios":[{"id":"s1","concepto":"Prosegur","monto":204000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s2","concepto":"Prosegur","monto":337875,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s3","concepto":"Marino mantenimiento y reparación","monto":182100,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s4","concepto":"Fumigación","monto":19000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s5","concepto":"Seguro","monto":123378,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s6","concepto":"EPE (boleta de luz)","monto":576514,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s7","concepto":"Limpieza","monto":156000,"alias":"","pagado":true,"fecha":"2026-11-20","comps":[{"id":"44c7590283c7d521095b7e8649ae7895","tipo":"image/jpeg","nombre":"IMG-20261130-WA0037.jpg"}]},{"id":"s8","concepto":"Seguro limpieza ART","monto":63827,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s9","concepto":"Honorarios tareas administrativas","monto":120000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s10","concepto":"Ferretería y materiales","monto":225528,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s11","concepto":"Herrero","monto":197000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s12","concepto":"Mantenimiento edificio","monto":343000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s13","concepto":"Electricidad","monto":231262,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s14","concepto":"Plomero","monto":40000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s15","concepto":"Mano de obra y materiales gas","monto":1850000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s16","concepto":"Tasa de ascensores","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s17","concepto":"Mantenimiento matafuegos","monto":211800,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1796068323338","concepto":"AGUAS Santafesinas LS","monto":34931.4,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1796068357901","concepto":"AGUAS SANTAFESINAS LN","monto":33716.39,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1796068389344","concepto":"AGUAS SANTAFESINAS LS","monto":33716.39,"alias":"","pagado":false,"fecha":"","comps":[]}]},{"id":"2026-10","titulo":"Octubre 2026","servicios":[{"id":"s1","concepto":"Prosegur","monto":204000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s2","concepto":"Prosegur","monto":337875,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s3","concepto":"Marino mantenimiento y reparación","monto":182100,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s4","concepto":"Fumigación","monto":19000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s5","concepto":"Seguro","monto":123378,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s6","concepto":"EPE (boleta de luz)","monto":576514,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s7","concepto":"Limpieza","monto":156000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s8","concepto":"Seguro limpieza ART","monto":63827,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s9","concepto":"Honorarios tareas administrativas","monto":120000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s10","concepto":"Ferretería y materiales","monto":225528,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s11","concepto":"Herrero","monto":197000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s12","concepto":"Mantenimiento edificio","monto":343000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s13","concepto":"Electricidad","monto":231262,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s14","concepto":"Plomero","monto":40000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s15","concepto":"Mano de obra y materiales gas","monto":1850000,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s16","concepto":"Tasa de ascensores","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s17","concepto":"Mantenimiento matafuegos","monto":211800,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1795894732820","concepto":"Aguas Santafesinas Local Norte","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]},{"id":"s1795894775619","concepto":"Aguas Santafesinas Local Sur","monto":0,"alias":"","pagado":false,"fecha":"","comps":[]}]}],"pago":{"alias":"ctoledo.bds.622","titular":"CARLA TOLEDO","cbu":"3108100900010002897768","whatsapp":""}}</script>
 
 <script>
 const PRISTINE=document.body.innerHTML;
@@ -111,6 +115,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=n=>"$ "+Math.round(n||0).toLocaleString("es-AR");
 const fdate=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return dd+"/"+m+"/"+y};
 let state=JSON.parse($("state").textContent);
+state.meses.forEach(m=>(m.servicios||[]).forEach(s=>{if(!Array.isArray(s.comps))s.comps=s.comp?[s.comp]:[];delete s.comp}));
+const MAXC=10;
 let sel=[...state.meses].sort((a,b)=>b.id.localeCompare(a.id))[0]?.id;
 let canEdit=false, viewAsNeighbor=false, dirty=false, art=null, assets=null;
 const blobUrl=id=>"/_blob/"+encodeURIComponent(id);
@@ -149,14 +155,14 @@ function render(){
   const total=sv.reduce((a,s)=>a+(s.monto||0),0);
   const pag=sv.filter(s=>s.pagado);
   const pagTot=pag.reduce((a,s)=>a+(s.monto||0),0);
-  const conComp=pag.filter(s=>s.comp).length;
+  const conComp=pag.filter(s=>s.comps.length).length;
   $("hero").innerHTML=`<div><div class="eyebrow">${esc(m.titulo)} · pagado a proveedores</div><div class="big num">${fmt(pagTot)}</div></div>
     <div class="stats num"><div><span class="eyebrow">Servicios pagados</span><b>${pag.length} de ${sv.length}</b></div><div><span class="eyebrow">Con comprobante</span><b>${conComp} de ${pag.length}</b></div><div><span class="eyebrow">Total del mes</span><b>${fmt(total)}</b></div></div>`;
   if(!sv.length){$("list").innerHTML='<div class="empty">No hay servicios cargados en este mes.</div>';return}
   $("list").innerHTML=sv.map((s,i)=>{
-    const comp=s.comp?(String(s.comp.tipo||"").startsWith("image/")
-      ?`<button class="comp" data-ver="${i}"><img src="${blobUrl(s.comp.id)}" alt="">Ver comprobante</button>`
-      :`<a class="comp" href="${blobUrl(s.comp.id)}" target="_blank" rel="noopener">Ver comprobante (PDF)</a>`):"";
+    const cs=s.comps,img1=cs.find(c=>String(c.tipo||"").startsWith("image/"));
+    const comp=cs.length?`<button class="comp" data-ver="${i}">${img1?`<img src="${blobUrl(img1.id)}" alt="">`:""}${cs.length>1?`Ver ${cs.length} comprobantes`:"Ver comprobante"}</button>`:"";
+    const lista=editing()&&cs.length?`<div class="clist">${cs.map((c,k)=>`<span class="cit">${String(c.tipo||"").startsWith("image/")?`<img src="${blobUrl(c.id)}" alt="">`:`<b>PDF</b>`}<button class="x" data-rmc="${i}" data-k="${k}" aria-label="Quitar comprobante ${k+1}">×</button></span>`).join("")}</div>`:"";
     const estado=s.pagado?`<span class="tag ok">Pagado${s.fecha?" el "+fdate(s.fecha):""}</span>`:`<span class="tag pend">Pendiente</span>`;
     const adm=editing()?`<div class="admin">
       <div class="r"><label>Concepto<input type="text" id="c-${s.id}" data-f="concepto" data-i="${i}" value="${esc(s.concepto)}"></label>
@@ -166,10 +172,9 @@ function render(){
       <div class="acts">
         <label class="chk"><input type="checkbox" id="p-${s.id}" data-pag="${i}" ${s.pagado?"checked":""}>Pagado</label>
         ${s.alias?`<button class="btn ghost sm" data-copy="${i}">Copiar alias</button>`:""}
-        <label class="btn ghost sm" style="display:inline-block">${s.comp?"Cambiar comprobante":"Subir comprobante"}<input type="file" id="u-${s.id}" data-up="${i}" accept="image/*,application/pdf" hidden></label>
-        ${s.comp?`<button class="btn ghost sm danger" data-rmc="${i}">Quitar comprobante</button>`:""}
+        ${cs.length<MAXC?`<label class="btn ghost sm" style="display:inline-block">Subir comprobantes (${cs.length}/${MAXC})<input type="file" id="u-${s.id}" data-up="${i}" accept="image/*,application/pdf" multiple hidden></label>`:`<span class="note">Máximo ${MAXC} comprobantes</span>`}
         <button class="btn ghost sm danger" data-del="${i}">Borrar servicio</button>
-      </div></div>`:"";
+      </div>${lista}</div>`:"";
     return `<div class="svc"><div class="name">${esc(s.concepto)}</div><div class="amt num">${fmt(s.monto)}</div><div class="meta">${estado}${comp}</div>${adm}</div>`;
   }).join("");
   const L=$("list");
@@ -177,14 +182,14 @@ function render(){
   L.querySelectorAll("[data-f]").forEach(inp=>inp.onchange=()=>{const s=sv[+inp.dataset.i],f=inp.dataset.f;s[f]=f==="monto"?Math.max(0,Number(inp.value)||0):inp.value.trim();markDirty();render()});
   L.querySelectorAll("[data-pag]").forEach(cb=>cb.onchange=()=>{const s=sv[+cb.dataset.pag];s.pagado=cb.checked;if(cb.checked&&!s.fecha)s.fecha=new Date().toISOString().slice(0,10);if(!cb.checked)s.fecha="";markDirty();render()});
   L.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const a=sv[+b.dataset.copy].alias;try{await navigator.clipboard.writeText(a);toast("Alias copiado: "+a)}catch(e){toast("Alias: "+a)}});
-  L.querySelectorAll("[data-up]").forEach(inp=>inp.onchange=()=>subir(sv[+inp.dataset.up],inp.files[0]));
-  L.querySelectorAll("[data-rmc]").forEach(b=>b.onclick=()=>{sv[+b.dataset.rmc].comp=null;markDirty();render()});
+  L.querySelectorAll("[data-up]").forEach(inp=>inp.onchange=()=>subir(sv[+inp.dataset.up],[...inp.files]));
+  L.querySelectorAll("[data-rmc]").forEach(b=>b.onclick=()=>confirmar("¿Quitar este comprobante?",()=>{sv[+b.dataset.rmc].comps.splice(+b.dataset.k,1);markDirty();render()}));
   L.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>confirmar(`¿Borrar "${sv[+b.dataset.del].concepto}" de ${m.titulo}?`,()=>{sv.splice(+b.dataset.del,1);markDirty();render()}));
   $("foot").textContent="Última actualización: "+fdate(state.actualizado)+". Administración del consorcio.";
 }
 
 function verComp(s){
-  $("card").innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b>${esc(s.concepto)} · ${fmt(s.monto)}</b><button class="btn ghost sm" id="bX">Cerrar</button></div><img src="${blobUrl(s.comp.id)}" alt="Comprobante de ${esc(s.concepto)}">`;
+  $("card").innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b>${esc(s.concepto)} · ${fmt(s.monto)}</b><button class="btn ghost sm" id="bX">Cerrar</button></div>`+s.comps.map((c,k)=>`<div class="note">Comprobante ${k+1} de ${s.comps.length}</div>`+(String(c.tipo||"").startsWith("image/")?`<img src="${blobUrl(c.id)}" alt="Comprobante ${k+1} de ${esc(s.concepto)}">`:`<a class="comp" href="${blobUrl(c.id)}" target="_blank" rel="noopener">Abrir PDF</a>`)).join("");
   $("bX").onclick=()=>$("sheet").hidden=true;$("sheet").hidden=false;
 }
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
@@ -200,19 +205,25 @@ function formulario(titulo,campos,ok){
   $("sheet").hidden=false;
 }
 
-async function subir(s,file){
-  if(!file||!assets)return;
-  if(file.size>20*1024*1024){toast("El archivo supera 20 MB");return}
-  toast("Subiendo comprobante…");
-  try{const r=await assets.upload(file);s.comp={id:r.id,tipo:r.contentType||file.type,nombre:file.name.slice(0,120)};if(!s.pagado){s.pagado=true;s.fecha=s.fecha||new Date().toISOString().slice(0,10)}markDirty();render();toast("Comprobante cargado")}
-  catch(e){toast("No se pudo subir: "+(e?.message||"error"))}
+async function subir(s,files){
+  if(!files.length||!assets)return;
+  const libres=MAXC-s.comps.length;
+  if(libres<=0){toast("Ya hay "+MAXC+" comprobantes en este servicio");return}
+  const lote=files.slice(0,libres);let ok=0,err=0;
+  for(const [k,file] of lote.entries()){
+    if(file.size>20*1024*1024){err++;continue}
+    toast(`Subiendo ${k+1} de ${lote.length}…`);
+    try{const r=await assets.upload(file);s.comps.push({id:r.id,tipo:r.contentType||file.type,nombre:file.name.slice(0,120)});ok++}catch(e){err++}
+  }
+  if(ok){if(!s.pagado){s.pagado=true;s.fecha=s.fecha||new Date().toISOString().slice(0,10)}markDirty();render()}
+  toast(`${ok} comprobante${ok===1?"":"s"} cargado${ok===1?"":"s"}`+(err?` · ${err} no se pudo subir (máx. 20 MB)`:"")+(files.length>libres?` · se ignoraron ${files.length-libres} por superar ${MAXC}`:""));
 }
 
 $("bView").onclick=()=>{viewAsNeighbor=!viewAsNeighbor;render()};
 $("bName").onclick=()=>formulario("Nombre del edificio",[{id:"n",label:"Nombre",value:state.edificio}],v=>{if(!v.n)return false;state.edificio=v.n.slice(0,80);markDirty();render()});
 $("bPay").onclick=()=>{const p=state.pago||{};formulario("Datos de pago para los vecinos",[{id:"a",label:"Alias",value:p.alias},{id:"t",label:"Titular",value:p.titular},{id:"c",label:"CBU (opcional)",value:p.cbu},{id:"w",label:"WhatsApp de la administración (opcional)",value:p.whatsapp}],v=>{state.pago={alias:v.a.slice(0,80),titular:v.t.slice(0,80),cbu:v.c.replace(/\D/g,"").slice(0,22),whatsapp:v.w.slice(0,30)};markDirty();render()})};
 $("bAdd").onclick=()=>formulario("Agregar servicio a "+(mes()?.titulo||""),[{id:"c",label:"Concepto"},{id:"m",label:"Monto",type:"number"},{id:"a",label:"Alias / CBU (opcional)"}],v=>{
-  if(!v.c||!mes())return false;mes().servicios.push({id:"s"+Date.now(),concepto:v.c.slice(0,120),monto:Math.max(0,Number(v.m)||0),alias:v.a.slice(0,80),pagado:false,fecha:"",comp:null});markDirty();render()});
+  if(!v.c||!mes())return false;mes().servicios.push({id:"s"+Date.now(),concepto:v.c.slice(0,120),monto:Math.max(0,Number(v.m)||0),alias:v.a.slice(0,80),pagado:false,fecha:"",comps:[]});markDirty();render()});
 $("bMonth").onclick=()=>{
   const d=new Date();d.setMonth(d.getMonth());
   formulario("Nuevo mes (copia los servicios y alias del mes elegido, sin pagos)",[{id:"m",label:"Mes",type:"month",value:d.toISOString().slice(0,7)}],v=>{
@@ -221,7 +232,7 @@ $("bMonth").onclick=()=>{
     const [y,mm]=v.m.split("-").map(Number);
     let t=new Date(y,mm-1,1).toLocaleDateString("es-AR",{month:"long",year:"numeric"}).replace(" de "," ");t=t[0].toUpperCase()+t.slice(1);
     const base=mes()?.servicios||[];
-    state.meses.push({id:v.m,titulo:t,servicios:base.map((s,i)=>({id:"s"+(i+1),concepto:s.concepto,monto:s.monto,alias:s.alias,pagado:false,fecha:"",comp:null}))});
+    state.meses.push({id:v.m,titulo:t,servicios:base.map((s,i)=>({id:"s"+(i+1),concepto:s.concepto,monto:s.monto,alias:s.alias,pagado:false,fecha:"",comps:[]}))});
     sel=v.m;markDirty();render();
   });
 };
