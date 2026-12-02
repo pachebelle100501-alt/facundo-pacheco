@@ -9,12 +9,12 @@ import PNG180 from "./public/icon-180.png";
 import PNG192 from "./public/icon-192.png";
 import PNG512 from "./public/icon-512.png";
 
-let APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", TIENDA_MANIFEST = "", MANIFEST = "";
+let RUBRO_TXT = "negocio", APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", TIENDA_MANIFEST = "", MANIFEST = "";
 const cleanBrand = (s, d) => String(s || d).replace(/[\\"'<>`{}]/g, "").trim().slice(0, 40) || d;
 function brand(env) {
   if (APP_HTML) return;
   APP_NAME = cleanBrand(env.APP_NAME, "Mi Negocio");
-  const rubro = cleanBrand(env.RUBRO, "negocio").toLowerCase();
+  const rubro = cleanBrand(env.RUBRO, "negocio").toLowerCase(); RUBRO_TXT = rubro;
   const acc = /^#[0-9a-fA-F]{6}$/.test(env.ACCENT || "") ? env.ACCENT : "#8B5CF6";
   // variantes del color: oscura (degradados), clara (textos) y suave (fondos sobre el tema oscuro #121016)
   const rgb = [1, 3, 5].map((i) => parseInt(acc.slice(i, i + 2), 16));
@@ -109,6 +109,12 @@ async function ensureSchema(db) {
     "CREATE INDEX IF NOT EXISTS ix_tp_tel ON tienda_pedidos(tel)",
     "CREATE TABLE IF NOT EXISTS tienda_contactos (tel TEXT PRIMARY KEY, ts INTEGER)",
     "CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, sub TEXT, ts INTEGER)",
+    // Fidelización
+    "ALTER TABLE customers ADD COLUMN points REAL DEFAULT 0",
+    "CREATE TABLE IF NOT EXISTS loyalty_moves (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id INTEGER, ts INTEGER, points REAL, sale_id INTEGER, note TEXT)",
+    "CREATE INDEX IF NOT EXISTS ix_lm_cust ON loyalty_moves(customer_id)",
+    "CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, kind TEXT, value REAL, min_total REAL DEFAULT 0, max_uses INTEGER DEFAULT 0, uses INTEGER DEFAULT 0, expires TEXT, active INTEGER DEFAULT 1)",
+    "CREATE INDEX IF NOT EXISTS ix_sales_cust ON sales(customer_id)",
   ]) { try { await db.prepare(q).run(); } catch (e) {} }
   schemaReady = true;
 }
@@ -446,7 +452,7 @@ function guessPack(linePrice, cost) {
 }
 
 // ---------- copia de seguridad ----------
-const BACKUP_TABLES = ["settings", "products", "shifts", "sales", "sale_items", "cash_moves", "customers", "customer_moves", "suppliers", "purchases", "purchase_items", "product_aliases", "voids", "promos", "fixed_costs", "stock_adjust"];
+const BACKUP_TABLES = ["settings", "products", "shifts", "sales", "sale_items", "cash_moves", "customers", "customer_moves", "suppliers", "purchases", "purchase_items", "product_aliases", "voids", "promos", "fixed_costs", "stock_adjust", "loyalty_moves", "coupons", "tienda_pedidos", "tienda_contactos"];
 const SECRET_SETTINGS = ["pass_hash", "pass_salt", "tg_token", "mp_token"];
 
 // ---------- resumen diario ----------
@@ -517,6 +523,180 @@ async function supplierFor(db, body) {
   if (body.supplier_name) { const r = await db.prepare("INSERT INTO suppliers(name) VALUES(?)").bind(String(body.supplier_name).slice(0, 80)).run(); return r.meta.last_row_id; }
   return null;
 }
+// ===== Fidelización (puntos, cupones, volver a traer clientes) e Ideas para mejorar =====
+async function loyCfg(db) {
+  const g = async (k, d) => { const v = await getSetting(db, k); return v == null || v === "" ? d : v; };
+  return {
+    loy_rate: Number(await g("loy_rate", "0")) || 0,      // $ de compra por cada punto (0 = apagado)
+    loy_value: Number(await g("loy_value", "0")) || 0,    // $ de descuento por punto al canjear
+    loy_days: Number(await g("loy_days", "30")) || 30,    // días sin comprar para "volver a traer"
+    loy_msg: await g("loy_msg", "¡Hola {nombre}! Hace un tiempo no te vemos por {negocio} 😊 Te esperamos esta semana{cupon}."),
+  };
+}
+const tel10 = (t) => String(t || "").replace(/\D/g, "").slice(-10);
+const AR = 10800; // UTC-3 en segundos
+
+async function couponFor(db, code, total) {
+  const c = await db.prepare("SELECT * FROM coupons WHERE code=? AND active=1").bind(String(code || "").toUpperCase().trim()).first();
+  if (!c) return { error: "Ese cupón no existe o está pausado." };
+  if (c.expires && c.expires < new Date(now() - AR * 1000).toISOString().slice(0, 10)) return { error: "Ese cupón ya venció." };
+  if (c.max_uses > 0 && c.uses >= c.max_uses) return { error: "Ese cupón ya se usó todas las veces permitidas." };
+  if (c.min_total > 0 && total < c.min_total) return { error: "El cupón es para compras desde $" + c.min_total + "." };
+  const amount = r2(c.kind === "%" ? (total * Math.min(100, c.value)) / 100 : Math.min(total, c.value));
+  return { code: c.code, kind: c.kind, value: c.value, amount };
+}
+
+async function inactiveCustomers(db, days) {
+  const lim = now() - days * 86400e3;
+  const map = new Map();
+  const add = (key, o) => { const e = map.get(key); if (!e) map.set(key, o); else { e.last = Math.max(e.last, o.last); e.n += o.n; e.spent += o.spent; e.id = e.id || o.id; e.name = e.id ? e.name : o.name || e.name; e.src = e.src === o.src ? e.src : "ambos"; } };
+  const cs = (await db.prepare(`SELECT c.id, c.name, c.phone, c.points,
+      (SELECT MAX(ts) FROM sales s WHERE s.customer_id=c.id) ls, (SELECT COUNT(*) FROM sales s WHERE s.customer_id=c.id) n, (SELECT COALESCE(SUM(total),0) FROM sales s WHERE s.customer_id=c.id) spent,
+      (SELECT MAX(ts) FROM customer_moves m WHERE m.customer_id=c.id AND m.amount>0) lm
+    FROM customers c WHERE c.phone IS NOT NULL AND c.phone<>''`).all()).results;
+  for (const c of cs) { const last = Math.max(c.ls || 0, c.lm || 0); if (!last) continue; add(tel10(c.phone) || "c" + c.id, { id: c.id, name: c.name, phone: c.phone, points: c.points || 0, last, n: c.n || 0, spent: r2(c.spent), src: "local" }); }
+  const tp = (await db.prepare("SELECT tel, MAX(nombre) nombre, MAX(ts) last, COUNT(*) n, COALESCE(SUM(total),0) spent FROM tienda_pedidos WHERE tel<>'' GROUP BY tel").all()).results;
+  for (const t of tp) add(tel10(t.tel), { id: null, name: t.nombre || "Cliente tienda", phone: t.tel, points: 0, last: t.last, n: t.n, spent: r2(t.spent), src: "tienda" });
+  return [...map.values()].filter((x) => x.last < lim).sort((a, b) => b.spent - a.spent).slice(0, 300);
+}
+
+async function ideasData(db) {
+  const d30 = now() - 30 * 86400e3, d60 = now() - 60 * 86400e3, d45 = now() - 45 * 86400e3;
+  const q = (sql, ...b) => db.prepare(sql).bind(...b);
+  const cur = await q("SELECT COALESCE(SUM(total),0) t, COALESCE(SUM(cost),0) c, COUNT(*) n FROM sales WHERE ts>=?", d30).first();
+  const prev = await q("SELECT COALESCE(SUM(total),0) t, COALESCE(SUM(cost),0) c, COUNT(*) n FROM sales WHERE ts>=? AND ts<?", d60, d30).first();
+  const top = (await q(`SELECT si.product_id id, si.name, SUM(si.qty) q, SUM(si.qty*si.price) t, SUM(si.qty*si.cost) c, p.stock, p.min_stock FROM sale_items si JOIN sales s ON s.id=si.sale_id LEFT JOIN products p ON p.id=si.product_id
+    WHERE s.ts>=? AND si.price>0 GROUP BY si.name ORDER BY t DESC LIMIT 10`, d30).all()).results;
+  const lowMargin = (await q(`SELECT p.id, p.name, p.price, p.cost, SUM(si.qty) q FROM sale_items si JOIN sales s ON s.id=si.sale_id JOIN products p ON p.id=si.product_id
+    WHERE s.ts>=? AND p.cost>0 AND p.price>0 AND (p.price-p.cost)/p.price < 0.15 GROUP BY p.id ORDER BY q DESC LIMIT 8`, d30).all()).results;
+  const dead = (await q(`SELECT p.id, p.name, p.stock, p.cost, p.stock*p.cost v FROM products p WHERE p.active=1 AND p.stock>0 AND p.cost>0
+    AND NOT EXISTS (SELECT 1 FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE si.product_id=p.id AND s.ts>=?) ORDER BY v DESC LIMIT 8`, d45).all()).results;
+  const deadTotal = (await q(`SELECT COALESCE(SUM(p.stock*p.cost),0) v, COUNT(*) n FROM products p WHERE p.active=1 AND p.stock>0 AND p.cost>0
+    AND NOT EXISTS (SELECT 1 FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE si.product_id=p.id AND s.ts>=?)`, d45).first());
+  const byDay = (await q("SELECT CAST(strftime('%w', ts/1000-?, 'unixepoch') AS INTEGER) d, SUM(total) t, COUNT(*) n FROM sales WHERE ts>=? GROUP BY d", AR, d60).all()).results;
+  const byHour = (await q("SELECT CAST(strftime('%H', ts/1000-?, 'unixepoch') AS INTEGER) h, SUM(total) t, COUNT(*) n FROM sales WHERE ts>=? GROUP BY h", AR, d60).all()).results;
+  const methods = (await q("SELECT method, SUM(total) t FROM sales WHERE ts>=? GROUP BY method", d30).all()).results;
+  const fixed = (await q("SELECT COALESCE(SUM(amount),0) t FROM fixed_costs").first()).t;
+  const supDebt = (await q("SELECT COALESCE(SUM(total-COALESCE(paid_amount, CASE WHEN paid=1 THEN total ELSE 0 END)),0) t FROM purchases").first()).t;
+  const fiado = await q("SELECT COALESCE(SUM(balance),0) t, COUNT(*) n FROM customers WHERE balance>0.5").first();
+  const custSales = await q("SELECT COUNT(*) n, COALESCE(SUM(total),0) t FROM sales WHERE ts>=? AND customer_id IS NOT NULL", d30).first();
+  const shop = await q("SELECT COUNT(*) n, COALESCE(SUM(total),0) t FROM tienda_pedidos WHERE ts>=?", d30).first();
+  const loy = await loyCfg(db);
+  const inactive = (await inactiveCustomers(db, loy.loy_days)).length;
+  const coupons = (await q("SELECT COUNT(*) n FROM coupons WHERE active=1").first()).n;
+  const nProducts = (await q("SELECT COUNT(*) n FROM products WHERE active=1").first()).n;
+  const noCost = (await q("SELECT COUNT(*) n FROM products WHERE active=1 AND (cost IS NULL OR cost=0)").first()).n;
+  return { cur, prev, top, lowMargin, dead, deadTotal, byDay, byHour, methods, fixed, supDebt: r2(supDebt), fiado, custSales, shop, loy, inactive, coupons, nProducts, noCost };
+}
+
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const $m = (n) => "$" + Math.round(n || 0).toLocaleString("es-AR");
+function ideasRules(m) {
+  const out = [], add = (prio, area, title, text) => out.push({ prio, area, title, text });
+  const gp = m.cur.t - m.cur.c, gpPrev = m.prev.t - m.prev.c;
+  if (m.cur.n < 5) add(1, "Empezar", "Cargá ventas para recibir ideas", "Con unas semanas de ventas registradas te muestro qué conviene cambiar.");
+  if (m.prev.t > 0) {
+    const ch = (m.cur.t - m.prev.t) / m.prev.t;
+    if (ch <= -0.1) add(1, "Ventas", "Las ventas bajaron " + Math.round(-ch * 100) + "%", "Vendiste " + $m(m.cur.t) + " en 30 días contra " + $m(m.prev.t) + " el mes anterior. Mandá un mensaje a los clientes que no vienen y probá una promo en tus productos más vendidos.");
+    else if (ch >= 0.1) add(3, "Ventas", "Las ventas subieron " + Math.round(ch * 100) + "%", "Buen mes: " + $m(m.cur.t) + ". Revisá que no te falte stock de lo que más sale.");
+  }
+  if (m.noCost > 0 && m.noCost / Math.max(1, m.nProducts) > 0.2) add(1, "Datos", m.noCost + " productos sin costo cargado", "Sin el costo no se puede saber cuánto ganás. Cargalo en Productos o escaneá las facturas en Compras.");
+  if (m.fixed > 0 && gp > 0 && gp < m.fixed) add(1, "Ganancia", "La ganancia no cubre los gastos fijos", "En 30 días ganaste " + $m(gp) + " y tus gastos fijos son " + $m(m.fixed) + ". Necesitás vender " + $m(((m.fixed - gp) / Math.max(0.05, gp / m.cur.t))) + " más al mes, o subir márgenes.");
+  if (m.cur.t > 0 && gp / m.cur.t < 0.2 && m.noCost < m.nProducts * 0.2) add(gp < 0 ? 1 : 2, "Ganancia", (gp < 0 ? "Estás perdiendo plata: margen " : "Margen bajo: ") + Math.round((gp / m.cur.t) * 100) + "%", gp < 0 ? "Lo que vendiste te costó más de lo que cobraste. Revisá precios y costos en Productos." : "Ganás poco por cada venta. Revisá precios con el comparador de Precios.");
+  for (const p of m.lowMargin.slice(0, 3)) add(p.price < p.cost ? 1 : 2, "Precios", (p.price < p.cost ? "Vendés a pérdida: " : "Margen muy bajo: ") + p.name, "Lo vendés a " + $m(p.price) + " y te cuesta " + $m(p.cost) + ". Vendiste " + Math.round(p.q) + " en 30 días.");
+  const risk = m.top.filter((p) => p.id && p.stock != null && p.stock <= Math.max(p.min_stock || 0, 0)).slice(0, 3);
+  if (risk.length) add(1, "Stock", "Se te acaban productos que más venden", risk.map((p) => p.name + " (quedan " + Math.max(0, p.stock) + ")").join(", ") + ". Pedilos ya al proveedor.");
+  if (m.deadTotal.v > 0 && m.deadTotal.n >= 3) add(2, "Stock", $m(m.deadTotal.v) + " en mercadería que no se vende", m.deadTotal.n + " productos sin ventas en 45 días, como " + m.dead.slice(0, 3).map((p) => p.name).join(", ") + ". Armá una promo o combo para liberar esa plata.");
+  if (m.byDay.length >= 5) {
+    const s = [...m.byDay].sort((a, b) => a.t - b.t), lo = s[0], hi = s[s.length - 1];
+    if (hi.t > lo.t * 1.8) add(3, "Horarios", "Los " + DIAS[lo.d] + " vendés mucho menos", "Tu mejor día es el " + DIAS[hi.d] + ". Probá una promo solo para los " + DIAS[lo.d] + ".");
+  }
+  if (m.byHour.length >= 4) { const h = [...m.byHour].sort((a, b) => b.t - a.t)[0]; add(3, "Horarios", "Tu hora pico es a las " + h.h + " hs", "Tené todo repuesto y la caja lista antes de esa hora."); }
+  if (m.supDebt > 0) add(2, "Proveedores", "Le debés " + $m(m.supDebt) + " a proveedores", "Revisá en Compras qué vence primero.");
+  if (m.fiado.t > 0 && m.cur.t > 0 && m.fiado.t > m.cur.t * 0.15) add(2, "Fiado", "Mucha plata en la calle: " + $m(m.fiado.t), m.fiado.n + " clientes te deben. En Fiado → Para cobrar mandás recordatorios por WhatsApp.");
+  if (!m.loy.loy_rate) add(2, "Clientes", "Activá los puntos para que vuelvan", "Con un programa de puntos simple los clientes vuelven más seguido. Se configura en Clientes → Ajustes.");
+  else if (m.cur.n > 20 && m.custSales.n / m.cur.n < 0.1) add(3, "Clientes", "Pocas ventas con cliente identificado", "Solo " + m.custSales.n + " de " + m.cur.n + " ventas sumaron puntos. Preguntá el nombre al cobrar para que acumulen.");
+  if (m.inactive > 0) add(2, "Clientes", m.inactive + " clientes dejaron de venir", "No compran hace " + m.loy.loy_days + " días o más. En Clientes → Volver a traer les mandás un mensaje" + (m.coupons ? " con un cupón." : ". Sumá un cupón de descuento para que vuelvan."));
+  if (!m.shop.n) add(3, "Tienda online", "Todavía no recibiste pedidos online", "Compartí el link de tu tienda en tu estado de WhatsApp e Instagram, y poné el QR en el mostrador.");
+  const cash = m.methods.find((x) => x.method === "efectivo");
+  if (cash && m.cur.t > 0 && cash.t / m.cur.t > 0.85) add(3, "Cobros", "Casi todo es en efectivo", "Ofrecé QR de Mercado Pago o transferencia: hay clientes que compran más si pueden pagar con el celular.");
+  return out.sort((a, b) => a.prio - b.prio);
+}
+
+async function handleGrowth(path, method, body, db, env, url) {
+  // --- fidelización ---
+  if (path === "loyalty" && method === "GET") {
+    const cfg = await loyCfg(db);
+    const top = (await db.prepare(`SELECT c.id, c.name, c.phone, COALESCE(c.points,0) points, (SELECT MAX(ts) FROM sales s WHERE s.customer_id=c.id) last,
+      (SELECT COALESCE(SUM(total),0) FROM sales s WHERE s.customer_id=c.id) spent FROM customers c ORDER BY points DESC, spent DESC LIMIT 200`).all()).results;
+    const days = Number(url.searchParams.get("days")) || cfg.loy_days;
+    return json({ cfg, customers: top, inactive: await inactiveCustomers(db, days), days, coupons: (await db.prepare("SELECT * FROM coupons ORDER BY active DESC, id DESC").all()).results });
+  }
+  if (path === "loyalty/adjust" && method === "POST") {
+    const pts = Math.round(Number(body.points) || 0);
+    if (!pts || !body.id) return err("Poné los puntos.");
+    const c = await db.prepare("SELECT COALESCE(points,0) p FROM customers WHERE id=?").bind(body.id).first();
+    if (!c) return err("No existe el cliente.");
+    if (c.p + pts < 0) return err("No tiene tantos puntos.");
+    await db.batch([
+      db.prepare("INSERT INTO loyalty_moves(customer_id,ts,points,note) VALUES(?,?,?,?)").bind(body.id, now(), pts, String(body.note || (pts < 0 ? "Canje" : "Ajuste")).slice(0, 80)),
+      db.prepare("UPDATE customers SET points=COALESCE(points,0)+? WHERE id=?").bind(pts, body.id),
+    ]);
+    return json({ ok: true });
+  }
+  if (path === "loyalty/moves") return json((await db.prepare("SELECT * FROM loyalty_moves WHERE customer_id=? ORDER BY ts DESC LIMIT 100").bind(Number(url.searchParams.get("id"))).all()).results);
+  if (path === "coupons" && method === "POST") {
+    const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+    const value = r2(body.value);
+    if (code.length < 3) return err("El código necesita al menos 3 letras o números.");
+    if (!(value > 0) || (body.kind === "%" && value > 100)) return err("Valor inválido.");
+    const vals = [code, body.kind === "%" ? "%" : "$", value, r2(body.min_total), Math.max(0, Math.floor(Number(body.max_uses) || 0)), /^\d{4}-\d{2}-\d{2}$/.test(body.expires || "") ? body.expires : null, body.active === 0 ? 0 : 1];
+    try {
+      if (body.id) await db.prepare("UPDATE coupons SET code=?, kind=?, value=?, min_total=?, max_uses=?, expires=?, active=? WHERE id=?").bind(...vals, body.id).run();
+      else await db.prepare("INSERT INTO coupons(code,kind,value,min_total,max_uses,expires,active) VALUES(?,?,?,?,?,?,?)").bind(...vals).run();
+    } catch (e) { return err("Ya existe un cupón con ese código."); }
+    return json({ ok: true });
+  }
+  if (path === "coupons/delete" && method === "POST") { await db.prepare("DELETE FROM coupons WHERE id=?").bind(Number(body.id)).run(); return json({ ok: true }); }
+  if (path === "coupons/check") {
+    const r = await couponFor(db, url.searchParams.get("code"), Number(url.searchParams.get("total")) || 0);
+    return r.error ? err(r.error) : json(r);
+  }
+
+  // --- ideas para mejorar ---
+  if (path === "ideas" && method === "GET") {
+    const m = await ideasData(db);
+    const ai = JSON.parse((await getSetting(db, "ideas_ai")) || "null");
+    return json({ ideas: ideasRules(m), ai, metrics: { ventas30: r2(m.cur.t), ventasPrev: r2(m.prev.t), ganancia30: r2(m.cur.t - m.cur.c), tickets: m.cur.n, ticketProm: m.cur.n ? r2(m.cur.t / m.cur.n) : 0, stockQuieto: r2(m.deadTotal.v), inactivos: m.inactive, pedidosOnline: m.shop.n } });
+  }
+  if (path === "ideas/ai" && method === "POST") {
+    if (!env.AI) return err("La IA no está conectada en esta app.", 500);
+    const m = await ideasData(db);
+    if (m.cur.n < 5) return err("Necesito al menos unas ventas cargadas para analizar.");
+    const resumen = {
+      rubro: RUBRO_TXT, ventas_ult_30_dias: r2(m.cur.t), ventas_30_dias_anteriores: r2(m.prev.t), ganancia_bruta_30: r2(m.cur.t - m.cur.c), tickets_30: m.cur.n, gastos_fijos_mes: m.fixed,
+      mas_vendidos: m.top.slice(0, 8).map((p) => ({ nombre: p.name, unidades: Math.round(p.q), ventas: Math.round(p.t), margen_pct: p.t ? Math.round(((p.t - p.c) / p.t) * 100) : null, stock: p.stock })),
+      margen_bajo: m.lowMargin.map((p) => ({ nombre: p.name, precio: p.price, costo: p.cost })), sin_ventas_45_dias: m.dead.map((p) => ({ nombre: p.name, plata_parada: Math.round(p.v) })),
+      ventas_por_dia_semana: m.byDay.map((x) => ({ dia: DIAS[x.d], ventas: Math.round(x.t) })), ventas_por_hora: m.byHour.map((x) => ({ hora: x.h, ventas: Math.round(x.t) })),
+      medios_de_pago: m.methods.map((x) => ({ medio: x.method, ventas: Math.round(x.t) })), deuda_proveedores: m.supDebt, fiado_a_cobrar: r2(m.fiado.t), clientes_que_dejaron_de_venir: m.inactive, pedidos_tienda_online_30: m.shop.n,
+      puntos_activos: m.loy.loy_rate > 0, cupones_activos: m.coupons,
+    };
+    const prompt = "Sos un asesor de comercios minoristas en Argentina. Con estos datos reales de un " + RUBRO_TXT + ", escribí 5 recomendaciones concretas y accionables para esta semana, para vender más o ganar más. Usá los números y nombres de productos de los datos. Español rioplatense, simple, sin tecnicismos. Respondé SOLO un array JSON: [{\"titulo\":\"máx 8 palabras\",\"accion\":\"qué hacer, 1-2 oraciones\",\"por_que\":\"dato que lo justifica\"}].\n\nDatos:\n" + JSON.stringify(resumen);
+    let items = null;
+    try {
+      const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "user", content: prompt }], max_tokens: 1200, temperature: 0.4 });
+      const txt = typeof r.response === "string" ? r.response : JSON.stringify(r.response);
+      const a = txt.indexOf("["), b = txt.lastIndexOf("]");
+      items = JSON.parse(txt.slice(a, b + 1)).filter((x) => x && x.titulo).slice(0, 6).map((x) => ({ titulo: String(x.titulo).slice(0, 90), accion: String(x.accion || "").slice(0, 400), por_que: String(x.por_que || "").slice(0, 300) }));
+    } catch (e) { return err("La IA no pudo armar las ideas. Probá de nuevo en un rato.", 502); }
+    if (!items || !items.length) return err("La IA no devolvió ideas. Probá de nuevo.", 502);
+    const out = { ts: now(), items };
+    await setSetting(db, "ideas_ai", JSON.stringify(out));
+    return json(out);
+  }
+  return null;
+}
+
 function paidOf(body, total) {
   if (body.pay_from_cash || body.pay_status === "pagada" || (body.pay_status == null && body.paid)) return total;
   if (body.pay_status === "parcial") return Math.min(total, Math.max(0, r2(body.paid_amount)));
@@ -565,7 +745,7 @@ async function handleApi(req, env, url) {
     if (method === "POST") {
       if (body.name) await setSetting(db, "shop_name", String(body.name).slice(0, 60));
       if (body.region) await setSetting(db, "region", body.region);
-      for (const k of ["auto_margin", "fiado_days", "mp_qr", "mp_alias", "owner_phone"]) if (body[k] !== undefined) await setSetting(db, k, String(body[k]).slice(0, 400000));
+      for (const k of ["auto_margin", "fiado_days", "mp_qr", "mp_alias", "owner_phone", "loy_rate", "loy_value", "loy_msg", "loy_days"]) if (body[k] !== undefined) await setSetting(db, k, String(body[k]).slice(0, 400000));
       if (body.mp_token !== undefined) await setSetting(db, "mp_token", String(body.mp_token).trim());
       if (body.tg_off) { await setSetting(db, "tg_token", ""); await setSetting(db, "tg_chat", ""); }
       if (body.newPassword) {
@@ -579,8 +759,11 @@ async function handleApi(req, env, url) {
     }
     const g = async (k, d) => { const v = await getSetting(db, k); return v == null ? d : v; };
     return json({ name: await g("shop_name", APP_NAME), region: await g("region", "NACIONAL"), auto_margin: await g("auto_margin", "1"), fiado_days: Number(await g("fiado_days", "15")) || 15,
-      mp_qr: await g("mp_qr", ""), mp_alias: await g("mp_alias", ""), owner_phone: await g("owner_phone", ""), mp_ready: !!(env.MP_ACCESS_TOKEN || (await g("mp_token", ""))), tg_ready: !!((await g("tg_token", "")) && (await g("tg_chat", ""))) });
+      mp_qr: await g("mp_qr", ""), mp_alias: await g("mp_alias", ""), owner_phone: await g("owner_phone", ""), ...(await loyCfg(db)), mp_ready: !!(env.MP_ACCESS_TOKEN || (await g("mp_token", ""))), tg_ready: !!((await g("tg_token", "")) && (await g("tg_chat", ""))) });
   }
+
+  const extra = await handleGrowth(path, method, body, db, env, url);
+  if (extra) return extra;
 
   // --- productos ---
   if (path === "products" && method === "GET") {
@@ -787,7 +970,11 @@ async function handleApi(req, env, url) {
     const cost = r2(items.reduce((a, i) => a + i.qty * costOf(i.product_id), 0));
     const bts = Number(body.ts);
     const ts = bts > now() - 14 * 86400e3 && bts < now() + 300e3 ? bts : now();
-    const r = await db.prepare("INSERT INTO sales(ts,total,cost,method,customer_id,shift_id,note,ext_id) VALUES(?,?,?,?,?,?,?,?)").bind(ts, total, cost, methodPay, body.customer_id || null, s.id, String(body.note || "").slice(0, 200), extId).run();
+    const custId = Number(body.customer_id) || null;
+    const loy = custId ? await loyCfg(db) : null;
+    const redeem = custId && loy.loy_rate > 0 ? Math.max(0, Math.floor(Number(body.redeem_points) || 0)) : 0;
+    if (redeem) { const c = await db.prepare("SELECT points FROM customers WHERE id=?").bind(custId).first(); if (!c || (c.points || 0) < redeem) return err("El cliente no tiene esos puntos."); }
+    const r = await db.prepare("INSERT INTO sales(ts,total,cost,method,customer_id,shift_id,note,ext_id) VALUES(?,?,?,?,?,?,?,?)").bind(ts, total, cost, methodPay, custId, s.id, String(body.note || "").slice(0, 200), extId).run();
     const sid = r.meta.last_row_id;
     const st = [];
     for (const i of items) {
@@ -798,8 +985,17 @@ async function handleApi(req, env, url) {
       st.push(db.prepare("INSERT INTO customer_moves(customer_id,ts,amount,sale_id,note) VALUES(?,?,?,?,?)").bind(body.customer_id, ts, total, sid, "Compra"));
       st.push(db.prepare("UPDATE customers SET balance=balance+? WHERE id=?").bind(total, body.customer_id));
     }
+    let earned = 0;
+    if (custId && loy.loy_rate > 0) {
+      earned = Math.floor(Math.max(0, total) / loy.loy_rate);
+      const net = earned - redeem;
+      if (redeem) st.push(db.prepare("INSERT INTO loyalty_moves(customer_id,ts,points,sale_id,note) VALUES(?,?,?,?,?)").bind(custId, ts, -redeem, sid, "Canje"));
+      if (earned) st.push(db.prepare("INSERT INTO loyalty_moves(customer_id,ts,points,sale_id,note) VALUES(?,?,?,?,?)").bind(custId, ts, earned, sid, "Compra"));
+      if (net) st.push(db.prepare("UPDATE customers SET points=COALESCE(points,0)+? WHERE id=?").bind(net, custId));
+    }
+    if (body.coupon) st.push(db.prepare("UPDATE coupons SET uses=uses+1 WHERE code=?").bind(String(body.coupon).toUpperCase().slice(0, 30)));
     await db.batch(st);
-    return json({ id: sid, total });
+    return json({ id: sid, total, earned });
   }
   if (path === "sales/import" && method === "POST") {
     // Historial traído de otro sistema: respeta fecha original y NO toca stock, caja ni saldos de fiado.
@@ -872,6 +1068,11 @@ async function handleApi(req, env, url) {
     if (sale.method === "fiado" && sale.customer_id) {
       st.push(db.prepare("UPDATE customers SET balance=balance-? WHERE id=?").bind(sale.total, sale.customer_id));
       st.push(db.prepare("DELETE FROM customer_moves WHERE sale_id=?").bind(sale.id));
+    }
+    if (sale.customer_id) {
+      const lp = await db.prepare("SELECT COALESCE(SUM(points),0) p FROM loyalty_moves WHERE sale_id=?").bind(sale.id).first();
+      if (lp.p) st.push(db.prepare("UPDATE customers SET points=COALESCE(points,0)-? WHERE id=?").bind(lp.p, sale.customer_id));
+      st.push(db.prepare("DELETE FROM loyalty_moves WHERE sale_id=?").bind(sale.id));
     }
     st.push(db.prepare("INSERT INTO voids(sale_id,ts,voided_at,total,method,customer,items,reason) VALUES(?,?,?,?,?,?,?,?)").bind(sale.id, sale.ts, now(), sale.total, sale.method, cust ? cust.name : null, JSON.stringify(its.map((i) => ({ product_id: i.product_id, name: i.name, qty: i.qty, price: i.price }))), reason));
     st.push(db.prepare("DELETE FROM sale_items WHERE sale_id=?").bind(sale.id));

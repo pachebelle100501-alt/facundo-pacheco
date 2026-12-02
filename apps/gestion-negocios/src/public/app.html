@@ -237,7 +237,7 @@ function loadAll(){
   });
 }
 // ---------- SIN CONEXIÓN ----------
-function saveCache(){ try { var c = S.cfg || {}; localStorage.setItem("mk_cache", JSON.stringify({ products: S.products, customers: S.customers, suppliers: S.suppliers, promos: S.promos, cfg: { name: c.name, mp_qr: c.mp_qr, mp_alias: c.mp_alias, mp_ready: c.mp_ready, fiado_days: c.fiado_days, auto_margin: c.auto_margin, owner_phone: c.owner_phone }, shop: S.shop, t: Date.now() })); } catch(e){} }
+function saveCache(){ try { var c = S.cfg || {}; localStorage.setItem("mk_cache", JSON.stringify({ products: S.products, customers: S.customers, suppliers: S.suppliers, promos: S.promos, cfg: { name: c.name, mp_qr: c.mp_qr, mp_alias: c.mp_alias, mp_ready: c.mp_ready, fiado_days: c.fiado_days, auto_margin: c.auto_margin, owner_phone: c.owner_phone, loy_rate: c.loy_rate, loy_value: c.loy_value }, shop: S.shop, t: Date.now() })); } catch(e){} }
 function fromCache(){
   var c = null; try { c = JSON.parse(localStorage.getItem("mk_cache") || "null"); } catch(e){}
   if (!c || !c.products) return false;
@@ -293,19 +293,21 @@ var NAVI = {
   resumen: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   productos: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   caja: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  clientes: '<path d="M12 21s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.5-9.3 9-9.3 9z"/>',
+  ideas: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
   fiado: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   compras: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   precios: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 function navIcon(k){ return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + NAVI[k] + '</svg>'; }
-var VIEWS = [["pos","","Vender"],["resumen","","Resumen"],["productos","","Productos"],["caja","","Caja"],["fiado","","Fiado"],["compras","","Compras"],["precios","","Precios"],["ajustes","","Ajustes"]];
+var VIEWS = [["pos","","Vender"],["resumen","","Resumen"],["productos","","Productos"],["caja","","Caja"],["fiado","","Fiado"],["clientes","","Clientes"],["ideas","","Ideas"],["compras","","Compras"],["precios","","Precios"],["ajustes","","Ajustes"]];
 function render(){
   root.innerHTML = '<div class="app"><nav><div class="brand">' + esc(S.shop).replace(/(\S+)$/, "<b>$1</b>") + '</div>' +
     VIEWS.map(function(v){ return '<button data-view="' + v[0] + '" aria-current="' + (S.view === v[0]) + '"' + '><span class="ic">' + navIcon(v[0]) + '</span>' + v[2] + '</button>'; }).join("") +
     '<div class="sp"></div></nav><main id="main"></main></div>';
   root.querySelectorAll("nav button[data-view]").forEach(function(b){ b.onclick = function(){ S.view = b.dataset.view; render(); }; });
-  var fn = { pos: vPos, resumen: vResumen, productos: vProductos, caja: vCaja, fiado: vFiado, compras: vCompras, precios: vPrecios, ajustes: vAjustes, inventario: vInventario }[S.view];
+  var fn = { pos: vPos, resumen: vResumen, productos: vProductos, caja: vCaja, fiado: vFiado, clientes: vClientes, ideas: vIdeas, compras: vCompras, precios: vPrecios, ajustes: vAjustes, inventario: vInventario }[S.view];
   fn($("#main"));
   netBadge();
 }
@@ -387,7 +389,17 @@ function addToCart(p){
   if (p.stock - (it ? it.qty : 1) < 0) toast("Ojo: " + p.name + " figura sin stock");
   renderCart();
 }
-function cartTotal(){ var p = promoLines().reduce(function(a,x){ return a + x.amount; },0); return Math.round((S.cart.reduce(function(a,i){ return a + i.qty*i.price; },0) - p)*100)/100; }
+function subTotal(){ var p = promoLines().reduce(function(a,x){ return a + x.amount; },0); return Math.round((S.cart.reduce(function(a,i){ return a + i.qty*i.price; },0) - p)*100)/100; }
+function loyOn(){ return !!(S.cfg && Number(S.cfg.loy_rate) > 0); }
+function discLines(){
+  var out = [], sub = subTotal();
+  if (S.coupon) { var a = S.coupon.kind === "%" ? sub * Math.min(100, S.coupon.value) / 100 : Math.min(sub, S.coupon.value); a = Math.round(a*100)/100; if (a > 0) { out.push({ name: "Cupón " + S.coupon.code, amount: a }); sub -= a; } }
+  S.redeemUsed = 0;
+  var lv = Number(S.cfg && S.cfg.loy_value) || 0;
+  if (S.redeem && S.custId && lv > 0 && sub > 0) { var pts = Math.min(S.redeem, Math.ceil(sub / lv)); var r = Math.round(Math.min(sub, pts * lv)*100)/100; S.redeemUsed = pts; out.push({ name: "Canje " + pts + " puntos", amount: r }); }
+  return out;
+}
+function cartTotal(){ var p = promoLines().concat(S.cart.length ? discLines() : []).reduce(function(a,x){ return a + x.amount; },0); return Math.round((S.cart.reduce(function(a,i){ return a + i.qty*i.price; },0) - p)*100)/100; }
 // ---------- PROMOS ----------
 function promoLines(){
   var out = [], avail = {}, price = {};
@@ -413,7 +425,7 @@ function promoLines(){
 function renderCart(){
   var el = $("#items"); if (!el) return;
   el.innerHTML = S.cart.length ? S.cart.map(function(i,idx){ return '<div class="it"><div class="grow"><div>' + esc(i.name) + '</div><div class="mut small">' + (i.kg ? (i.qty*1000)+" g" : money(i.price)) + '</div></div>' +
-    (i.kg ? '' : '<div class="q"><button data-m="' + idx + '">−</button><b>' + i.qty + '</b><button data-p="' + idx + '">+</button></div>') + '<b style="width:80px;text-align:right">' + money(i.qty*i.price) + '</b><button class="btn sec sm" data-x="' + idx + '">✕</button></div>'; }).join("") + promoLines().map(function(x){ return '<div class="it promo"><div class="grow">🎁 ' + esc(x.name) + '</div><b style="width:80px;text-align:right">' + money(-x.amount) + '</b><span style="width:34px"></span></div>'; }).join("") : '<p class="mut small">Escaneá o buscá un producto.</p>';
+    (i.kg ? '' : '<div class="q"><button data-m="' + idx + '">−</button><b>' + i.qty + '</b><button data-p="' + idx + '">+</button></div>') + '<b style="width:80px;text-align:right">' + money(i.qty*i.price) + '</b><button class="btn sec sm" data-x="' + idx + '">✕</button></div>'; }).join("") + promoLines().map(function(x){ return '<div class="it promo"><div class="grow">🎁 ' + esc(x.name) + '</div><b style="width:80px;text-align:right">' + money(-x.amount) + '</b><span style="width:34px"></span></div>'; }).join("") + discLines().map(function(x){ return '<div class="it promo"><div class="grow">🏷️ ' + esc(x.name) + '</div><b style="width:80px;text-align:right">' + money(-x.amount) + '</b><span style="width:34px"></span></div>'; }).join("") : '<p class="mut small">Escaneá o buscá un producto.</p>';
   el.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ var i = S.cart[b.dataset.m]; i.qty--; if (i.qty<=0) S.cart.splice(b.dataset.m,1); renderCart(); }; });
   el.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ S.cart[b.dataset.p].qty++; renderCart(); }; });
   el.querySelectorAll("[data-x]").forEach(function(b){ b.onclick = function(){ S.cart.splice(b.dataset.x,1); renderCart(); }; });
@@ -426,7 +438,17 @@ function renderCart(){
     fs.insertAdjacentHTML("beforeend", '<div id="limw"></div>'); lim();
     $("#cs").onchange = function(){ S.custId = this.value ? Number(this.value) : null; lim(); };
     $("#nc").onclick = function(){ editCustomer(null, function(id){ S.custId = id; renderCart(); }); };
-  } else fs.innerHTML = "";
+  } else if (loyOn() && S.cart.length) {
+    var cu2 = S.customers.find(function(x){ return x.id === S.custId; });
+    fs.innerHTML = '<label>Cliente <span class="mut small">(opcional, suma puntos)</span></label><div class="row"><select id="cs"><option value="">Sin cliente</option>' + S.customers.map(function(c){ return '<option value="' + c.id + '"' + (S.custId==c.id?" selected":"") + '>' + esc(c.name) + (c.points>0 ? " · " + c.points + " pts" : "") + '</option>'; }).join("") + '</select><button class="btn sec sm" id="nc">Nuevo</button></div>' +
+      '<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">' + (cu2 && cu2.points > 0 && Number(S.cfg.loy_value) > 0 ? '<button class="btn sec sm" id="usep">' + (S.redeem ? "✕ No usar puntos" : "⭐ Usar " + cu2.points + " pts (" + money(Math.min(subTotal(), cu2.points * S.cfg.loy_value)) + ")") + '</button>' : '') +
+      '<button class="btn sec sm" id="cup">' + (S.coupon ? "✕ Sacar cupón " + esc(S.coupon.code) : "🏷️ Cupón") + '</button>' + (S.custId ? '<span class="small mut" style="align-self:center">Suma ' + Math.floor(Math.max(0, cartTotal()) / S.cfg.loy_rate) + ' pts</span>' : '') + '</div>';
+    $("#cs").onchange = function(){ S.custId = this.value ? Number(this.value) : null; S.redeem = 0; renderCart(); };
+    $("#nc").onclick = function(){ editCustomer(null, function(id){ S.custId = id; renderCart(); }); };
+    if ($("#usep")) $("#usep").onclick = function(){ S.redeem = S.redeem ? 0 : cu2.points; renderCart(); };
+    $("#cup").onclick = askCoupon;
+  } else fs.innerHTML = S.cart.length ? '<div class="row" style="margin-top:6px"><button class="btn sec sm" id="cup">' + (S.coupon ? "✕ Sacar cupón " + esc(S.coupon.code) : "🏷️ Cupón") + '</button></div>' : "";
+  if (!loyOn() && S.pay !== "fiado" && $("#cup")) $("#cup").onclick = askCoupon;
   var vu = $("#vuelto");
   if (S.pay === "efectivo" && S.cart.length) {
     vu.innerHTML = '<div class="row" style="margin-top:8px"><span class="mut small">Paga con</span><input id="pc" type="number" inputmode="decimal" style="max-width:130px"><b id="vv" class="grow" style="text-align:right"></b></div>';
@@ -457,17 +479,20 @@ function cobrar(){
   }
   var b = $("#cobrar"); if (b) b.disabled = true;
   var items = S.cart.map(function(i){ return { product_id: i.product_id, name: i.name, qty: i.qty, price: i.price }; })
-    .concat(promoLines().map(function(x){ return { product_id: null, name: "Promo: " + x.name, qty: 1, price: -x.amount }; }));
-  var sale = { items: items, method: S.pay, customer_id: S.pay==="fiado" ? S.custId : null, client_id: uid(), ts: Date.now(), note: S.pay === "mercadopago" && S.mpPaid ? "MP #" + S.mpPaid.id + (S.mpPaid.payer ? " " + S.mpPaid.payer : "") : "" };
+    .concat(promoLines().map(function(x){ return { product_id: null, name: "Promo: " + x.name, qty: 1, price: -x.amount }; }))
+    .concat(discLines().map(function(x){ return { product_id: null, name: x.name, qty: 1, price: -x.amount }; }));
+  var useCust = S.pay === "fiado" || loyOn();
+  var sale = { items: items, method: S.pay, customer_id: useCust ? S.custId : null, redeem_points: S.custId ? (discLines(), S.redeemUsed || 0) : 0, coupon: S.coupon ? S.coupon.code : null, client_id: uid(), ts: Date.now(), note: S.pay === "mercadopago" && S.mpPaid ? "MP #" + S.mpPaid.id + (S.mpPaid.payer ? " " + S.mpPaid.payer : "") : "" };
   var total = Math.round(items.reduce(function(a,i){ return a + i.qty*i.price; },0)*100)/100;
   var done = function(offline){
     var cust = S.customers.find(function(x){ return x.id === S.custId; });
     S.cart.forEach(function(i){ var p = S.products.find(function(x){ return x.id === i.product_id; }); if (p) p.stock -= i.qty; });
     if (S.pay === "fiado" && cust) cust.balance += total;
+    if (cust && loyOn()) { var earned = Math.floor(Math.max(0,total) / S.cfg.loy_rate); cust.points = (cust.points||0) - (sale.redeem_points||0) + earned; }
     var tk = { ts: sale.ts, items: items, total: total, method: S.pay, customer: cust ? cust.name : "", phone: cust ? cust.phone : "" };
     S.lastSale = tk;
     toastAction((offline ? "📴 Guardada sin conexión: " : "Venta cobrada: ") + money(total), "🧾 Ticket", function(){ showTicket(tk); });
-    S.cart = []; S.pay = "efectivo"; S.custId = null; S.mpPaid = null; vPos($("#main"));
+    S.cart = []; S.pay = "efectivo"; S.custId = null; S.mpPaid = null; S.coupon = null; S.redeem = 0; vPos($("#main"));
     if (offline) saveCache();
   };
   api("sales", sale).then(function(){ done(false); }).catch(function(e){
@@ -738,6 +763,95 @@ function customerDetail(c){
   $("#ced",m).onclick = function(){ m.remove(); editCustomer(c, function(){ render(); }); };
   if ($("#wa",m)) $("#wa",m).href = waLink(c.phone, fiadoMsg(c));
   api("customers/moves?id=" + c.id).then(function(mv){ $("#mv",m).innerHTML = '<table>' + mv.map(function(x){ return '<tr><td class="small">' + fdate(x.ts) + '</td><td>' + esc(x.note) + '</td><td class="n" style="color:' + (x.amount<0?"var(--ok)":"var(--bad)") + '">' + money(x.amount) + '</td></tr>'; }).join("") + '</table>'; });
+}
+
+// ---------- FIDELIZACIÓN ----------
+function askCoupon(){
+  if (S.coupon) { S.coupon = null; renderCart(); return; }
+  modal('<h2>Cupón de descuento</h2><input id="cpc" placeholder="Código" style="text-transform:uppercase" autocomplete="off"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" data-close>Cancelar</button><button class="btn" id="cpok">Aplicar</button></div>', function(m){
+    var go = function(){ var c = $("#cpc",m).value.trim(); if (!c) return; api("coupons/check?code=" + encodeURIComponent(c) + "&total=" + subTotal()).then(function(r){ S.coupon = r; m.remove(); renderCart(); toast("Cupón aplicado: −" + money(r.amount)); }).catch(fail); };
+    $("#cpok",m).onclick = go; $("#cpc",m).onkeydown = function(e){ if (e.key === "Enter") go(); }; setTimeout(function(){ $("#cpc",m).focus(); }, 50);
+  });
+}
+function loyMsg(c, cfg, coupon){
+  return String(cfg.loy_msg || "").split("{nombre}").join(String(c.name||"").split(" ")[0]).split("{negocio}").join(S.shop).split("{puntos}").join(String(c.points||0))
+    .split("{cupon}").join(coupon ? " — con el código " + coupon.code + " tenés " + (coupon.kind === "%" ? coupon.value + "% de descuento" : money(coupon.value) + " de descuento") : "");
+}
+function vClientes(el){
+  var tab = S.clTab || "volver";
+  el.innerHTML = '<h1>Clientes y fidelización</h1><div class="tabs2">' + [["volver","💬 Volver a traer"],["puntos","⭐ Puntos"],["cupones","🏷️ Cupones"],["config","⚙️ Ajustes"]].map(function(t){ return '<button data-ct="' + t[0] + '" aria-pressed="' + (tab===t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div><div id="clb"><p class="mut small">Cargando…</p></div>';
+  el.querySelectorAll("[data-ct]").forEach(function(b){ b.onclick = function(){ S.clTab = b.dataset.ct; vClientes(el); }; });
+  var box = $("#clb");
+  api("loyalty" + (S.clDays ? "?days=" + S.clDays : "")).then(function(d){
+    S.loy = d; var cfg = d.cfg, act = d.coupons.filter(function(c){ return c.active; });
+    if (tab === "volver") {
+      var sent = {}; try { sent = JSON.parse(localStorage.getItem("mk_cl_sent") || "{}"); } catch(e){}
+      var cp = act.find(function(c){ return c.code === S.clCoupon; }) || null;
+      box.innerHTML = '<p class="small mut">Clientes con WhatsApp que no compran hace más de <input id="cld" type="number" value="' + d.days + '" style="width:64px;display:inline-block;padding:4px 6px"> días (del local y de la tienda online). Tocá 💬 para mandarles un mensaje.</p>' +
+        (act.length ? '<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="mut">Sumar cupón al mensaje:</span><select id="clc" style="max-width:200px"><option value="">Sin cupón</option>' + act.map(function(c){ return '<option' + (cp && cp.code===c.code?" selected":"") + '>' + esc(c.code) + '</option>'; }).join("") + '</select></div>' : '<p class="small mut">Tip: creá un cupón en la pestaña Cupones para sumarlo al mensaje.</p>') +
+        '<div class="card" style="padding:4px 10px">' + (d.inactive.length ? '<table>' + d.inactive.map(function(c, i){ var dd = Math.floor((Date.now() - c.last) / 86400e3), k = String(c.phone).replace(/\D/g,"").slice(-10);
+          return '<tr><td>' + esc(c.name) + '<div class="mut small">' + esc(c.phone) + ' · última compra hace ' + dd + ' días · ' + c.n + ' compras · ' + money(c.spent) + (c.src === "tienda" ? ' · 🛒 tienda' : '') + (sent[k] ? ' · <span style="color:var(--ok)">avisado el ' + new Date(sent[k]).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"}) + '</span>' : '') + '</div></td><td style="width:44px"><a class="btn sec sm" target="_blank" data-k="' + k + '" href="' + waLink(c.phone, loyMsg(c, cfg, cp)) + '">💬</a></td></tr>'; }).join("") + '</table>' : '<p class="mut small">No hay clientes para reactivar. ¡Bien!</p>') + '</div>';
+      $("#cld").onchange = function(){ S.clDays = Number(this.value) || 30; vClientes(el); };
+      if ($("#clc")) $("#clc").onchange = function(){ S.clCoupon = this.value; vClientes(el); };
+      box.querySelectorAll("[data-k]").forEach(function(a){ a.addEventListener("click", function(){ sent[a.dataset.k] = Date.now(); try { localStorage.setItem("mk_cl_sent", JSON.stringify(sent)); } catch(e){} }); });
+    } else if (tab === "puntos") {
+      box.innerHTML = (cfg.loy_rate > 0 ? '<p class="small mut">Cada ' + money(cfg.loy_rate) + ' de compra suma 1 punto' + (cfg.loy_value > 0 ? ' · cada punto vale ' + money(cfg.loy_value) + ' al canjear' : '') + '. Al cobrar, elegí el cliente para que sume.</p>' : '<div class="alert">Los puntos están apagados. Activalos en la pestaña Ajustes.</div>') +
+        '<input id="pq" placeholder="Buscar cliente"><div class="card" style="margin-top:10px;padding:4px 10px" id="pl"></div>';
+      var draw = function(){ var t = norm($("#pq").value); var list = d.customers.filter(function(c){ return !t || norm(c.name).indexOf(t) >= 0; });
+        $("#pl").innerHTML = list.length ? '<table>' + list.map(function(c){ return '<tr data-c="' + c.id + '" style="cursor:pointer"><td>' + esc(c.name) + '<div class="mut small">' + (c.last ? "última compra " + fdate(c.last) + " · " : "") + money(c.spent) + ' en total</div></td><td class="n"><b>' + c.points + '</b> pts</td></tr>'; }).join("") + '</table>' : '<p class="mut small">Todavía no hay clientes.</p>';
+        $("#pl").querySelectorAll("[data-c]").forEach(function(r){ r.onclick = function(){ pointsDetail(d.customers.find(function(c){ return c.id == r.dataset.c; }), function(){ vClientes(el); }); }; });
+      };
+      $("#pq").oninput = draw; draw();
+    } else if (tab === "cupones") {
+      box.innerHTML = '<div class="row" style="justify-content:space-between"><p class="small mut">Descuentos con código para usar al cobrar.</p><button class="btn" id="ncp">+ Cupón</button></div><div class="card" style="padding:4px 10px">' + (d.coupons.length ? '<table>' + d.coupons.map(function(c){ return '<tr data-cp="' + c.id + '" style="cursor:pointer' + (c.active ? '' : ';opacity:.5') + '"><td><b>' + esc(c.code) + '</b><div class="mut small">' + (c.kind === "%" ? c.value + "% off" : money(c.value) + " off") + (c.min_total > 0 ? " · desde " + money(c.min_total) : "") + (c.expires ? " · vence " + c.expires.split("-").reverse().join("/") : "") + (c.active ? "" : " · pausado") + '</div></td><td class="n small">' + c.uses + (c.max_uses ? "/" + c.max_uses : "") + ' usos</td></tr>'; }).join("") + '</table>' : '<p class="mut small">No hay cupones.</p>') + '</div>';
+      $("#ncp").onclick = function(){ editCoupon({}, function(){ vClientes(el); }); };
+      box.querySelectorAll("[data-cp]").forEach(function(r){ r.onclick = function(){ editCoupon(d.coupons.find(function(c){ return c.id == r.dataset.cp; }), function(){ vClientes(el); }); }; });
+    } else {
+      box.innerHTML = '<div class="card"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="lon" type="checkbox" style="width:auto"' + (cfg.loy_rate > 0 ? " checked" : "") + '> Activar puntos por compra</label>' +
+        '<label>Cada cuántos $ de compra se suma 1 punto</label><input id="lr" type="number" inputmode="decimal" value="' + (cfg.loy_rate || 1000) + '">' +
+        '<label>Cuánto vale cada punto al canjear ($)</label><input id="lv" type="number" inputmode="decimal" value="' + (cfg.loy_value || 10) + '">' +
+        '<p class="small mut" id="lex"></p>' +
+        '<label>Días sin comprar para "Volver a traer"</label><input id="ld" type="number" inputmode="numeric" value="' + cfg.loy_days + '">' +
+        '<label>Mensaje de WhatsApp <span class="mut small">({nombre}, {negocio}, {puntos}, {cupon})</span></label><textarea id="lm" rows="3">' + esc(cfg.loy_msg) + '</textarea>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="lok">Guardar</button></div></div>';
+      var ex = function(){ var r = Number($("#lr").value)||0, v = Number($("#lv").value)||0; $("#lex").textContent = r > 0 ? "Ejemplo: quien gasta " + money(r*10) + " suma 10 puntos" + (v > 0 ? ", que valen " + money(v*10) + " de descuento (" + (Math.round(v/r*1000)/10) + "% de devolución)." : ".") : ""; };
+      $("#lr").oninput = ex; $("#lv").oninput = ex; ex();
+      $("#lok").onclick = function(){ api("settings", { loy_rate: $("#lon").checked ? (Number($("#lr").value) || 0) : 0, loy_value: Number($("#lv").value) || 0, loy_days: Number($("#ld").value) || 30, loy_msg: $("#lm").value }).then(function(){ toast("Guardado"); return loadAll(); }).then(function(){ vClientes(el); }).catch(fail); };
+    }
+  }).catch(function(e){ box.innerHTML = '<p class="mut small">' + esc(e.message || "No se pudo cargar") + '</p>'; });
+}
+function pointsDetail(c, done){
+  var m = modal('<div class="row" style="justify-content:space-between"><h2>' + esc(c.name) + '</h2><button class="btn sec sm" data-close>Cerrar</button></div><div class="kpi"><div class="l">Puntos</div><div class="v">' + c.points + '</div></div>' +
+    '<div class="row" style="margin-top:10px"><input id="pp" type="number" inputmode="numeric" placeholder="Puntos (+ suma, − canjea)"><input id="pn" placeholder="Motivo" style="max-width:160px"><button class="btn" id="ppok">Aplicar</button></div>' +
+    (c.phone ? '<a class="btn sec sm" target="_blank" style="margin-top:8px" href="' + waLink(c.phone, "¡Hola " + c.name.split(" ")[0] + "! Tenés " + c.points + " puntos en " + S.shop + " para canjear en tu próxima compra 😊") + '">Avisarle sus puntos por WhatsApp</a>' : '') + '<div id="pmv" style="margin-top:10px"></div>');
+  $("#ppok",m).onclick = function(){ var p = Number($("#pp",m).value); if (!p) return; api("loyalty/adjust", { id: c.id, points: p, note: $("#pn",m).value }).then(function(){ m.remove(); toast("Listo"); return api("customers"); }).then(function(cs){ S.customers = cs; done && done(); }).catch(fail); };
+  api("loyalty/moves?id=" + c.id).then(function(mv){ $("#pmv",m).innerHTML = mv.length ? '<table>' + mv.map(function(x){ return '<tr><td class="small">' + fdate(x.ts) + '</td><td>' + esc(x.note||"") + '</td><td class="n" style="color:' + (x.points<0?"var(--bad)":"var(--ok)") + '">' + (x.points>0?"+":"") + x.points + '</td></tr>'; }).join("") + '</table>' : '<p class="mut small">Sin movimientos.</p>'; });
+}
+function editCoupon(c, done){
+  modal('<h2>' + (c.id ? "Editar" : "Nuevo") + ' cupón</h2><label>Código</label><input id="k_c" style="text-transform:uppercase" value="' + esc(c.code||"") + '" placeholder="VUELVE10">' +
+    '<div class="row"><div class="grow"><label>Descuento</label><input id="k_v" type="number" inputmode="decimal" value="' + (c.value||10) + '"></div><div><label>Tipo</label><select id="k_k"><option value="%"' + (c.kind!=="$"?" selected":"") + '>%</option><option value="$"' + (c.kind==="$"?" selected":"") + '>$</option></select></div></div>' +
+    '<label>Compra mínima ($, 0 = sin mínimo)</label><input id="k_m" type="number" inputmode="decimal" value="' + (c.min_total||0) + '">' +
+    '<label>Usos máximos (0 = sin límite)</label><input id="k_u" type="number" inputmode="numeric" value="' + (c.max_uses||0) + '">' +
+    '<label>Vence (opcional)</label><input id="k_e" type="date" value="' + (c.expires||"") + '">' +
+    (c.id ? '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="k_a" type="checkbox" style="width:auto"' + (c.active ? " checked" : "") + '> Activo</label>' : '') +
+    '<div class="row" style="justify-content:space-between;margin-top:12px">' + (c.id ? '<button class="btn bad sec" id="k_d">Borrar</button>' : '<span></span>') + '<div class="row"><button class="btn sec" data-close>Cancelar</button><button class="btn" id="k_ok">Guardar</button></div></div>', function(m){
+    $("#k_ok",m).onclick = function(){ api("coupons", { id: c.id, code: $("#k_c",m).value, value: $("#k_v",m).value, kind: $("#k_k",m).value, min_total: $("#k_m",m).value, max_uses: $("#k_u",m).value, expires: $("#k_e",m).value, active: c.id ? ($("#k_a",m).checked ? 1 : 0) : 1 }).then(function(){ m.remove(); done && done(); }).catch(fail); };
+    if ($("#k_d",m)) $("#k_d",m).onclick = function(){ if (!confirm("¿Borrar el cupón " + c.code + "?")) return; api("coupons/delete", { id: c.id }).then(function(){ m.remove(); done && done(); }).catch(fail); };
+  });
+}
+
+// ---------- IDEAS PARA MEJORAR ----------
+function vIdeas(el){
+  el.innerHTML = '<div class="row" style="justify-content:space-between"><h1>Ideas para mejorar</h1><button class="btn" id="iai">✨ Pedir ideas a la IA</button></div><div id="ib"><p class="mut small">Analizando tus números…</p></div>';
+  var AREA = { Ventas:"📈", Ganancia:"💰", Precios:"🏷️", Stock:"📦", Horarios:"🕒", Proveedores:"🚚", Fiado:"📒", Clientes:"❤️", "Tienda online":"🛒", Cobros:"💳", Datos:"📝", Empezar:"👋" };
+  var draw = function(d){
+    var mt = d.metrics, ch = mt.ventasPrev ? Math.round((mt.ventas30 - mt.ventasPrev) / mt.ventasPrev * 100) : null;
+    $("#ib").innerHTML = '<div class="grid g4">' + kpi("Ventas 30 días", money(mt.ventas30), ch === null ? "" : (ch >= 0 ? "▲ " : "▼ ") + Math.abs(ch) + "% vs mes anterior") + kpi("Ganancia bruta", money(mt.ganancia30), mt.ventas30 ? Math.round(mt.ganancia30 / mt.ventas30 * 100) + "% de margen" : "") + kpi("Ticket promedio", money(mt.ticketProm), mt.tickets + " ventas") + kpi("Plata en stock quieto", money(mt.stockQuieto), "sin ventas en 45 días") + '</div>' +
+      (d.ai ? '<div class="card" style="margin-top:12px"><h2 style="margin-top:0">✨ Plan de la semana <span class="mut small">· IA, ' + fdate(d.ai.ts) + '</span></h2>' + d.ai.items.map(function(x, i){ return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b>' + (i+1) + '. ' + esc(x.titulo) + '</b><div>' + esc(x.accion) + '</div>' + (x.por_que ? '<div class="small mut">' + esc(x.por_que) + '</div>' : '') + '</div>'; }).join("") + '</div>' : '') +
+      '<h2 style="margin-top:16px">Lo que veo en tus números</h2>' + (d.ideas.length ? d.ideas.map(function(x){ return '<div class="card" style="margin-top:8px;border-left:4px solid ' + (x.prio === 1 ? "var(--bad)" : x.prio === 2 ? "var(--warn)" : "var(--acc)") + '"><div class="small mut">' + (AREA[x.area]||"💡") + ' ' + esc(x.area) + (x.prio === 1 ? ' · <b style="color:var(--bad)">urgente</b>' : '') + '</div><b>' + esc(x.title) + '</b><div class="small" style="margin-top:4px">' + esc(x.text) + '</div></div>'; }).join("") : '<p class="mut small">Todo en orden por ahora.</p>');
+  };
+  api("ideas").then(draw).catch(function(e){ $("#ib").innerHTML = '<p class="mut small">' + esc(e.message || "No se pudo cargar") + '</p>'; });
+  $("#iai").onclick = function(){ var b = this; b.disabled = true; b.textContent = "Pensando…"; api("ideas/ai", {}).then(function(){ return api("ideas"); }).then(function(d){ b.disabled = false; b.textContent = "✨ Pedir ideas a la IA"; draw(d); }).catch(function(e){ b.disabled = false; b.textContent = "✨ Pedir ideas a la IA"; fail(e); }); };
 }
 
 // ---------- COMPRAS ----------

@@ -6,6 +6,8 @@ App de gestión para vender a comercios: **una copia por cliente** (Worker + bas
 - **Vender** (punto de venta, lector de códigos, voz) · **Caja** (turnos, movimientos) · **Resumen** (ventas, ganancia, más vendidos)
 - **Productos y stock** (mínimos, vencimientos, conteo) · **Compras a proveedores** (lectura de facturas con IA, deudas) · **Precios** (comparador)
 - **Fiado / clientes** · **Tienda online** en `/tienda` (pedidos por WhatsApp, avisos push, QR)
+- **Clientes y fidelización**: puntos por compra y canje al cobrar, cupones de descuento, y lista de clientes que dejaron de venir (local + tienda online) para escribirles por WhatsApp con un toque.
+- **Ideas para mejorar**: alertas automáticas con los números del negocio (ventas que bajan, productos a pérdida, stock que se agota, plata parada, días flojos, deudas) y un plan semanal escrito por IA.
 - Resumen diario por Telegram, copias de seguridad, cobro con Mercado Pago, se instala como app.
 
 ## Marca de cada cliente
