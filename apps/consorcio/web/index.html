@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Consorcio al Día</title>
+<meta name="description" content="Rendición de servicios, deudas por unidad y pagos del consorcio.">
+<meta name="theme-color" content="#1f5f8b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+    <div style="display:grid;gap:4px;min-width:0"><div class="eyebrow">Consorcio al Día</div><h1 id="edif">Consorcio</h1></div>
+    <div class="who"><span class="badge" id="admBadge" hidden>Administración</span><button class="btn ghost sm" id="bInstall">Instalar app</button><button class="btn ghost sm" id="bLogin">Ingresar</button></div>
+  </header>
+  <div class="install" id="installBanner" hidden>
+    <div><b>Tené esta página como app en tu celular</b><div class="note">Un toque y ves pagos, comprobantes, tu deuda y el alias para pagar.</div></div>
+    <div style="display:flex;gap:8px"><button class="btn sm" id="bInstall2">Ver cómo</button><button class="btn ghost sm" id="bInstallX" aria-label="Cerrar aviso">Ahora no</button></div>
+  </div>
+  <div class="note" id="sync" style="text-align:right">Cargando…</div>
+
+  <nav class="atabs" id="adminTabs" role="tablist" hidden>
+    <button role="tab" id="t-servicios" aria-selected="true">Servicios</button>
+    <button role="tab" id="t-deudas" aria-selected="false">Deudas</button>
+    <button role="tab" id="t-movs" aria-selected="false">Pagos</button>
+    <button role="tab" id="t-ingresos" aria-selected="false">Ingresos</button>
+    <button role="tab" id="t-resumen" aria-selected="false">Resumen</button>
+    <button role="tab" id="t-avisos" aria-selected="false">Avisos</button>
+    <button role="tab" id="t-excel" aria-selected="false">Excel</button>
+  </nav>
+
+  <!-- Vista pública (y Servicios para administración) -->
+  <section id="v-servicios" class="stack">
+    <div class="toolbar" id="adminTools" hidden>
+      <button class="btn ghost sm" id="bView">Ver como vecino</button>
+      <button class="btn ghost sm" id="bAdd">Agregar servicio</button>
+      <button class="btn ghost sm" id="bMonth">Nuevo mes</button>
+      <button class="btn ghost sm" id="bName">Nombre del edificio</button>
+      <button class="btn ghost sm" id="bPay">Datos de pago</button>
+    </div>
+    <section class="pay" id="pay" hidden></section>
+    <nav class="atabs" id="pubTabs" role="tablist">
+      <button role="tab" id="p-res" aria-selected="true">Resúmenes</button>
+      <button role="tab" id="p-deu" aria-selected="false">Deudas</button>
+    </nav>
+    <div class="mlist" id="months"></div>
+    <button class="btn ghost sm" id="bBack" hidden style="justify-self:start">← Todos los meses</button>
+    <section class="hero" id="hero" hidden></section>
+    <section class="list" id="list" hidden></section>
+    <section class="stack" id="pubDeu" hidden></section>
+    <footer class="note" id="foot"></footer>
+  </section>
+
+  <section id="v-deudas" class="stack adm" hidden>
+    <div class="head"><div><div class="eyebrow">Deuda total del edificio</div><div class="big num" id="tot">—</div></div></div>
+    <div class="panel split num" id="totSplit"></div>
+    <input type="search" id="q" placeholder="Buscar unidad (ej. 7D)" autocomplete="off">
+    <div class="filters"><button class="pill" id="f-all" aria-pressed="false">Todas</button><button class="pill" id="f-debe" aria-pressed="true">Con deuda</button></div>
+    <div class="ugrid" id="ugrid"><div class="empty" style="grid-column:1/-1">Cargando las unidades…</div></div>
+    <p class="note">Tocá una unidad para registrar un pago, sumar una deuda, ver su historial o compartir su estado de cuenta.</p>
+  </section>
+
+  <section id="v-movs" class="stack adm" hidden>
+    <div class="panel stack">
+      <div class="eyebrow">Registrar</div>
+      <div class="btns"><button class="btn" id="bNewPago">Registrar pago</button><button class="btn ghost" id="bNewCargo">Agregar deuda / cargo</button></div>
+      <div class="btns"><button class="btn ghost" id="bGenCargos">Generar cuotas del mes</button><button class="btn ghost" id="bCuotas">Cuotas mensuales por unidad</button></div>
+      <p class="note">Las cuotas fijas de cada unidad se suman solas a su deuda el día 1 de cada mes. Si una unidad no paga, se acumula mes a mes.</p>
+    </div>
+    <div class="grid3">
+      <input type="month" id="mvMes" aria-label="Filtrar por mes">
+      <input type="search" id="mvU" placeholder="Unidad" autocomplete="off" aria-label="Filtrar por unidad">
+      <select id="mvTipo" aria-label="Filtrar por tipo"><option value="">Todos</option><option value="pago">Pagos</option><option value="cargo">Deudas / cargos</option></select>
+    </div>
+    <div class="head"><div class="note" id="mvInfo"></div></div>
+    <div class="panel" id="mvList"><div class="empty">Cargando…</div></div>
+  </section>
+
+  <section id="v-ingresos" class="stack adm" hidden>
+    <nav class="months" id="iMonths" aria-label="Meses de ingresos"></nav>
+    <div class="head"><div><div class="eyebrow" id="iTit">Ingresos</div><div class="big num" id="iTot">—</div><div class="note">total ingresos del mes (con saldo anterior)</div></div></div>
+    <div class="panel" id="iList"></div>
+    <div class="btns"><button class="btn" id="bIngAdd">Agregar ingreso</button><button class="btn ghost" id="bIngCopy">Copiar conceptos del mes anterior</button></div>
+    <div class="panel" id="iPagos"></div>
+    <div class="panel stack" id="iSaldo"></div>
+    <p class="note">Los cambios se guardan solos. Los egresos salen de la pestaña Servicios.</p>
+  </section>
+
+  <section id="v-resumen" class="stack adm" hidden>
+    <nav class="months" id="rMonths" aria-label="Meses del resumen"></nav>
+    <div class="hero"><div><div class="eyebrow" id="mTit">Resumen</div><div class="big num" id="mSaldo">—</div><div>saldo de caja</div></div></div>
+    <div class="panel"><h2>Ingresos</h2><div id="mIng"></div></div>
+    <div class="panel"><h2>Egresos</h2><div id="mEgr"></div></div>
+    <div class="panel"><h2>Deudas a hoy</h2><div id="mDeu"></div></div>
+    <div class="btns"><button class="btn" id="bXlsRes">Descargar resumen en Excel</button><button class="btn ghost" id="bCopyRes">Copiar resumen</button></div>
+  </section>
+
+  <section id="v-avisos" class="stack adm" hidden>
+    <div class="head"><div><div class="eyebrow">Recordatorios de pago</div><h2 id="aTit">Unidades con deuda</h2></div></div>
+    <div class="panel stack">
+      <div class="eyebrow">Vencimiento y recargo</div>
+      <div class="btns"><label class="field"><span>Último día sin recargo</span><input type="number" id="cDia" min="1" max="28" inputmode="numeric" placeholder="15"></label><label class="field"><span>Recargo después (%)</span><input type="number" id="cRec" min="0" max="100" inputmode="decimal" placeholder="10"></label></div>
+      <button class="btn ghost" id="cSave">Guardar</button>
+      <p class="note">El alias, titular y CBU se cambian con "Datos de pago" en la pestaña Servicios.</p>
+    </div>
+    <button class="btn" id="bRapido">Envío rápido por WhatsApp</button>
+    <div class="panel" id="aList"><div class="empty">Cargando…</div></div>
+    <p class="note">Niveles: 1 Recordatorio amable · 2 Aviso de mora · 3 Aviso previo a acciones legales. El nivel sugerido sube solo con cada aviso enviado después del vencimiento. Revisá los textos legales con el abogado del consorcio antes de usarlos.</p>
+  </section>
+
+  <section id="v-excel" class="stack adm" hidden>
+    <div class="panel stack">
+      <h2>Planilla completa</h2>
+      <p class="note">Descargá todo en un Excel (saldos, pagos y deudas, unidades y cuotas, servicios, ingresos y resúmenes). Podés editarlo en Excel o Google Sheets y volver a subirlo: la app te muestra qué cambia antes de guardar.</p>
+      <button class="btn" id="bXlsAll">Descargar planilla Excel</button>
+      <label class="btn ghost" style="text-align:center">Subir planilla editada<input type="file" id="xlsIn" accept=".xlsx,.xls,.ods" hidden></label>
+      <div id="xlsPrev"></div>
+    </div>
+    <div class="panel stack">
+      <div class="eyebrow">Cómo editar</div>
+      <ul class="note" style="margin:0;padding-left:18px;display:grid;gap:4px">
+        <li>Hoja <b>Movimientos</b>: cada fila es un pago o una deuda. Cambiá montos, fechas o notas. Para agregar, dejá la columna ID vacía. Para borrar, escribí SI en la columna Borrar.</li>
+        <li>Hoja <b>Unidades</b>: cuotas mensuales, teléfono y correo.</li>
+        <li>Hoja <b>Servicios</b>: conceptos, montos, alias, pagado (SI/NO) y fecha.</li>
+        <li>Hoja <b>Ingresos</b>: conceptos y montos por mes.</li>
+        <li>La hoja <b>Saldos</b> y los <b>Resúmenes</b> se calculan solos: los cambios ahí no se importan.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="excel.js"></script>
+</body>
+</html>
