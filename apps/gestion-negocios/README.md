@@ -26,6 +26,8 @@ bash scripts/nuevo-cliente.sh almacen-rosa "Almacén Rosa" almacén "#2563eb"
 ```
 El script pide confirmación, crea la base D1 y publica `gestion-<slug>`. El dueño entra a la dirección que muestra y crea su contraseña.
 
+El resumen diario por Telegram usa un cron y el plan gratis de Cloudflare permite **5 por cuenta**, así que viene apagado. Para activarlo en un cliente: `CRON=1 bash scripts/nuevo-cliente.sh ...`.
+
 Probar sin crear nada: `DRY=1 bash scripts/nuevo-cliente.sh ...`
 
 ## Actualizar a todos los clientes

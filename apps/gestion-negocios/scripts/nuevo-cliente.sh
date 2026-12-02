@@ -3,6 +3,7 @@
 # Uso:  bash scripts/nuevo-cliente.sh <slug> "<Nombre del negocio>" [rubro] [color]
 # Ej.:  bash scripts/nuevo-cliente.sh almacen-rosa "Almacén Rosa" almacén "#2563eb"
 # Requiere: npx wrangler login (una sola vez, con TU cuenta de Cloudflare).
+# CRON=1 agrega el resumen diario por Telegram (el plan gratis permite 5 por cuenta).
 # DRY=1 arma todo y verifica el paquete sin crear nada en Cloudflare.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -49,10 +50,9 @@ database_id = "$DB_ID"
 
 [ai]
 binding = "AI"
-
-[triggers]
-crons = ["30 2 * * *"]
 EOF
+# Resumen diario por Telegram: el plan gratis de Cloudflare permite solo 5 cron por cuenta.
+if [[ "${CRON:-0}" == "1" ]]; then printf '\n[triggers]\ncrons = ["30 2 * * *"]\n' >> "$CONF"; fi
 
 if [[ "${DRY:-0}" == "1" ]]; then
   npx wrangler deploy --dry-run -c "$CONF" --outdir "$DIR/.dist" >/dev/null && rm -rf "$DIR/.dist"
