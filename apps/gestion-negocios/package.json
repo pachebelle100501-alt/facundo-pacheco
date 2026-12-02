@@ -1,0 +1,12 @@
+{
+  "name": "gestion-negocios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "nuevo-cliente": "bash scripts/nuevo-cliente.sh"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

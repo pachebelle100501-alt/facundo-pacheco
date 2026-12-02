@@ -1,0 +1,27 @@
+# Plantilla. Cada cliente tiene su copia en clientes/<slug>/wrangler.toml
+# (la genera scripts/nuevo-cliente.sh). Este archivo sirve para probar en local.
+name = "gestion-demo"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+rules = [
+  { type = "Text", globs = ["**/*.html", "**/*.webmanifest", "**/tienda-panel.js"], fallthrough = true },
+  { type = "Data", globs = ["**/*.png"], fallthrough = true },
+]
+
+[vars]
+APP_NAME = "Mi Negocio"   # nombre que ve el cliente
+RUBRO = "negocio"         # almacén, local, comercio, kiosco...
+ACCENT = "#8B5CF6"        # color principal (#RRGGBB)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gestion-demo"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[ai]
+binding = "AI"
+
+# Resumen diario por Telegram: 23:30 hora Argentina
+[triggers]
+crons = ["30 2 * * *"]
