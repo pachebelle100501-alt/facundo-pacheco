@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mostrador — Todo tu negocio en un solo lugar</title>
+<meta name="description" content="Caja, stock, proveedores, tienda online y clientes que vuelven, en una sola app. Te lo dejamos instalado y cargado. Hecho en Argentina.">
+<meta property="og:title" content="Mostrador — Todo tu negocio en un solo lugar">
+<meta property="og:description" content="Gestión, tienda online y fidelización para comercios, por menos de lo que pagás hoy en dos sistemas separados.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16191F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B7A52'/%3E%3Cpath d='M8 22V11l8 6 8-6v11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F1;--card:#FFFFFF;--ink:#16191F;--ink2:#4A505C;--ink3:#7A808C;--line:#E4E2DB;
+  --acc:#0B7A52;--accD:#075C3D;--accL:#E2F3EB;--warm:#F2B33D;--side:#16191F;
+  --r:16px;--sh:0 1px 2px rgba(23,26,33,.05),0 8px 24px -12px rgba(23,26,33,.12);--shL:0 30px 70px -20px rgba(23,26,33,.35);
+  --max:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:"Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.02em;line-height:1.08}
+a{color:inherit}
+img,svg{display:block}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px Figtree,sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-p{background:var(--acc);color:#fff}.btn-p:hover{background:var(--accD)}
+.btn-s{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn-d{background:var(--ink);color:#fff}
+.btn svg{width:18px;height:18px}
+.eyebrow{display:inline-block;font:600 13px Figtree;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+section{padding:96px 0}
+.sec-h{max-width:720px;margin-bottom:48px}
+.sec-h h2{font-size:clamp(32px,4.4vw,48px);margin:10px 0 14px}
+.sec-h p{color:var(--ink2);font-size:19px}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(246,245,241,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px "Bricolage Grotesque";text-decoration:none;letter-spacing:-.02em}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--acc);display:grid;place-items:center}
+.logo i svg{width:18px;height:18px}
+.nav ul{display:flex;gap:28px;list-style:none}
+.nav ul a{text-decoration:none;color:var(--ink2);font-weight:500;font-size:15px}
+.nav ul a:hover{color:var(--ink)}
+.nav .btn{padding:10px 16px;font-size:15px}
+.nav-cta{display:flex;gap:10px}
+@media(max-width:860px){.nav ul{display:none}.nav .btn-s{display:none}}
+
+/* hero */
+.hero{padding:72px 0 40px;overflow:hidden}
+.hero-g{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 8px;font-size:14px;font-weight:500;color:var(--ink2)}
+.pill b{background:var(--accL);color:var(--acc);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+.hero h1{font-size:clamp(42px,6.2vw,72px);margin:20px 0 20px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p.lead{font-size:20px;color:var(--ink2);max-width:540px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 22px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--ink2);font-size:15px;list-style:none}
+.checks li{display:flex;align-items:center;gap:6px}
+.checks svg{width:16px;height:16px;color:var(--acc)}
+@media(max-width:960px){.hero-g{grid-template-columns:1fr}.hero{padding-top:40px}}
+
+/* mockup */
+.mock{position:relative}
+.mock-win{background:var(--card);border-radius:18px;box-shadow:var(--shL);border:1px solid var(--line);display:grid;grid-template-columns:64px 1fr;overflow:hidden;aspect-ratio:1.18}
+.mock-side{background:var(--side);padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.mock-side span{width:30px;height:30px;border-radius:8px;background:#262A33}
+.mock-side span:first-child{background:var(--acc)}
+.mock-side span.on{background:#323846;outline:2px solid #4b5262}
+.mock-main{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mock-top{display:flex;justify-content:space-between;align-items:center}
+.mock-top b{font:700 18px "Bricolage Grotesque"}
+.mock-top small{font-size:12px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:11px;color:var(--ink3)}
+.kpi b{font:700 19px "Bricolage Grotesque"}
+.kpi em{font-style:normal;font-size:11px;color:var(--acc);font-weight:600}
+.chart{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:flex-end;gap:6px;min-height:90px}
+.chart i{flex:1;background:var(--accL);border-radius:4px 4px 0 0}
+.chart i.h{background:var(--acc)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;font-size:12px;padding:7px 10px;border-radius:8px;background:var(--bg)}
+.row b{font-weight:600}
+.float{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:center}
+.float .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.float .ic svg{width:18px;height:18px}
+.float b{display:block;font-size:14px}
+.float small{color:var(--ink3)}
+.f1{left:-28px;bottom:48px}.f1 .ic{background:#E7F7EE;color:#128C4B}
+.f2{right:-18px;top:-34px}.f2 .ic{background:#FFF2D9;color:#965A00}
+@media(max-width:600px){.f1{left:-6px;bottom:-20px}.f2{right:-6px;top:-24px}.mock-win{grid-template-columns:44px 1fr}.mock-side span{width:22px;height:22px}.mock-main{padding:14px}.kpi b{font-size:15px}}
+
+/* strip */
+.strip{padding-top:36px}
+.strip-g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-top:1px solid var(--line);padding-top:32px}
+.strip-g div b{display:block;font:700 30px "Bricolage Grotesque";letter-spacing:-.02em}
+.strip-g div span{color:var(--ink2);font-size:15px}
+@media(max-width:760px){.strip-g{grid-template-columns:repeat(2,1fr)}.strip-g div b{font-size:22px}}
+
+/* modules */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px;position:relative}
+.mod .ic{width:44px;height:44px;border-radius:12px;background:var(--accL);color:var(--acc);display:grid;place-items:center}
+.mod .ic svg{width:22px;height:22px}
+.mod h3{font-size:21px;margin-top:6px}
+.mod p{color:var(--ink2);font-size:15.5px}
+.mod.wide{grid-column:span 2;background:var(--ink);color:#fff;border-color:var(--ink)}
+.mod.wide p{color:#B8BEC9}
+.mod.wide .ic{background:#252A33;color:#7FE0B4}
+.tag{position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--warm);color:#3A2600}
+@media(max-width:1000px){.mods{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.mods{grid-template-columns:1fr}.mod.wide{grid-column:auto}}
+
+/* split / compare */
+.dark{background:var(--ink);color:#fff}
+.dark .sec-h p{color:#B8BEC9}
+.dark .eyebrow{color:#7FE0B4}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cmp-c{border-radius:var(--r);padding:30px;border:1px solid #2C313B}
+.cmp-c h3{font-size:22px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cmp-c h3 .nm{font:inherit}
+.cmp-c h3 span{font:600 15px Figtree;color:#8E95A3}
+.cmp-c ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.cmp-c li{display:flex;gap:10px;color:#C9CED7}
+.cmp-c li svg{width:20px;height:20px;flex:none;margin-top:2px}
+.cmp-c.bad li svg{color:#F2826F}
+.cmp-c.good{background:#1C2620;border-color:#2B5A43}
+.cmp-c.good li svg{color:#46D39A}
+.cmp-c .tot{margin-top:22px;padding-top:18px;border-top:1px solid #2C313B;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.cmp-c .tot b{font:700 30px "Bricolage Grotesque"}
+.cmp-c.good .tot b{color:#7FE0B4}
+.cmp-note{color:#8E95A3;font-size:14px;margin-top:16px}
+@media(max-width:800px){.cmp{grid-template-columns:1fr}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font:700 18px "Bricolage Grotesque";margin-bottom:18px}
+.step h3{font-size:21px;margin-bottom:8px}
+.step p{color:var(--ink2);font-size:15.5px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+
+/* pricing */
+.bill{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:36px}
+.bill button{font:600 15px Figtree;border:0;background:none;padding:10px 18px;border-radius:9px;cursor:pointer;color:var(--ink2)}
+.bill button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bill button small{color:var(--acc);font-weight:700;margin-left:4px}
+.bill button[aria-pressed=true] small{color:#7FE0B4}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column;position:relative}
+.plan.feat{border:2px solid var(--acc);box-shadow:var(--sh)}
+.plan .badge{position:absolute;top:-13px;left:30px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;letter-spacing:.03em}
+.plan h3{font-size:24px}
+.plan .for{color:var(--ink2);font-size:15px;margin:6px 0 20px;min-height:46px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font:800 42px "Bricolage Grotesque";letter-spacing:-.03em}
+.price span{color:var(--ink3);font-size:15px}
+.price-sub{font-size:13.5px;color:var(--ink3);min-height:21px;margin:4px 0 22px}
+.price-sub s{margin-right:4px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:28px;flex:1}
+.plan li{display:flex;gap:10px;font-size:15.5px}
+.plan li svg{width:19px;height:19px;color:var(--acc);flex:none;margin-top:2px}
+.plan li.soon{color:var(--ink3)}
+.plan li.soon svg{color:var(--ink3)}
+.plan .btn{justify-content:center}
+.extras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.extra{border:1px dashed #CFCCC3;border-radius:14px;padding:18px 20px;font-size:15px;color:var(--ink2)}
+.extra b{color:var(--ink);display:block;margin-bottom:2px}
+@media(max-width:960px){.plans,.extras{grid-template-columns:1fr}.plan .for{min-height:0}}
+
+/* founder */
+.founder{background:linear-gradient(120deg,#0B7A52,#075C3D);color:#fff;border-radius:24px;padding:44px;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;margin-top:48px;position:relative;overflow:hidden}
+.founder::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06)}
+.founder h3{font-size:clamp(26px,3.4vw,36px);margin:8px 0 12px}
+.founder p{color:#CDEBDD}
+.founder .eyebrow{color:#F2B33D}
+.founder-box{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px;position:relative;z-index:1}
+.founder-box .price b{color:#fff}
+.founder-box .price span{color:#CDEBDD}
+.founder-box ul{list-style:none;margin:14px 0 20px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:#E4F4EC}
+.seats{display:flex;gap:5px;margin-top:10px}
+.seats i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.founder .btn{background:#fff;color:var(--accD);width:100%;justify-content:center}
+@media(max-width:860px){.founder{grid-template-columns:1fr;padding:30px 24px}}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font:600 18.5px Figtree}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 26px Figtree;line-height:1;color:var(--ink3);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--ink2);margin-top:10px;max-width:700px}
+
+/* cta + footer */
+.cta{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:56px 40px;text-align:center}
+.cta h2{font-size:clamp(30px,4.2vw,46px);max-width:720px;margin:0 auto 14px}
+.cta p{color:var(--ink2);max-width:560px;margin:0 auto 28px;font-size:18px}
+.cta .hero-cta{justify-content:center;margin:0}
+footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px}
+.foot a{text-decoration:none}.foot a:hover{color:var(--ink)}
+.foot nav{display:flex;gap:20px;flex-wrap:wrap}
+
+.wa-fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
+.wa-fab svg{width:30px;height:30px;color:#fff}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media(max-width:600px){section{padding:68px 0}.cta{padding:40px 22px}body{font-size:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+ <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 18V7l7 5.5L19 7v11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header id="top">
+ <div class="wrap nav">
+  <a class="logo" href="#top" aria-label="Mostrador, inicio"><i><svg><use href="#i-logo"/></svg></i><span data-brand>Mostrador</span></a>
+  <ul>
+   <li><a href="#modulos">Qué incluye</a></li>
+   <li><a href="#como">Cómo funciona</a></li>
+   <li><a href="#planes">Planes</a></li>
+   <li><a href="#preguntas">Preguntas</a></li>
+  </ul>
+  <div class="nav-cta">
+   <a class="btn btn-s" href="https://gestion-demo.pachebelle100501.workers.dev" target="_blank" rel="noopener">Ver demo</a>
+   <a class="btn btn-d" data-wa="Hola! Quiero saber más sobre el sistema para mi negocio." href="#">Hablemos</a>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="hero">
+ <div class="wrap hero-g">
+  <div class="reveal">
+   <span class="pill"><b>Nuevo</b> Precio fundador para los primeros 10 negocios</span>
+   <h1>Todo tu negocio en <em>un solo lugar</em>.</h1>
+   <p class="lead">Tus números, tu stock, tus proveedores, tu tienda online y tus clientes, en una sola app. Por menos de lo que pagás hoy en dos sistemas separados.</p>
+   <div class="hero-cta">
+    <a class="btn btn-p" data-wa="Hola! Quiero que me muestren el sistema para mi negocio." href="#"><svg><use href="#i-wa"/></svg>Quiero una demo</a>
+    <a class="btn btn-s" href="https://gestion-demo.pachebelle100501.workers.dev" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Probar la demo ahora</a>
+   </div>
+   <ul class="checks">
+    <li><svg><use href="#i-check"/></svg>Te lo dejamos instalado y cargado</li>
+    <li><svg><use href="#i-check"/></svg>14 días de prueba, sin tarjeta</li>
+    <li><svg><use href="#i-check"/></svg>Soporte por WhatsApp</li>
+   </ul>
+  </div>
+  <div class="mock reveal" aria-hidden="true">
+   <div class="mock-win">
+    <div class="mock-side"><span></span><span class="on"></span><span></span><span></span><span></span><span></span></div>
+    <div class="mock-main">
+     <div class="mock-top"><div><small>Resumen de hoy</small><br><b>Almacén Don José</b></div><small>Jueves 3 dic</small></div>
+     <div class="kpis">
+      <div class="kpi"><small>Ventas</small><b>$486.200</b><br><em>+12% vs. ayer</em></div>
+      <div class="kpi"><small>Pedidos web</small><b>14</b><br><em>3 para retirar</em></div>
+      <div class="kpi"><small>Caja</small><b>$1,2M</b><br><em>Al día</em></div>
+     </div>
+     <div class="chart"><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:74%"></i><i class="h" style="height:92%"></i></div>
+     <div class="rows">
+      <div class="row"><span>Yerba 1 kg — stock bajo</span><b>4 u.</b></div>
+      <div class="row"><span>Pedido a Distribuidora Norte</span><b>Mañana</b></div>
+     </div>
+    </div>
+   </div>
+   <div class="float f1"><div class="ic"><svg><use href="#i-wa"/></svg></div><div><b>Cupón enviado</b><small>María volvió y usó 10% off</small></div></div>
+   <div class="float f2"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/></svg></div><div><b>+120 puntos</b><small>Cliente fiel</small></div></div>
+  </div>
+ </div>
+ <div class="wrap strip">
+  <div class="strip-g reveal">
+   <div><b>7 en 1</b><span>Herramientas que hoy pagás por separado</span></div>
+   <div><b>0 configuración</b><span>Lo instalamos y cargamos por vos</span></div>
+   <div><b>Celular o PC</b><span>Funciona en cualquier dispositivo</span></div>
+   <div><b>Hecho en AR</b><span>Pensado para el comercio argentino</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="modulos">
+ <div class="wrap">
+  <div class="sec-h reveal">
+   <span class="eyebrow">Qué incluye</span>
+   <h2>Todo lo que necesita un comercio, conectado.</h2>
+   <p>Una venta en la tienda online descuenta stock, suma a la caja y le da puntos al cliente. Sin pasar datos de un sistema a otro.</p>
+  </div>
+  <div class="mods">
+   <article class="mod wide reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+    <h3>Contabilidad y caja</h3>
+    <p>Ingresos, gastos y caja diaria con un resumen claro de cómo viene el mes. Sabés cuánto ganaste sin esperar al contador.</p>
+   </article>
+   <article class="mod reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+    <h3>Stock</h3>
+    <p>Inventario al día y alertas cuando algo se está por terminar.</p>
+   </article>
+   <article class="mod reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h13v10H1z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg></div>
+    <h3>Proveedores</h3>
+    <p>Pedidos, precios y deudas con cada proveedor en un solo lugar.</p>
+   </article>
+   <article class="mod reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/></svg></div>
+    <h3>Tienda online</h3>
+    <p>Tu catálogo publicado con tu marca, listo para compartir por Instagram y WhatsApp.</p>
+   </article>
+   <article class="mod reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+    <h3>Clientes que vuelven</h3>
+    <p>Puntos, cupones y mensajes por WhatsApp para que te vuelvan a comprar.</p>
+   </article>
+   <article class="mod reveal">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg></div>
+    <h3>Ideas con IA</h3>
+    <p>Sugerencias de promos, precios y qué reponer según cómo vende tu negocio.</p>
+   </article>
+   <article class="mod reveal">
+    <span class="tag">Próximamente</span>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></svg></div>
+    <h3>Factura electrónica ARCA</h3>
+    <p>Emití facturas A, B y C desde la misma venta, sin cargar todo dos veces.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="dark">
+ <div class="wrap">
+  <div class="sec-h reveal">
+   <span class="eyebrow">Por qué nosotros</span>
+   <h2>Dejá de pagar dos sistemas que no se hablan.</h2>
+   <p>Hoy la mayoría de los comercios usa un sistema de gestión por un lado y una tienda online por el otro. Con nosotros es uno solo, y además te ayuda a que tus clientes vuelvan.</p>
+  </div>
+  <div class="cmp">
+   <div class="cmp-c bad reveal">
+    <h3>Lo de siempre <span>dos sistemas</span></h3>
+    <ul>
+     <li><svg><use href="#i-x"/></svg>Un sistema de gestión y otro para la tienda</li>
+     <li><svg><use href="#i-x"/></svg>Cargás productos y stock dos veces</li>
+     <li><svg><use href="#i-x"/></svg>Lo configurás vos, mirando tutoriales</li>
+     <li><svg><use href="#i-x"/></svg>Fidelización: otra app más, aparte</li>
+     <li><svg><use href="#i-x"/></svg>Soporte por ticket o call center</li>
+    </ul>
+    <div class="tot"><span>Desde, por mes</span><b>~$78.000</b></div>
+   </div>
+   <div class="cmp-c good reveal">
+    <h3><b class="nm" data-brand>Mostrador</b> <span>todo en uno</span></h3>
+    <ul>
+     <li><svg><use href="#i-check"/></svg>Gestión, tienda y fidelización juntas</li>
+     <li><svg><use href="#i-check"/></svg>Cargás una vez, se actualiza en todos lados</li>
+     <li><svg><use href="#i-check"/></svg>Te lo dejamos instalado y con tus productos</li>
+     <li><svg><use href="#i-check"/></svg>Puntos, cupones y WhatsApp incluidos</li>
+     <li><svg><use href="#i-check"/></svg>Atención personal, por WhatsApp</li>
+    </ul>
+    <div class="tot"><span>Plan Negocio, por mes</span><b>$59.900</b></div>
+   </div>
+  </div>
+  <p class="cmp-note">Referencia: plan inicial de un sistema de gestión para PyMEs más el plan inicial de una plataforma de tienda online en Argentina, diciembre 2026.</p>
+ </div>
+</section>
+
+<section id="como">
+ <div class="wrap">
+  <div class="sec-h reveal">
+   <span class="eyebrow">Cómo funciona</span>
+   <h2>Empezás a usarlo en días, no en meses.</h2>
+   <p>No tenés que aprender a configurar nada. Nosotros nos encargamos.</p>
+  </div>
+  <div class="steps">
+   <div class="step reveal"><h3>Charlamos</h3><p>Nos contás cómo trabaja tu negocio y te mostramos la demo en 10 minutos, por videollamada o en tu local.</p></div>
+   <div class="step reveal"><h3>Lo instalamos</h3><p>Cargamos tus productos, clientes y proveedores, armamos tu tienda con tu logo y colores, y te capacitamos.</p></div>
+   <div class="step reveal"><h3>Vendés más</h3><p>Usás todo desde el celular o la compu. Si algo no sale, nos escribís por WhatsApp y te respondemos nosotros.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="planes" style="padding-top:24px">
+ <div class="wrap">
+  <div class="sec-h reveal">
+   <span class="eyebrow">Planes</span>
+   <h2>Precios claros, en pesos.</h2>
+   <p>Precio final por mes. Sin permanencia: podés darte de baja cuando quieras.</p>
+  </div>
+  <div class="bill" role="group" aria-label="Forma de pago">
+   <button type="button" aria-pressed="true" data-bill="m">Mensual</button>
+   <button type="button" aria-pressed="false" data-bill="a">Anual <small>2 meses gratis</small></button>
+  </div>
+  <div class="plans">
+   <div class="plan reveal">
+    <h3>Básico</h3>
+    <p class="for">Para el comercio que quiere ordenar números y stock.</p>
+    <div class="price"><b data-m="34900">$34.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg><use href="#i-check"/></svg>Contabilidad: ingresos, gastos y caja</li>
+     <li><svg><use href="#i-check"/></svg>Stock con alertas</li>
+     <li><svg><use href="#i-check"/></svg>Proveedores</li>
+     <li><svg><use href="#i-check"/></svg>Ficha de clientes</li>
+     <li><svg><use href="#i-check"/></svg>1 usuario · soporte por email</li>
+    </ul>
+    <a class="btn btn-s" data-wa="Hola! Me interesa el plan Básico." href="#">Elegir Básico</a>
+   </div>
+   <div class="plan feat reveal">
+    <span class="badge">EL MÁS ELEGIDO</span>
+    <h3>Negocio</h3>
+    <p class="for">Para el comercio que vende online y quiere clientes que vuelvan.</p>
+    <div class="price"><b data-m="59900">$59.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg><use href="#i-check"/></svg><span>Todo lo del <b>Básico</b></span></li>
+     <li><svg><use href="#i-check"/></svg>Tienda online propia</li>
+     <li><svg><use href="#i-check"/></svg>Puntos, cupones y mensajes por WhatsApp</li>
+     <li><svg><use href="#i-check"/></svg>3 usuarios · soporte por WhatsApp</li>
+    </ul>
+    <a class="btn btn-p" data-wa="Hola! Me interesa el plan Negocio." href="#">Elegir Negocio</a>
+   </div>
+   <div class="plan reveal">
+    <h3>Pro</h3>
+    <p class="for">Para negocios con más volumen que quieren IA y acompañamiento.</p>
+    <div class="price"><b data-m="99900">$99.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg><use href="#i-check"/></svg><span>Todo lo de <b>Negocio</b></span></li>
+     <li><svg><use href="#i-check"/></svg>Ideas con IA: promos, precios y reposición</li>
+     <li><svg><use href="#i-check"/></svg>Dominio propio para tu tienda</li>
+     <li><svg><use href="#i-check"/></svg>Videollamada mensual de acompañamiento</li>
+     <li><svg><use href="#i-check"/></svg>Soporte prioritario</li>
+     <li class="soon"><svg><use href="#i-check"/></svg>Factura electrónica ARCA (próximamente)</li>
+    </ul>
+    <a class="btn btn-s" data-wa="Hola! Me interesa el plan Pro." href="#">Elegir Pro</a>
+   </div>
+  </div>
+  <div class="extras">
+   <div class="extra reveal"><b>Instalación y carga inicial: $90.000</b>Pago único. Configuración, carga de productos y clientes, y 1 h de capacitación. <b style="display:inline;color:var(--acc)">Gratis pagando anual.</b></div>
+   <div class="extra reveal"><b>Plan anual: pagás 10, usás 12</b>Y el precio queda congelado todo el año.</div>
+   <div class="extra reveal"><b>14 días de prueba</b>Sobre la demo, sin tarjeta. Los precios se ajustan por IPC cada 3 meses, con 30 días de aviso.</div>
+  </div>
+
+  <div class="founder reveal">
+   <div>
+    <span class="eyebrow">Precio fundador</span>
+    <h3>Para los primeros 10 negocios: plan Negocio a $39.900, congelado 12 meses.</h3>
+    <p>Estamos arrancando y queremos crecer con comercios reales. Te damos el mejor precio que vamos a tener y la instalación gratis. A cambio, te pedimos tu opinión y permiso para mostrar tu logo.</p>
+   </div>
+   <div class="founder-box">
+    <div class="price"><b>$39.900</b><span>/mes · 12 meses</span></div>
+    <ul>
+     <li>✓ Todo el plan Negocio</li>
+     <li>✓ Instalación gratis (ahorrás $90.000)</li>
+     <li>✓ Precio congelado por un año</li>
+    </ul>
+    <a class="btn" data-wa="Hola! Quiero uno de los lugares de precio fundador." href="#">Quiero mi lugar</a>
+    <div class="seats" aria-label="10 lugares"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="preguntas" style="padding-top:24px">
+ <div class="wrap">
+  <div class="sec-h reveal">
+   <span class="eyebrow">Preguntas frecuentes</span>
+   <h2>Lo que nos preguntan siempre.</h2>
+  </div>
+  <div class="faq">
+   <details><summary>¿Necesito saber de computación para usarlo?</summary><p>No. Te lo dejamos instalado, con tus productos cargados, y te enseñamos a usarlo en una hora. Si lo sabés usar en el celular, lo sabés usar.</p></details>
+   <details><summary>¿Hace factura electrónica?</summary><p>La factura electrónica de ARCA está en desarrollo y llega pronto. Mientras tanto, el sistema convive con tu facturador o con tu contador sin problema.</p></details>
+   <details><summary>¿Funciona en el celular?</summary><p>Sí. Funciona en el celular, la tablet y la compu, desde el navegador. No hace falta instalar nada.</p></details>
+   <details><summary>¿Qué pasa con mis datos si me doy de baja?</summary><p>Tus datos son tuyos. Si te das de baja, los guardamos 30 días y te los podemos pasar en planilla.</p></details>
+   <details><summary>¿Cómo se paga?</summary><p>Con Mercado Pago: tarjeta o dinero en cuenta, con débito automático todos los meses. El plan anual también se puede pagar por transferencia.</p></details>
+   <details><summary>¿Hay permanencia mínima?</summary><p>No. El plan mensual lo cancelás cuando quieras. El anual es por 12 meses, con 2 meses gratis y la instalación bonificada.</p></details>
+  </div>
+ </div>
+</section>
+
+<section style="padding-top:24px">
+ <div class="wrap">
+  <div class="cta reveal">
+   <h2>¿Te mostramos cómo quedaría tu negocio?</h2>
+   <p>Escribinos por WhatsApp y en 10 minutos te mostramos la demo con productos como los tuyos.</p>
+   <div class="hero-cta">
+    <a class="btn btn-p" data-wa="Hola! Quiero que me muestren el sistema para mi negocio." href="#"><svg><use href="#i-wa"/></svg>Escribinos por WhatsApp</a>
+    <a class="btn btn-s" href="https://gestion-demo.pachebelle100501.workers.dev" target="_blank" rel="noopener">Ver la demo</a>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap foot">
+  <div><a class="logo" href="#top" style="font-size:19px"><i style="width:28px;height:28px"><svg><use href="#i-logo"/></svg></i><span data-brand>Mostrador</span></a><p style="margin-top:10px">Gestión, tienda online y fidelización para comercios.<br>Hecho en Argentina · © <span id="yr">2026</span></p></div>
+  <nav><a href="#modulos">Qué incluye</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a data-wa="Hola!" href="#">Contacto</a></nav>
+ </div>
+</footer>
+
+<a class="wa-fab" data-wa="Hola! Quiero saber más sobre el sistema para mi negocio." href="#" aria-label="Escribinos por WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+<script>
+// ===== Configuración: cambiar acá =====
+const MARCA = "Mostrador";          // nombre de la empresa (provisorio)
+const WHATSAPP = "5491100000000";   // número con código de país, sin + ni espacios
+// =====================================
+document.querySelectorAll('[data-brand]').forEach(e=>e.textContent=MARCA);
+document.title=document.title.replace('Mostrador',MARCA);
+document.querySelectorAll('[data-wa]').forEach(a=>{a.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+function setBill(mode){
+ document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bill===mode));
+ document.querySelectorAll('.plan').forEach(p=>{
+  const b=p.querySelector('[data-m]'),sub=p.querySelector('[data-sub]'),m=+b.dataset.m;
+  if(mode==='a'){b.textContent=fmt(m*10/12);sub.innerHTML='<s>'+fmt(m)+'</s> '+fmt(m*10)+' por año · instalación gratis'}
+  else{b.textContent=fmt(m);sub.textContent='+ instalación $90.000 (gratis en el anual)'}
+ });
+}
+document.querySelectorAll('[data-bill]').forEach(b=>b.addEventListener('click',()=>setBill(b.dataset.bill)));
+setBill('m');
+
+const hdr=document.querySelector('header');
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+}else document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>
