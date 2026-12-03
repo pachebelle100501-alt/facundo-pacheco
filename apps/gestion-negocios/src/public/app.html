@@ -568,18 +568,18 @@ function cobrar(){
   var useCust = S.pay === "fiado" || loyOn();
   var sale = { items: items, method: S.pay, customer_id: useCust ? S.custId : null, redeem_points: S.custId ? (discLines(), S.redeemUsed || 0) : 0, coupon: S.coupon ? S.coupon.code : null, client_id: uid(), ts: Date.now(), note: S.pay === "mercadopago" && S.mpPaid ? "MP #" + S.mpPaid.id + (S.mpPaid.payer ? " " + S.mpPaid.payer : "") : "" };
   var total = Math.round(items.reduce(function(a,i){ return a + i.qty*i.price; },0)*100)/100;
-  var done = function(offline){
+  var done = function(offline, sid){
     var cust = S.customers.find(function(x){ return x.id === S.custId; });
     S.cart.forEach(function(i){ var p = S.products.find(function(x){ return x.id === i.product_id; }); if (p) p.stock -= i.qty; });
     if (S.pay === "fiado" && cust) cust.balance += total;
     if (cust && loyOn()) { var earned = Math.floor(Math.max(0,total) / S.cfg.loy_rate); cust.points = (cust.points||0) - (sale.redeem_points||0) + earned; }
-    var tk = { ts: sale.ts, items: items, total: total, method: S.pay, customer: cust ? cust.name : "", phone: cust ? cust.phone : "" };
+    var tk = { ts: sale.ts, items: items, total: total, method: S.pay, id: sid || null, customer: cust ? cust.name : "", phone: cust ? cust.phone : "" };
     S.lastSale = tk;
     toastAction((offline ? "📴 Guardada sin conexión: " : "Venta cobrada: ") + money(total), "🧾 Ticket", function(){ showTicket(tk); });
     S.cart = []; S.pay = "efectivo"; S.custId = null; S.mpPaid = null; S.coupon = null; S.redeem = 0; vPos($("#main"));
     if (offline) saveCache();
   };
-  api("sales", sale).then(function(){ done(false); }).catch(function(e){
+  api("sales", sale).then(function(r){ done(false, r && r.id); }).catch(function(e){
     if (e.offline) { S.offline = true; var q = getQueue(); q.push(sale); setQueue(q); done(true); return; }
     if (b) b.disabled = false; fail(e);
   });
@@ -1656,7 +1656,8 @@ function showTicket(t){
   var txt = ticketText(t);
   var cust = t.customer ? S.customers.find(function(c){ return c.name === t.customer; }) : null;
   var phone = t.phone || (cust && cust.phone) || "";
-  modal('<div class="row" style="justify-content:space-between"><h2 style="margin:0">Ticket</h2><button class="btn sec sm" data-close>Cerrar</button></div><div class="ticket" style="margin-top:10px">' + esc(txt) + '</div><p class="small mut">No es factura fiscal.</p><label>WhatsApp del cliente (opcional)</label><input id="tph" inputmode="tel" value="' + esc(phone) + '" placeholder="Ej: 3415551234"><div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn ok" id="twa" target="_blank">Mandar por WhatsApp</a><button class="btn sec" id="tpr">🖨️ Imprimir</button></div>', function(m){
+  modal('<div class="row" style="justify-content:space-between"><h2 style="margin:0">Ticket</h2><button class="btn sec sm" data-close>Cerrar</button></div><div class="ticket" style="margin-top:10px">' + esc(txt) + '</div><p class="small mut">No es factura fiscal' + (t.id && window.arcaFacturar ? ': para eso tocá Facturar' : '') + '.</p><label>WhatsApp del cliente (opcional)</label><input id="tph" inputmode="tel" value="' + esc(phone) + '" placeholder="Ej: 3415551234"><div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn ok" id="twa" target="_blank">Mandar por WhatsApp</a><button class="btn sec" id="tpr">🖨️ Imprimir</button>' + (t.id && window.arcaFacturar ? '<button class="btn" id="tfe">Facturar (ARCA)</button>' : '') + '</div>', function(m){
+    if ($("#tfe",m)) $("#tfe",m).onclick = function(){ m.remove(); window.arcaFacturar({ id: t.id, total: t.total, items: t.items, customer: t.customer }); };
     var upd = function(){ $("#twa",m).href = waLink($("#tph",m).value, "🧾 " + txt); };
     $("#tph",m).oninput = upd; upd();
     $("#tpr",m).onclick = function(){ var pa = $("#printArea"); if (!pa) { pa = document.createElement("div"); pa.id = "printArea"; document.body.appendChild(pa); } pa.textContent = txt; window.print(); };
@@ -1917,6 +1918,8 @@ function voiceConfirm(text){
 
 boot();
 try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js"); } catch(e){}
+// funciones que usan los paneles agregados (facturación ARCA)
+window.MK = { api: api, modal: modal, toast: toast, fail: fail, money: money, esc: esc, fdate: fdate };
 })();
 </script>
 </body>

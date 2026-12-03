@@ -4,12 +4,14 @@
 import APP_HTML_RAW from "./public/app.html";
 import TIENDA_HTML_RAW from "./public/tienda.html";
 import TIENDA_JS_RAW from "./public/tienda-panel.js";
+import ARCA_PANEL_RAW from "./public/arca-panel.html";
+import { handleArca } from "./arca.js";
 import TIENDA_MANIFEST_RAW from "./public/tienda.webmanifest";
 import PNG180 from "./public/icon-180.png";
 import PNG192 from "./public/icon-192.png";
 import PNG512 from "./public/icon-512.png";
 
-let RUBRO_TXT = "negocio", APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", TIENDA_MANIFEST = "", MANIFEST = "";
+let RUBRO_TXT = "negocio", APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", ARCA_PANEL = "", TIENDA_MANIFEST = "", MANIFEST = "";
 const cleanBrand = (s, d) => String(s || d).replace(/[\\"'<>`{}]/g, "").trim().slice(0, 40) || d;
 function brand(env) {
   if (APP_HTML) return;
@@ -21,7 +23,7 @@ function brand(env) {
   const mix = (to, k) => "#" + rgb.map((c, i) => Math.round(c + (to[i] - c) * k).toString(16).padStart(2, "0")).join("");
   const vars = { "{{ACC}}": acc, "{{ACC_D}}": mix([0, 0, 0], 0.25), "{{ACC_L}}": mix([255, 255, 255], 0.55), "{{ACC2}}": mix([18, 16, 22], 0.8), "{{ACC_X}}": mix([0, 0, 0], 0.5), "{{ACC_M}}": mix([18, 16, 22], 0.55), "{{ACC_B}}": mix([18, 16, 22], 0.6), "{{ACC_S}}": mix([18, 16, 22], 0.68), "{{ACC_RGB}}": rgb.join(","), "{{APP}}": APP_NAME, "{{RUBRO}}": rubro };
   const f = (s) => Object.entries(vars).reduce((t, [k, v]) => t.split(k).join(v), s);
-  APP_HTML = f(APP_HTML_RAW); TIENDA_HTML = f(TIENDA_HTML_RAW); TIENDA_JS = f(TIENDA_JS_RAW); TIENDA_MANIFEST = f(TIENDA_MANIFEST_RAW);
+  APP_HTML = f(APP_HTML_RAW); TIENDA_HTML = f(TIENDA_HTML_RAW); TIENDA_JS = f(TIENDA_JS_RAW); ARCA_PANEL = f(ARCA_PANEL_RAW); TIENDA_MANIFEST = f(TIENDA_MANIFEST_RAW);
   MANIFEST = JSON.stringify({ name: APP_NAME, short_name: APP_NAME, start_url: "/", display: "standalone", background_color: "#121016", theme_color: "#121016", lang: "es",
     id: "/", scope: "/", orientation: "any",
     icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/icon.svg", sizes: "any", type: "image/svg+xml" }] });
@@ -764,6 +766,8 @@ async function handleApi(req, env, url) {
 
   const extra = await handleGrowth(path, method, body, db, env, url);
   if (extra) return extra;
+  const fe = await handleArca(path, method, body, db, env, url, { json, err, getSetting, setSetting });
+  if (fe) return fe;
 
   // --- productos ---
   if (path === "products" && method === "GET") {
@@ -1447,7 +1451,7 @@ return H(Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)), m[1], "public, max
 if (p === "/tienda.webmanifest") return H(TIENDA_MANIFEST, "application/manifest+json");
 if (p === "/tp.js") return H(TIENDA_JS, "text/javascript; charset=utf-8");
 if (p.startsWith("/api/") || /\.\w+$/.test(p)) return null;
-return H(APP_HTML.replace("</body>", '<script src="/tp.js"></script></body>'), "text/html; charset=utf-8");
+return H(APP_HTML.replace("</body>", () => '<script src="/tp.js"></script>' + ARCA_PANEL + '</body>'), "text/html; charset=utf-8");
 }
 async function txPedido(req, db) {
   const b = await req.json().catch(() => ({}));
