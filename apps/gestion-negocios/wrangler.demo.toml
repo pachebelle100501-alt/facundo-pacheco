@@ -1,0 +1,33 @@
+# Demo pública (Worker gestion-demo). Cada visitante tiene su propia base que arranca vacía.
+# Publicar: npx wrangler deploy -c wrangler.demo.toml
+name = "gestion-demo"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+rules = [
+  { type = "Text", globs = ["**/*.html", "**/*.webmanifest", "**/tienda-panel.js", "**/mayoristas-panel.js"], fallthrough = true },
+  { type = "Data", globs = ["**/*.png"], fallthrough = true },
+]
+
+[vars]
+APP_NAME = "Negocio Demo"
+RUBRO = "negocio"
+ACCENT = "#2563eb"
+DEMO = "1"
+
+# La base D1 de siempre queda conectada pero en modo demo no se usa.
+[[d1_databases]]
+binding = "DB"
+database_name = "gestion-demo"
+database_id = "2a593b3c-9938-4939-8492-84c1e01887da"
+
+[[durable_objects.bindings]]
+name = "DEMO_SESSION"
+class_name = "DemoSession"
+
+[[migrations]]
+tag = "demo-v1"
+new_sqlite_classes = ["DemoSession"]
+
+[ai]
+binding = "AI"
