@@ -91,7 +91,7 @@ const err = (m, s = 400) => json({ error: m }, s);
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 async function ensureSchema(db) {
-  if (schemaReady) return;
+  if (schemaReady || db.demoReady) return;
   const stmts = SCHEMA.split(";").map((s) => s.trim()).filter(Boolean).map((s) => db.prepare(s));
   await db.batch(stmts);
   try { await db.prepare("ALTER TABLE products ADD COLUMN pack_size REAL DEFAULT 1").run(); } catch (e) {}
@@ -131,7 +131,7 @@ async function ensureSchema(db) {
     "ALTER TABLE tienda_pedidos ADD COLUMN customer_id INTEGER",
     "ALTER TABLE tienda_pedidos ADD COLUMN lista TEXT",
   ]) { try { await db.prepare(q).run(); } catch (e) {} }
-  schemaReady = true;
+  if (db.isDemo) db.demoReady = true; else schemaReady = true;
 }
 async function getSetting(db, k) { const r = await db.prepare("SELECT v FROM settings WHERE k=?").bind(k).first(); return r ? r.v : null; }
 async function setSetting(db, k, v) { await db.prepare("INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, v).run(); }
@@ -1403,7 +1403,7 @@ e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=
 self.addEventListener("push",e=>{e.waitUntil(fetch("/api/tienda/push/last",{cache:"no-store"}).then(r=>r.json()).catch(()=>({})).then(m=>self.registration.showNotification(m.t||"Novedades en la tienda",{body:m.b||"Entrá a ver las promos",icon:"/icon-192.png",badge:"/icon-192.png",tag:"promo",renotify:true,data:{url:m.url||"/tienda"}})))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||"/tienda";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if(c.url.indexOf("/tienda")>=0&&"focus" in c){return c.focus().then(w=>w.navigate?w.navigate(u):w).catch(()=>clients.openWindow(u))}}return clients.openWindow(u)}))});`;
 
-export default {
+const app = {
   async scheduled(event, env, ctx) {
     brand(env);
     ctx.waitUntil(scheduledDaily(env).catch((e) => console.log("resumen diario:", e && e.message)));
@@ -1671,3 +1671,48 @@ async function txMay(req, db, p) {
   }
   return err("No encontrado", 404);
 }
+
+// ===== Modo demo (DEMO = "1") =====
+// Cada visitante tiene su propia base (un Durable Object con SQLite), así siempre arranca de cero
+// y nadie ve los datos de otro. La base se borra sola tras DEMO_TTL_H horas sin uso.
+const DEMO_TTL_H = 6;
+class DemoStmt {
+  constructor(db, q, args = []) { this.db = db; this.q = q; this.args = args; }
+  bind(...a) { return new DemoStmt(this.db, this.q, a); }
+  _cur() { return this.db.sql.exec(this.q, ...this.args.map((v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : v))); }
+  _all() { const c = this._cur(); const results = c.toArray(); return { results, success: true, meta: { changes: c.rowsWritten, rows_written: c.rowsWritten, last_row_id: this.db.lastId() } }; }
+  async all() { return this._all(); }
+  async run() { return this._all(); }
+  async first(col) { const r = this._cur().toArray()[0]; return r ? (col ? r[col] : r) : null; }
+  async raw() { return this._cur().raw().toArray(); }
+}
+class DemoDB {
+  constructor(storage) { this.storage = storage; this.sql = storage.sql; this.isDemo = true; }
+  lastId() { return this.sql.exec("SELECT last_insert_rowid() AS id").one().id; }
+  prepare(q) { return new DemoStmt(this, q); }
+  async batch(stmts) { return this.storage.transactionSync(() => stmts.map((s) => s._all())); }
+  async exec(q) { for (const x of String(q).split(";").map((t) => t.trim()).filter(Boolean)) this.sql.exec(x); return { count: 1 }; }
+}
+export class DemoSession {
+  constructor(ctx, env) { this.ctx = ctx; this.env = { ...env, DB: new DemoDB(ctx.storage) }; }
+  async fetch(req) {
+    await this.ctx.storage.setAlarm(Date.now() + DEMO_TTL_H * 3600e3);
+    return app.fetch(req, this.env);
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); }
+}
+export default {
+  async scheduled(event, env, ctx) { if (env.DEMO !== "1") return app.scheduled(event, env, ctx); },
+  async fetch(req, env) {
+    if (env.DEMO !== "1" || !env.DEMO_SESSION) return app.fetch(req, env);
+    const url = new URL(req.url);
+    if (url.pathname === "/demo/nueva") return new Response(null, { status: 302, headers: { location: "/", "set-cookie": "demo_id=; Path=/; Max-Age=0; Secure; SameSite=Lax" } });
+    const m = /(?:^|;\s*)demo_id=([a-f0-9]{48})/.exec(req.headers.get("cookie") || "");
+    const id = m ? m[1] : randToken();
+    const res = await env.DEMO_SESSION.get(env.DEMO_SESSION.idFromName(id)).fetch(req);
+    if (m) return res;
+    const out = new Response(res.body, res);
+    out.headers.append("set-cookie", `demo_id=${id}; Path=/; Max-Age=${DEMO_TTL_H * 3600}; HttpOnly; Secure; SameSite=Lax`);
+    return out;
+  },
+};
