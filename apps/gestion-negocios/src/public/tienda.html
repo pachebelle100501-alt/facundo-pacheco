@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tienda online</title>
-<meta name="theme-color" content="#121016">
+<meta name="theme-color" content="#F3F4F6">
 <link rel="manifest" href="/tienda.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#121016;--card:#1C1922;--card2:#26222E;--ink:#F5F3FF;--mut:#A8A2B8;--line:#332D3D;--acc:{{ACC}};--acc2:{{ACC2}};--accL:{{ACC_L}};--lime:#BEF264;--bad:#F87171;--warn:#FBBF24;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -146,6 +146,53 @@ header{padding:18px 0 8px}h1{margin:0;font-size:26px;font-weight:800;letter-spac
 .bell .on{background:var(--lime);color:#1a2e05;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;white-space:nowrap}.bell .x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:4px}
 @media (max-width:520px){.promo{flex-basis:78%}}
 @media (max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:10px}.food .nm{font-size:14px}.food .bd{padding:10px}.pr{font-size:16px}.add{padding:7px 10px}}
+/* ===== Tema "Mostrador" (claro, con la marca del local) ===== */
+:root{--bg:#F3F4F6;--card:#FFFFFF;--card2:#F4F5F7;--ink:#171A21;--mut:#5E6574;--line:#E1E4E9;--line2:#CDD2DA;--acc2:color-mix(in srgb,var(--acc) 11%,#fff);--accL:color-mix(in srgb,var(--acc) 78%,#000);--lime:#0B7A52;--okb:#E2F3EB;--bad:#C0321E;--badb:#FCEBE7;--warn:#965A00;--warnb:#FFF2D9;--sh:0 1px 2px rgba(23,26,33,.05);--shL:0 24px 60px -12px rgba(23,26,33,.28);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1014;--card:#171A20;--card2:#1E222A;--ink:#ECEEF2;--mut:#9AA1AE;--line:#272C35;--line2:#343A45;--acc2:color-mix(in srgb,var(--acc) 20%,#171A20);--accL:color-mix(in srgb,var(--acc) 55%,#fff);--lime:#46D39A;--okb:#10291F;--bad:#F2826F;--badb:#33181A;--warn:#F5B94A;--warnb:#33270F;--sh:none;color-scheme:dark}}
+html,body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,.pr,.tot,.promo .nm{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hero{background:var(--acc);border:0;box-shadow:none;border-radius:20px;padding:26px 22px}
+.hero h1{font-size:32px;font-weight:700;color:#fff}.hero h1 b{color:inherit}
+.hero .sub{color:rgba(255,255,255,.86);max-width:100%}
+.hero-emoji{display:none}
+.pills{max-width:100%}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:600}
+.pill.l{background:#fff;color:var(--accL);border-color:#fff;font-weight:700}
+.estado,.list,.food,.list.pg .it,.ret{box-shadow:var(--sh)}
+.estado .dot.on{background:var(--lime);box-shadow:0 0 0 4px var(--okb)}.estado .dot.off{background:var(--bad);box-shadow:0 0 0 4px var(--badb)}
+.cerrado{background:var(--badb);border-color:color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad)}
+.tabs{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.tabs button{background:var(--card);border-color:var(--line);color:var(--mut);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--card);box-shadow:none;border-color:var(--ink)}
+.food{border-radius:16px}.food:hover{transform:none;border-color:var(--line2);box-shadow:0 10px 24px -12px rgba(23,26,33,.25)}
+.food .ph,.list.pg .it .th,.promo .pth{background:var(--card2)}
+.food .ph:after{display:none}
+.pr{color:var(--ink);font-weight:700}
+.add{box-shadow:none;font-weight:700}.add:disabled{background:var(--card2);color:var(--mut)}
+.qty button{background:var(--card);border-color:var(--line2)}
+.search{background-color:var(--card);border-color:var(--line2)}
+.search:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.chips button{background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.gh{color:var(--ink);font-size:15px;font-weight:650;text-transform:none;letter-spacing:0;margin:20px 2px 10px}
+.st.ok{background:var(--okb);color:var(--lime)}.st.po{background:var(--warnb);color:var(--warn)}.st.no{background:var(--badb);color:var(--bad)}
+.list.pg .it:hover{transform:none;border-color:var(--line2)}
+.cartbar button{background:var(--ink);color:var(--card);box-shadow:0 12px 30px -8px rgba(23,26,33,.45);font-weight:700}
+@media (prefers-color-scheme:dark){.cartbar button{background:var(--acc);color:#fff}}
+.modal{background:rgba(15,17,21,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{border:0;box-shadow:var(--shL)}
+.sheet input,.sheet textarea,.sheet select{background:var(--card);border-color:var(--line2)}
+.seg button,.pagos button,.seg3 button{background:var(--card);border-color:var(--line2)}
+.seg3 button[aria-pressed=true]{border-color:var(--acc);color:var(--accL);background:var(--acc2)}
+.envok{background:var(--okb);border-color:color-mix(in srgb,var(--lime) 30%,transparent);color:var(--lime)}
+.envno{background:var(--badb);border-color:color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad)}
+.promo{background:var(--card);border-color:var(--line);box-shadow:var(--sh)}
+.promo .off{background:var(--acc);color:#fff}
+.bell{background:var(--card);border-color:var(--line);box-shadow:var(--sh)}
+.bell .on{background:var(--acc);color:#fff;font-weight:700}
+.wa{color:#04331b;font-weight:700}
+.app{background:var(--ink);color:var(--card)}.app button,.app a{background:var(--card);color:var(--ink)}.app .x{background:none;color:var(--card)}
+@media (max-width:520px){.hero{padding:20px 16px}.hero h1{font-size:26px}}
 </style>
 </head>
 <body>
@@ -494,7 +541,7 @@ function load(){
   return fetch("/api/tienda", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(d){
     D = d; var c = cfg(), name = c.titulo || d.shop;
     document.title = name + " — Tienda online";
-    $("#tit").innerHTML = esc(name).replace(/(\S+)$/, "<b>$1</b>");
+    $("#tit").textContent = name;
     $("#sub").textContent = c.subtitulo || "Precios y stock actualizados al momento";
     pintarEstado();
     pintarPills(); $("#aviso").innerHTML = c.aviso ? '<div class="aviso">' + esc(c.aviso) + '</div>' : "";

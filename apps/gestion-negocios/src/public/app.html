@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{APP}}</title>
-<meta name="theme-color" content="#121016">
+<meta name="theme-color" content="#16191F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -107,41 +107,125 @@ body{padding-top:env(safe-area-inset-top);-webkit-tap-highlight-color:transparen
  nav [data-view]{order:2}nav [data-view=pos]{order:0}
  .modal{padding-top:calc(20px + env(safe-area-inset-top))}
 }
-/* ===== Tema C: moderno violeta ===== */
-:root,:root[data-x]{--bg:#121016;--card:#1C1922;--card2:#26222E;--ink:#F5F3FF;--mut:#A8A2B8;--line:#332D3D;--acc:{{ACC}};--acc2:{{ACC2}};--accL:{{ACC_L}};--lime:#BEF264;--ok:#A3E635;--okb:#202C14;--bad:#F87171;--badb:#3A1A1F;--warn:#FBBF24;--warnb:#3A2E12;--r:18px;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root{--bg:#121016;--card:#1C1922;--ink:#F5F3FF;--mut:#A8A2B8;--line:#332D3D;--acc2:#2A2140;--okb:#202C14;--badb:#3A1A1F;--warnb:#3A2E12}}
-html,body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
-.num,.kpi .v,.cart .tot,.big-in,.quick button span{font-family:"Space Grotesk",Inter,sans-serif}
-h1{font-size:23px;font-weight:800;letter-spacing:-.02em}
-main .card h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
-.modal h2{font-size:19px;font-weight:800;color:var(--ink);text-transform:none;letter-spacing:0}
-nav{background:#18151E;border-right:1px solid var(--line)}nav .brand{color:#fff}nav .brand b{color:var(--accL)}
-nav button{color:var(--mut);font-weight:500}nav button[aria-current=true]{background:var(--acc2);color:var(--accL);font-weight:700}
-nav button .ic svg{display:block;margin:0 auto}
-.card{background:var(--card);border-color:var(--line);border-radius:var(--r)}
-.kpi .l{font-size:11px;font-weight:700;letter-spacing:.07em}.kpi .v{font-size:27px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.kpi .s{font-size:12px;font-weight:600;margin-top:2px}
-.grid.g4 .kpi:first-child .v{color:var(--lime)}
-input,select,textarea{background:var(--card2);border-color:var(--line);border-radius:12px;color:var(--ink)}
-input::placeholder{color:#7d7790}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
-.btn{background:var(--acc);border-radius:12px;font-weight:700}.btn.sec{background:var(--card2);border-color:var(--line);color:var(--ink)}
-.btn.ok{background:var(--lime);color:#121016}.btn.bad{background:#DC2626;color:#fff}
-.tag{background:var(--acc2);color:var(--accL)}
-td.n{font-weight:600;font-variant-numeric:tabular-nums}th{text-transform:uppercase;letter-spacing:.05em;font-size:11px}
-.tabs2 button,.chips2 button{background:var(--card2);border-color:var(--line);color:var(--mut);font-weight:600}
-.tabs2 button[aria-pressed=true]{background:var(--lime);color:#121016;border-color:var(--lime);font-weight:700}
-.chips2 button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--accL)}
-.quick button{background:var(--card);border-color:var(--line);border-radius:14px;min-height:78px}.quick button b{font-weight:600;line-height:1.25}.quick button span{color:var(--lime);font-size:18px;font-weight:700}
-.cart .tot{font-size:34px;font-weight:700;letter-spacing:-.03em;align-items:baseline}.cart .tot span:first-child{font-family:Inter,sans-serif;font-size:17px;font-weight:700}.cart .tot #tot{color:var(--lime)}
-.cart .it .q button{background:var(--card2);border-color:var(--line);color:var(--ink)}
-.pay button{background:transparent;border-color:var(--line);color:var(--mut);border-radius:999px}.pay button[aria-pressed=true]{background:var(--lime);color:#121016;border-color:var(--lime)}
-#cobrar{background:var(--acc);font-size:18px!important;font-weight:800;border-radius:14px}
-.bars i{background:var(--acc)}.hbar .tr i{background:var(--acc)}
-.res{background:var(--card);border-color:var(--line)}.res button{color:var(--ink)}.res button.sel,.res button:hover{background:var(--acc2)}
-.toast{background:var(--ink);color:#121016}
-.fab{background:var(--acc)}
-.alert.high{border:1px solid #5b2a30}.alert.mid{border:1px solid #5a4818}.alert.ok{border:1px solid #3a4d1f}
-.ticket{border-color:#555}
+/* ===== Tema "Mostrador": claro, sobrio, con la marca del cliente ===== */
+:root,:root[data-x]{--bg:#EDEFF2;--card:#FFFFFF;--card2:#F4F5F7;--ink:#171A21;--mut:#5E6574;--line:#E1E4E9;--line2:#CDD2DA;
+ --acc:{{ACC}};--accD:{{ACC_D}};--acc2:color-mix(in srgb,var(--acc) 11%,#fff);--accL:color-mix(in srgb,var(--acc) 78%,#000);
+ --lime:#0B7A52;--ok:#0B7A52;--okb:#E2F3EB;--bad:#C0321E;--badb:#FCEBE7;--warn:#965A00;--warnb:#FFF2D9;
+ --side:#16191F;--sideInk:#AEB4C1;--r:14px;--sh:0 1px 2px rgba(23,26,33,.05),0 1px 1px rgba(23,26,33,.03);--shL:0 24px 60px -12px rgba(23,26,33,.28);color-scheme:light}
+@media (prefers-color-scheme:dark){:root,:root[data-x]{--bg:#0E1014;--card:#171A20;--card2:#1E222A;--ink:#ECEEF2;--mut:#9AA1AE;--line:#272C35;--line2:#343A45;
+ --acc2:color-mix(in srgb,var(--acc) 20%,#171A20);--accL:color-mix(in srgb,var(--acc) 55%,#fff);
+ --lime:#46D39A;--ok:#46D39A;--okb:#10291F;--bad:#F2826F;--badb:#33181A;--warn:#F5B94A;--warnb:#33270F;--side:#0A0C0F;--sh:none;--shL:0 24px 60px -12px rgba(0,0,0,.7);color-scheme:dark}}
+html,body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.num,.kpi .v,.cart .tot,.big-in,h1,.brand .nm{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:4px 0 16px}
+h2{font-weight:650}
+main .card h2{font-size:15px;font-weight:650;letter-spacing:-.005em;text-transform:none;color:var(--ink)}
+.modal h2{font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--ink);text-transform:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* navegación */
+nav{background:var(--side);border-right:0;padding:18px 12px;width:220px;gap:1px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 22px;color:#fff;font-size:16px;font-weight:700;line-height:1.15}
+nav .brand .mk{flex:none;width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 17px/1 "Bricolage Grotesque",sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+nav .brand .nm{overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+nav button{color:var(--sideInk);font-weight:500;padding:9px 12px;border-radius:9px;position:relative;font-size:14.5px}
+nav button:hover{background:rgba(255,255,255,.05);color:#fff}
+nav button[aria-current=true]{background:rgba(255,255,255,.08);color:#fff;font-weight:600}
+nav button[aria-current=true]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+nav button .ic svg{display:block;margin:0 auto;width:19px;height:19px}
+main{padding:26px 32px 90px;max-width:1440px}
+/* superficies */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.grid{gap:14px}
+.kpi .l{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mut)}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--ink);margin-top:6px;line-height:1.1}
+.kpi .s{font-size:12.5px;font-weight:500;margin-top:4px;color:var(--mut)}
+.grid.g4 .kpi:first-child .v{color:var(--ink)}
+/* formularios */
+input,select,textarea{background:var(--card);border:1px solid var(--line2);border-radius:10px;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--mut) 75%,transparent)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+label{font-weight:500;color:var(--mut)}
+/* botones */
+.btn{background:var(--acc);color:#fff;border-radius:10px;font-weight:650;padding:10px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(23,26,33,.12);transition:filter .12s,transform .06s}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--card);border:1px solid var(--line2);color:var(--ink);box-shadow:var(--sh)}
+.btn.sec:hover{filter:none;background:var(--card2)}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+@media (prefers-color-scheme:dark){.btn.ok{color:#0E1014}}
+.tag{background:var(--acc2);color:var(--accL);font-weight:600}
+table{font-variant-numeric:tabular-nums}
+th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--mut);border-bottom-color:var(--line2)}
+td{border-bottom-color:var(--line)}td.n{font-weight:600}
+tbody tr:hover td{background:color-mix(in srgb,var(--card2) 60%,transparent)}
+.tabs2{gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;display:inline-flex}
+.tabs2 button{background:transparent;border:0;color:var(--mut);font-weight:600;border-radius:8px;padding:7px 14px}
+.tabs2 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(23,26,33,.12)}
+.chips2 button{background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:500}
+.chips2 button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--accL);font-weight:650}
+.seg2 button{background:var(--card);border-color:var(--line2)}
+.alert{border:1px solid transparent}.alert.high{border-color:color-mix(in srgb,var(--bad) 25%,transparent)}.alert.mid{border-color:color-mix(in srgb,var(--warn) 25%,transparent)}.alert.ok{border-color:color-mix(in srgb,var(--ok) 25%,transparent)}
+/* vender */
+.pos{grid-template-columns:1fr 380px;gap:22px}
+.quick{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:14px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:88px;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:var(--sh);transition:border-color .12s,box-shadow .12s}
+.quick button:hover{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.quick button:active{transform:scale(.985)}
+.quick button b{font-weight:600;font-size:14px;line-height:1.25;color:var(--ink)}
+.quick button span{color:var(--ink);font:700 17px/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.res{background:var(--card);border-color:var(--line2);box-shadow:var(--shL)}.res button{color:var(--ink)}.res button.sel,.res button:hover{background:var(--acc2)}
+/* el carrito es un ticket */
+.cart{background:var(--card);border:0;border-radius:14px 14px 0 0;box-shadow:0 1px 0 var(--line),0 10px 30px -14px rgba(23,26,33,.25);padding:20px 20px 22px;position:sticky;top:20px;margin-bottom:12px}
+.cart::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 7px -1px,transparent 7px,var(--card) 7.5px) 0 0/14px 10px repeat-x}
+@media (prefers-color-scheme:dark){.cart{box-shadow:0 0 0 1px var(--line)}}
+.cart>.row:first-child{padding-bottom:12px;border-bottom:1px dashed var(--line2)}
+.cart>.row:first-child h2{font:700 18px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.015em}
+.cart .it{border-bottom:1px dashed var(--line);padding:10px 0}
+.cart .it .q button{background:var(--card2);border-color:var(--line);color:var(--ink);border-radius:7px}
+.cart .tot{font-size:38px;font-weight:700;letter-spacing:-.035em;align-items:baseline;margin:16px 0 14px;padding-top:12px;border-top:2px solid var(--ink)}
+.cart .tot span:first-child{font:600 15px/1 Figtree,sans-serif;letter-spacing:0;color:var(--mut)}
+.cart .tot #tot{color:var(--ink)}
+.pay{gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.pay button{background:transparent;border:0;color:var(--mut);border-radius:8px;font-weight:600;padding:8px 2px}
+.pay button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(23,26,33,.14)}
+@media (prefers-color-scheme:dark){.pay button[aria-pressed=true],.tabs2 button[aria-pressed=true]{background:var(--line2)}}
+#cobrar{background:var(--acc);font-size:17px!important;font-weight:700;border-radius:12px;padding:15px!important;letter-spacing:-.005em}
+.bars i{background:var(--acc);border-radius:5px 5px 2px 2px}.bars div:last-child i{background:var(--accD)}
+.hbar .tr{background:var(--card2)}.hbar .tr i{background:var(--acc)}
+.chart text{fill:var(--mut)}
+/* capas */
+.modal{background:rgba(15,17,21,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal .card{border-radius:16px;box-shadow:var(--shL);border:0;padding:22px}
+@media (prefers-color-scheme:dark){.modal .card{border:1px solid var(--line)}}
+.toast{background:var(--ink);color:var(--card);border-radius:12px;box-shadow:var(--shL);font-weight:600}
+.fab{background:var(--acc);box-shadow:0 10px 24px -6px color-mix(in srgb,var(--acc) 60%,transparent)}
+.ticket{border-color:var(--line2)}
+/* entrar */
+.login{max-width:400px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 16px}
+.login .card{padding:30px 28px 26px;border-radius:18px;box-shadow:var(--shL);border:0}
+@media (prefers-color-scheme:dark){.login .card{border:1px solid var(--line)}}
+.login .mk{width:48px;height:48px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 23px/1 "Bricolage Grotesque",sans-serif;margin-bottom:18px}
+.login h1{font-size:28px;margin:0 0 4px}.login .sub{color:var(--mut);margin:0 0 18px}
+.login .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
+@media (max-width:900px){
+ nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px -12px rgba(23,26,33,.18);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ nav button{color:var(--mut);font-size:10.5px;font-weight:600;padding:7px 4px;border-radius:10px}
+ nav button:hover{background:none;color:var(--ink)}
+ nav button[aria-current=true]{background:none;color:var(--accL)}
+ nav button[aria-current=true]::before{left:28%;right:28%;top:-4px;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
+ main{padding:16px 14px 110px}
+ h1{font-size:23px}
+ .cart{position:relative;top:0}
+ .kpi .v{font-size:25px}
+ .pos{grid-template-columns:1fr}
+ nav{width:auto}
+ nav .brand{display:none}
+ .scanbtn,#libre{padding:8px 10px}
+ .quick{grid-template-columns:repeat(2,1fr)}
+}
+.tabs2{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs2 button{white-space:nowrap}
+#q{flex:1;width:auto}
+.scanbtn{display:grid;place-items:center;padding:8px 12px}.scanbtn svg{display:block}
 /* buscador de producto en compras */
 .pcb{position:relative;margin-top:6px}.pcb input{padding-left:38px}.pcb>svg{position:absolute;left:12px;top:13px;pointer-events:none}
 .pcb .res{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;max-height:280px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -196,19 +280,19 @@ function boot(){
     loadAll().then(function(){ S.offline = false; render(); offerImport(); if (!document.querySelector(".modal")) offerSalesImport(); syncQueue(); }).catch(function(e){ if (e.offline && fromCache()) { render(); netBadge(); } else fail(e); });
   }).catch(function(){
     if (TOKEN && fromCache()) { render(); netBadge(); toast("Sin conexión: podés seguir vendiendo, se sube solo al volver internet"); return; }
-    root.innerHTML = '<div class="login card"><h2>Sin conexión</h2><p class="mut">No se pudo conectar. Revisá internet y recargá.</p></div>';
+    root.innerHTML = '<div class="login"><div class="card"><h2>Sin conexión</h2><p class="mut">No se pudo conectar. Revisá internet y recargá.</p></div></div>';
   });
 }
 function renderSetup(){
-  root.innerHTML = '<div class="login"><div class="card"><h1>Configurar {{APP}}</h1><p class="mut small">Primera vez: elegí el nombre del negocio y una contraseña. La vas a usar en cada compu o celular.</p>' +
+  root.innerHTML = '<div class="login"><div class="card"><div class="mk" aria-hidden="true">✦</div><h1>Configurar {{APP}}</h1><p class="sub">Elegí el nombre del {{RUBRO}} y una contraseña. La vas a usar en cada compu o celular.</p>' +
   '<label>Nombre del {{RUBRO}}</label><input id="sn" placeholder="Ej: Almacén Don Pepe">' +
   '<label>Contraseña (mínimo 6)</label><input id="sp" type="password" autocomplete="new-password">' +
   '<div style="margin-top:14px"><button class="btn" id="go" style="width:100%">Empezar</button></div></div></div>';
   $("#go").onclick = function(){ api("setup", { name: $("#sn").value, password: $("#sp").value }).then(function(r){ setToken(r.token); boot(); }).catch(fail); };
 }
 function renderLogin(){
-  root.innerHTML = '<div class="login"><div class="card"><h1>' + esc(S.shop) + '</h1><label>Contraseña</label><input id="lp" type="password" autocomplete="current-password">' +
-  '<div style="margin-top:14px"><button class="btn" id="go" style="width:100%">Entrar</button></div><p class="mut small">Queda guardada en este dispositivo.</p></div></div>';
+  root.innerHTML = '<div class="login"><div class="card"><div class="mk" aria-hidden="true">' + esc((S.shop||"·").trim().charAt(0).toUpperCase()) + '</div><h1>' + esc(S.shop) + '</h1><p class="sub">Entrá con la contraseña del {{RUBRO}}.</p><label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password">' +
+  '<div style="margin-top:14px"><button class="btn" id="go" style="width:100%">Entrar</button></div></div><p class="foot">La sesión queda guardada en este dispositivo.</p></div>';
   var go = function(){ api("login", { password: $("#lp").value }).then(function(r){ setToken(r.token); boot(); }).catch(fail); };
   $("#go").onclick = go; $("#lp").onkeydown = function(e){ if (e.key === "Enter") go(); };
 }
@@ -303,7 +387,7 @@ var NAVI = {
 function navIcon(k){ return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + NAVI[k] + '</svg>'; }
 var VIEWS = [["pos","","Vender"],["resumen","","Resumen"],["productos","","Productos"],["caja","","Caja"],["fiado","","Fiado"],["clientes","","Clientes"],["ideas","","Ideas"],["compras","","Compras"],["precios","","Precios"],["ajustes","","Ajustes"]];
 function render(){
-  root.innerHTML = '<div class="app"><nav><div class="brand">' + esc(S.shop).replace(/(\S+)$/, "<b>$1</b>") + '</div>' +
+  root.innerHTML = '<div class="app"><nav><div class="brand"><span class="mk" aria-hidden="true">' + esc((S.shop||"·").trim().charAt(0).toUpperCase()) + '</span><span class="nm">' + esc(S.shop) + '</span></div>' +
     VIEWS.map(function(v){ return '<button data-view="' + v[0] + '" aria-current="' + (S.view === v[0]) + '"' + '><span class="ic">' + navIcon(v[0]) + '</span>' + v[2] + '</button>'; }).join("") +
     '<div class="sp"></div></nav><main id="main"></main></div>';
   root.querySelectorAll("nav button[data-view]").forEach(function(b){ b.onclick = function(){ S.view = b.dataset.view; render(); }; });
@@ -314,7 +398,7 @@ function render(){
 
 // ---------- VENDER ----------
 function vPos(el){
-  el.innerHTML = installBanner() + backupBanner() + '<div class="pos"><div><div class="row"><input id="q" placeholder="Buscar o escanear código… (F2)" autocomplete="off">' + (canScan() ? '<button class="btn sec scanbtn" id="cam" title="Escanear con la cámara" aria-label="Escanear con la cámara">📷</button>' : '') + (canVoice() ? '<button class="btn sec scanbtn" id="mic" title="Vender por voz" aria-label="Vender por voz">🎤</button>' : '') + '<button class="btn sec" id="libre" title="Monto libre" aria-label="Monto libre">+ $</button></div>' +
+  el.innerHTML = installBanner() + backupBanner() + '<div class="pos"><div><div class="row"><input id="q" placeholder="Buscar o escanear código… (F2)" autocomplete="off">' + (canScan() ? '<button class="btn sec scanbtn" id="cam" title="Escanear con la cámara" aria-label="Escanear con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>' : '') + (canVoice() ? '<button class="btn sec scanbtn" id="mic" title="Vender por voz" aria-label="Vender por voz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="btn sec" id="libre" title="Monto libre" aria-label="Monto libre">+ $</button></div>' +
   '<div id="res"></div><div class="quick" id="quick"></div></div>' +
   '<div class="card cart"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Carrito</h2><button class="btn sec sm" id="vaciar">Vaciar</button></div><div id="items"></div>' +
   '<div class="tot"><span>Total</span><span id="tot">$0</span></div>' +
@@ -1022,7 +1106,7 @@ function purchaseEditor(inv){
       var pr = prodById(it.product_id);
       return '<div class="prow"><div class="row"><div class="grow mut small">' + (inv.manual ? "Producto " + (i+1) : esc(it.raw_name || "Renglón " + (i+1))) + (it.learned && it.product_id ? ' · <span style="color:var(--ok)">✓ ya lo conocía de otra compra</span>' : '') + (!it.learned && it.ambiguous && it.product_id ? ' · <b style="color:var(--warn)">hay varios parecidos, confirmá cuál es</b>' : '') + (it.match && it.match < 0.6 && it.product_id && !it.learned ? ' · <b style="color:var(--warn)">revisá que sea el producto correcto</b>' : '') + '</div><button class="btn sec sm" data-rm="' + i + '">✕</button></div>' +
         '<div class="pcb"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--mut)"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input data-pq="' + i + '" autocomplete="off" placeholder="Buscá el producto o escribí uno nuevo" value="' + esc(pr ? pr.name : (inv.manual ? it.raw_name : "")) + '"><div class="res" data-pl="' + i + '" hidden></div></div>' +
-        '<div class="small" style="margin-top:4px">' + (pr ? '<span style="color:var(--lime)">✓ ' + esc(pr.name) + '</span> <span class="mut">· stock ' + (+pr.stock) + (pr.cost ? ' · último costo ' + money(pr.cost) : '') + '</span>' : (it.raw_name ? '<span style="color:var(--accL)">＋ Se crea como producto nuevo</span>' : '<span class="mut">Escribí para buscar</span>')) + '</div>' +
+        '<div class="small" style="margin-top:4px">' + (pr ? '<span style="color:var(--ok)">✓ ' + esc(pr.name) + '</span> <span class="mut">· stock ' + (+pr.stock) + (pr.cost ? ' · último costo ' + money(pr.cost) : '') + '</span>' : (it.raw_name ? '<span style="color:var(--accL)">＋ Se crea como producto nuevo</span>' : '<span class="mut">Escribí para buscar</span>')) + '</div>' +
         '<div class="row small" style="margin-top:6px;flex-wrap:wrap;gap:6px"><span>Bultos</span><input data-i="' + i + '" data-k="bultos" type="number" inputmode="decimal" value="' + it.bultos + '" style="width:70px"><span>× unid. por bulto</span><input data-i="' + i + '" data-k="pack" type="number" inputmode="numeric" value="' + it.pack + '" style="width:70px"><span>= <b data-u="' + i + '">' + r.units + ' unidades</b></span>' + (it.guessed ? '<span class="mut">(unid. por bulto estimadas con tu costo anterior, confirmalas)</span>' : '') + '</div>' +
         '<div class="prices2"><div><label>Precio por unidad</label><input data-i="' + i + '" data-k="unit_in" type="number" inputmode="decimal" placeholder="$ c/u" value="' + (it.line_cost ? Math.round(it.line_cost / (it.pack||1) * 100) / 100 : "") + '"></div><div><label>Precio del bulto' + (it.pack > 1 ? ' (x' + it.pack + ')' : '') + '</label><input data-i="' + i + '" data-k="line_cost" type="number" inputmode="decimal" placeholder="$ bulto" value="' + (it.line_cost || "") + '"></div></div>' +
         '<div class="small" style="margin-top:6px">Te sale <b data-c="' + i + '">' + money(r.unit) + ' c/u</b>' + (factor() !== 1 ? ' <span class="mut">(con ' + (adj.mode==="recargo"?"+":"−") + adj.pct + '%)</span>' : '') + ' · subtotal <b data-st="' + i + '">' + money((it.bultos||0) * (it.line_cost||0)) + '</b></div>' +
