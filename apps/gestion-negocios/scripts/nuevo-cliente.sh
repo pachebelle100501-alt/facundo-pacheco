@@ -34,7 +34,7 @@ name = "$WORKER"
 main = "../../src/worker.js"
 compatibility_date = "2026-11-01"
 rules = [
-  { type = "Text", globs = ["**/*.html", "**/*.webmanifest", "**/tienda-panel.js"], fallthrough = true },
+  { type = "Text", globs = ["**/*.html", "**/*.webmanifest", "**/tienda-panel.js", "**/mayoristas-panel.js"], fallthrough = true },
   { type = "Data", globs = ["**/*.png"], fallthrough = true },
 ]
 
