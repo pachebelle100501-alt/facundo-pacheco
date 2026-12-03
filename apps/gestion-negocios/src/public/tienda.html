@@ -25,6 +25,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app .x{background:none;color:#fff;padding:4px 6px;font-size:18px}
 header{padding:18px 0 8px}h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}h1 b{color:var(--accL)}
 .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.may{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--line);border-radius:14px;padding:8px 12px;margin:10px 0;font-size:14px}
+.may.on{border:1px solid {{ACC_B}};background:var(--acc2);color:var(--accL)}
+.may button{background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
+.mayerr{color:#e5484d;font-size:14px;margin-top:8px;min-height:1em}
 .aviso{background:var(--acc2);border:1px solid {{ACC_B}};color:var(--accL);border-radius:14px;padding:10px 12px;margin:10px 0;font-weight:600}
 .cerrado{background:#3A1A1F;border-color:#7F2A33;color:#FCA5A5}
 .estado{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
@@ -201,6 +205,7 @@ h1,.pr,.tot,.promo .nm{font-family:"Bricolage Grotesque",Figtree,sans-serif;font
   <header class="hero"><h1 id="tit">Tienda online</h1><div class="sub" id="sub"></div><div class="pills" id="pills"></div><div class="hero-emoji" aria-hidden="true">🍔</div></header>
   <div id="estado"></div>
   <div id="aviso"></div>
+  <div id="maybar"></div>
   <div id="avisos"></div>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="comidas" aria-selected="true">🍔 Comidas</button>
@@ -376,9 +381,11 @@ function openCart(){
   var pg = pagosOk(); if (pg.indexOf(PAGO) < 0) PAGO = pg[0];
   var ec = envCfg(), LOC = null; if (MODO === "envio" && !envioPosible()) MODO = "retiro";
   function costoEnv(){ return MODO === "envio" && LOC && !LOC.lejos ? ec.costo : 0; }
+  var MY = D.may; if (MY) { nom = MY.nombre; tel = ""; }
   m.innerHTML = '<div class="sheet"><button class="close" data-x>✕</button><h2>Tu pedido</h2><div id="ci"></div>' +
+    (MY ? '<div class="may on" style="margin-top:12px"><span>Pedido mayorista a nombre de <b>' + esc(MY.nombre) + '</b> · ' + esc(MY.lista) + '</span></div><input id="cn" type="hidden" value="' + esc(nom) + '"><input id="ct" type="hidden" value="">' :
     '<label>Tu nombre</label><input id="cn" value="' + esc(nom) + '" autocomplete="name">' +
-    '<label>Tu WhatsApp (para avisarte de promos)</label><input id="ct" value="' + esc(tel) + '" inputmode="tel" autocomplete="tel" placeholder="Ej: 351 1234567">' +
+    '<label>Tu WhatsApp (para avisarte de promos)</label><input id="ct" value="' + esc(tel) + '" inputmode="tel" autocomplete="tel" placeholder="Ej: 351 1234567">') +
     '<label>¿Cómo lo querés?</label><div class="seg"><button data-m="retiro">🏪 Paso a retirar</button><button data-m="envio"' + (envioPosible() ? '' : ' disabled') + '>🛵 Envío a domicilio' + (ec.costo ? ' (+' + money(ec.costo) + ')' : '') + '</button></div>' +
     '<div class="envinfo">' + (ec.on ? esc(envTexto()) + (envioPosible() ? '' : ' · Ahora solo retiro en el local.') : 'Por ahora solo retiro en el local.') + '</div>' +
     '<div id="ret" class="ret"><div class="dirx"><span class="ic">🏪</span><div><b>Retirás en ' + esc(retDir()) + '</b><a target="_blank" rel="noopener" href="' + esc(mapRet()) + '">Ver en el mapa →</a></div></div><label>¿Cuándo pasás?</label><div class="seg3"><button type="button" data-h="30">En 30 min</button><button type="button" data-h="60">En 1 hora</button><button type="button" data-h="otro">Otro horario</button></div><div id="chw" style="display:none"><label>¿A qué hora pasás?</label><input id="chora" type="time"></div><div class="horax" id="chx"></div></div>' + '<div id="dir" style="display:none"><button type="button" class="gps" id="cgps">📍 Usar mi ubicación</button>' +
@@ -451,6 +458,7 @@ function openCart(){
     var btn = this, name = m.querySelector("#cn").value.trim(), tl = m.querySelector("#ct").value.replace(/\D/g, ""), dir = m.querySelector("#cd").value.trim(), com = m.querySelector("#cc").value.trim(), cv = m.querySelector("#cv");
     if (!abierta()) { alert("La tienda está cerrada en este momento. Probá cuando esté abierta."); return; }
     if (!name) { alert("Poné tu nombre así sabemos de quién es el pedido."); return; }
+    if (MY && MY.minimo && total() < MY.minimo) { alert("El pedido mínimo de tu lista es " + money(MY.minimo) + ". Te faltan " + money(MY.minimo - total()) + "."); return; }
     if (MODO === "envio") {
       if (!envioPosible()) { alert("Ahora no estamos haciendo envíos (" + envTexto() + "). Podés pasar a retirar."); return; }
       if (!LOC) { alert("Tocá “Usar mi ubicación” o escribí tu dirección y tocá “Buscar” para calcular el envío."); return; }
@@ -460,22 +468,30 @@ function openCart(){
     if (!wa) { alert("La tienda todavía no cargó un WhatsApp para pedidos."); return; }
     if (tl && tl.length < 10) { alert("Revisá tu WhatsApp: poné el número con característica (ej: 351 1234567)."); return; }
     if (tl.length === 10) tl = "549" + tl;
-    try { localStorage.setItem("tienda_nombre", name); localStorage.setItem("tienda_tel", m.querySelector("#ct").value.trim()); } catch(e){}
+    if (!MY) try { localStorage.setItem("tienda_nombre", name); localStorage.setItem("tienda_tel", m.querySelector("#ct").value.trim()); } catch(e){}
     var ref = m.querySelector("#cref").value.trim(), cEnv = costoEnv();
     var it = cartItems(), tot = total() + cEnv, conCuanto = cv && Number(cv.value.replace(/\D/g, "")) || 0;
     var pagoTxt = PAGOS[PAGO].replace(/^\S+\s/, "") + (PAGO === "efectivo" && conCuanto > tot ? " (paga con " + money(conCuanto) + ", vuelto " + money(conCuanto - tot) + ")" : "");
     var modoTxt = MODO === "envio" ? "🛵 Envío a: " + (dir || "ubicación compartida") + (ref ? " (" + ref + ")" : "") + "\n📍 https://www.google.com/maps?q=" + LOC.lat + "," + LOC.lng + (LOC.km != null ? " (a " + String(Math.round(LOC.km * 10) / 10).replace(".", ",") + " km)" : "") : "🏪 Paso a retirar por " + retDir() + "\n⏰ " + (RH === "otro" ? "Paso a las " + m.querySelector("#chora").value + " hs" : "Paso en " + (RH === "60" ? "1 hora" : "30 min") + " (" + horaEn(Number(RH)) + " hs aprox.)");
     btn.disabled = true; btn.textContent = "Enviando…";
-    var envio = { nombre: name, tel: tl, total: tot, pago: pagoTxt, modo: modoTxt, items: it.map(function(x){ return { id: x.p.id, n: x.n, nombre: x.p.name, op: x.op, u: x.u }; }) };
+    var envio = { nombre: name, tel: tl, total: tot, env: cEnv, pago: pagoTxt, modo: modoTxt, items: it.map(function(x){ return { id: x.p.id, n: x.n, nombre: x.p.name, op: x.op, u: x.u }; }) };
     var fin = function(r){
+      if (MY && r && r.items) { tot = r.total; it = r.items.map(function(x){ return { p: { name: x.nombre }, n: x.n, op: x.op || [], u: x.u }; }); }
       var club = cfg().club, extra = "";
       if (r && r.n && club && club.on && club.cada > 0 && tl) { var falta = club.cada - ((r.n - 1) % club.cada) - 1; extra = "\n\n⭐ Pedido N° " + r.n + (falta === 0 ? " — ¡le toca el premio: " + (club.premio || "premio") + "!" : " — le faltan " + falta + " para el premio"); }
       var txt = "¡Hola! Quiero hacer un pedido 🛍️\n\n" + it.map(function(x){ return "• " + x.n + " x " + x.p.name + (x.op.length ? " (" + x.op.join(", ") + ")" : "") + " — " + money(x.u * x.n); }).join("\n") + (cEnv ? "\n• Envío — " + money(cEnv) : "") +
-        "\n\n*Total: " + money(tot) + "*\n\nNombre: " + name + (tl ? "\nWhatsApp: +" + tl : "") + "\n" + modoTxt + "\nPago: " + pagoTxt + (com ? "\nComentario: " + com : "") + extra;
+        "\n\n*Total: " + money(tot) + "*\n\nNombre: " + name + (MY ? "\n🏷️ Cliente mayorista · " + MY.lista : "") + (tl ? "\nWhatsApp: +" + tl : "") + "\n" + modoTxt + "\nPago: " + pagoTxt + (com ? "\nComentario: " + com : "") + extra;
       CART = {}; saveCart(); m.remove(); render();
       location.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(txt);
     };
     var hecho = false, listo = function(r){ if (!hecho) { hecho = true; fin(r); } };
+    if (MY) {
+      // Mayorista: el pedido tiene que quedar registrado (y validado) antes de abrir WhatsApp.
+      fetch("/api/tienda/pedido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(envio) })
+        .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "No se pudo registrar el pedido."); return j; }); })
+        .then(listo, function(e){ btn.disabled = false; btn.textContent = "Enviar pedido por WhatsApp"; alert(e.message === "Failed to fetch" ? "Sin conexión. Probá de nuevo." : e.message); load(); });
+      return;
+    }
     setTimeout(function(){ listo(null); }, 4000);
     fetch("/api/tienda/pedido", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(envio) }).then(function(r){ return r.json(); }).then(listo, function(){ listo(null); });
   };
@@ -537,6 +553,29 @@ $("#view").addEventListener("click", function(e){
   else if (c) { CAT = c.dataset.cat; render(); }
 });
 $("#view").addEventListener("input", function(e){ if (e.target.id === "q") { Q = e.target.value; render(); } });
+// ----- mayoristas: acceso con código + teléfono/CUIT; los precios los calcula el servidor -----
+function pintarMay(){
+  var el = $("#maybar"); if (!el) return; var m = D && D.may;
+  el.innerHTML = m ? '<div class="may on"><span>🏷️ Precios mayoristas · <b>' + esc(m.lista) + '</b> · ' + esc(m.nombre) + (m.minimo ? ' · mínimo ' + money(m.minimo) : '') + '</span><button id="maysal">Salir</button></div>'
+    : '<div class="may"><span>¿Sos cliente mayorista?</span><button id="mayin">Soy mayorista</button></div>';
+  var b = $("#mayin"); if (b) b.onclick = mayLogin;
+  b = $("#maysal"); if (b) b.onclick = function(){ fetch("/api/tienda/may/salir", { method: "POST" }).then(load, load); CART = {}; saveCart(); };
+}
+function mayLogin(){
+  var m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = '<div class="sheet"><button class="close" data-x>✕</button><h2>Ingreso mayorista</h2><p style="color:var(--mut);margin:4px 0 8px">Usá el código que te dio el negocio y el teléfono o CUIT con el que estás registrado.</p>' +
+    '<label>Código</label><input id="mc" autocapitalize="characters" autocomplete="off" placeholder="Ej: ALMACEN-PEREZ-7K2">' +
+    '<label>Teléfono o CUIT registrado</label><input id="md" inputmode="numeric" placeholder="Ej: 351 1234567">' +
+    '<div class="mayerr" id="me"></div><button class="wa" id="mgo">Entrar</button></div>';
+  document.body.appendChild(m);
+  m.addEventListener("click", function(e){ if (e.target === m || e.target.closest("[data-x]")) m.remove(); });
+  m.querySelector("#mgo").onclick = function(){
+    var btn = this; btn.disabled = true; m.querySelector("#me").textContent = "";
+    fetch("/api/tienda/may/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: m.querySelector("#mc").value, dato: m.querySelector("#md").value }) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "No se pudo ingresar."); }); })
+      .then(function(){ m.remove(); CART = {}; saveCart(); load(); }, function(e){ btn.disabled = false; m.querySelector("#me").textContent = e.message; });
+  };
+}
 function load(){
   return fetch("/api/tienda", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(d){
     D = d; var c = cfg(), name = c.titulo || d.shop;
@@ -544,7 +583,7 @@ function load(){
     $("#tit").textContent = name;
     $("#sub").textContent = c.subtitulo || "Precios y stock actualizados al momento";
     pintarEstado();
-    pintarPills(); $("#aviso").innerHTML = c.aviso ? '<div class="aviso">' + esc(c.aviso) + '</div>' : "";
+    pintarPills(); pintarMay(); $("#aviso").innerHTML = c.aviso ? '<div class="aviso">' + esc(c.aviso) + '</div>' : "";
     Object.keys(CART).forEach(function(k){ if (CART[k].promo) { if (!promos().some(function(x){ return x.id === CART[k].promo; })) delete CART[k]; return; } var p = byId(CART[k].id); if (!p || (Number(p.stock)||0) <= 0) delete CART[k]; });
     appBar(); render(); if (!AV) { AV = 1; pintarAvisos(); }
   }).catch(function(){ if (!D) $("#view").innerHTML = '<div class="empty">No pudimos cargar la tienda. Revisá tu conexión y volvé a intentar.</div>'; });

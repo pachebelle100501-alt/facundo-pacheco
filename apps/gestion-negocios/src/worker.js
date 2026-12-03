@@ -4,6 +4,7 @@
 import APP_HTML_RAW from "./public/app.html";
 import TIENDA_HTML_RAW from "./public/tienda.html";
 import TIENDA_JS_RAW from "./public/tienda-panel.js";
+import MAY_JS_RAW from "./public/mayoristas-panel.js";
 import ARCA_PANEL_RAW from "./public/arca-panel.html";
 import { handleArca } from "./arca.js";
 import TIENDA_MANIFEST_RAW from "./public/tienda.webmanifest";
@@ -11,7 +12,7 @@ import PNG180 from "./public/icon-180.png";
 import PNG192 from "./public/icon-192.png";
 import PNG512 from "./public/icon-512.png";
 
-let RUBRO_TXT = "negocio", APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", ARCA_PANEL = "", TIENDA_MANIFEST = "", MANIFEST = "";
+let RUBRO_TXT = "negocio", APP_NAME = "Mi Negocio", APP_HTML = "", TIENDA_HTML = "", TIENDA_JS = "", MAY_JS = "", ARCA_PANEL = "", TIENDA_MANIFEST = "", MANIFEST = "";
 const cleanBrand = (s, d) => String(s || d).replace(/[\\"'<>`{}]/g, "").trim().slice(0, 40) || d;
 function brand(env) {
   if (APP_HTML) return;
@@ -23,7 +24,7 @@ function brand(env) {
   const mix = (to, k) => "#" + rgb.map((c, i) => Math.round(c + (to[i] - c) * k).toString(16).padStart(2, "0")).join("");
   const vars = { "{{ACC}}": acc, "{{ACC_D}}": mix([0, 0, 0], 0.25), "{{ACC_L}}": mix([255, 255, 255], 0.55), "{{ACC2}}": mix([18, 16, 22], 0.8), "{{ACC_X}}": mix([0, 0, 0], 0.5), "{{ACC_M}}": mix([18, 16, 22], 0.55), "{{ACC_B}}": mix([18, 16, 22], 0.6), "{{ACC_S}}": mix([18, 16, 22], 0.68), "{{ACC_RGB}}": rgb.join(","), "{{APP}}": APP_NAME, "{{RUBRO}}": rubro };
   const f = (s) => Object.entries(vars).reduce((t, [k, v]) => t.split(k).join(v), s);
-  APP_HTML = f(APP_HTML_RAW); TIENDA_HTML = f(TIENDA_HTML_RAW); TIENDA_JS = f(TIENDA_JS_RAW); ARCA_PANEL = f(ARCA_PANEL_RAW); TIENDA_MANIFEST = f(TIENDA_MANIFEST_RAW);
+  APP_HTML = f(APP_HTML_RAW); TIENDA_HTML = f(TIENDA_HTML_RAW); TIENDA_JS = f(TIENDA_JS_RAW); MAY_JS = f(MAY_JS_RAW); ARCA_PANEL = f(ARCA_PANEL_RAW); TIENDA_MANIFEST = f(TIENDA_MANIFEST_RAW);
   MANIFEST = JSON.stringify({ name: APP_NAME, short_name: APP_NAME, start_url: "/", display: "standalone", background_color: "#121016", theme_color: "#121016", lang: "es",
     id: "/", scope: "/", orientation: "any",
     icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/icon.svg", sizes: "any", type: "image/svg+xml" }] });
@@ -117,6 +118,18 @@ async function ensureSchema(db) {
     "CREATE INDEX IF NOT EXISTS ix_lm_cust ON loyalty_moves(customer_id)",
     "CREATE TABLE IF NOT EXISTS coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, kind TEXT, value REAL, min_total REAL DEFAULT 0, max_uses INTEGER DEFAULT 0, uses INTEGER DEFAULT 0, expires TEXT, active INTEGER DEFAULT 1)",
     "CREATE INDEX IF NOT EXISTS ix_sales_cust ON sales(customer_id)",
+    // Mayoristas: listas de precios y acceso con código por cliente
+    "CREATE TABLE IF NOT EXISTS price_lists (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, pct REAL DEFAULT 0, min_total REAL DEFAULT 0, active INTEGER DEFAULT 1)",
+    "CREATE TABLE IF NOT EXISTS price_list_items (list_id INTEGER, product_id INTEGER, price REAL, PRIMARY KEY (list_id, product_id))",
+    "ALTER TABLE customers ADD COLUMN cuit TEXT",
+    "ALTER TABLE customers ADD COLUMN wh_code TEXT",
+    "ALTER TABLE customers ADD COLUMN wh_list INTEGER",
+    "ALTER TABLE customers ADD COLUMN wh_active INTEGER DEFAULT 0",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ix_cust_whcode ON customers(wh_code)",
+    "CREATE TABLE IF NOT EXISTS wh_sessions (token TEXT PRIMARY KEY, customer_id INTEGER, ts INTEGER)",
+    "CREATE TABLE IF NOT EXISTS wh_fails (ip TEXT, ts INTEGER)",
+    "ALTER TABLE tienda_pedidos ADD COLUMN customer_id INTEGER",
+    "ALTER TABLE tienda_pedidos ADD COLUMN lista TEXT",
   ]) { try { await db.prepare(q).run(); } catch (e) {} }
   schemaReady = true;
 }
@@ -1419,11 +1432,17 @@ if (p.startsWith("/api/tienda")) {
 await ensureSchema(db);
 const cfg = JSON.parse((await getSetting(db, "tienda")) || "{}");
 if (p.startsWith("/api/tienda/push/")) return txPush(req, db, p, url);
-if (p === "/api/tienda/pedido") return txPedido(req, db); if (p === "/api/tienda") {
+if (p.startsWith("/api/tienda/may/")) return txMay(req, db, p);
+if (p === "/api/tienda/pedido") return txPedido(req, db, cfg); if (p === "/api/tienda") {
 const r = (await db.prepare("SELECT id,name,category,price,stock,unit FROM products WHERE active=1 AND price>0 ORDER BY name COLLATE NOCASE").all()).results;
 const oc = cfg.ocultos || [], cc = cfg.ocultar_cats || [];
-const promos = (await db.prepare("SELECT id,name,kind,products,qty,price FROM promos WHERE active=1 ORDER BY name COLLATE NOCASE").all()).results.map((x) => ({ ...x, products: JSON.parse(x.products || "[]") }));
-return json({ promos, cfg, shop: (await getSetting(db, "shop_name")) || APP_NAME, wa: cfg.wa || (await getSetting(db, "owner_phone")) || "", items: r.filter((x) => !oc.includes(x.id) && !cc.includes(x.category || "")) });
+const may = await mayCtx(req, db);
+let items = r.filter((x) => !oc.includes(x.id) && !cc.includes(x.category || ""));
+let promos = (await db.prepare("SELECT id,name,kind,products,qty,price FROM promos WHERE active=1 ORDER BY name COLLATE NOCASE").all()).results.map((x) => ({ ...x, products: JSON.parse(x.products || "[]") }));
+// Mayorista con sesión: precios de su lista (calculados acá, nunca en el navegador) y sin promos minoristas.
+if (may) { items = items.map((x) => ({ ...x, reg: x.price, price: mayPrecio(may, x) })); promos = []; }
+return json({ promos, cfg, shop: (await getSetting(db, "shop_name")) || APP_NAME, wa: cfg.wa || (await getSetting(db, "owner_phone")) || "", items,
+  may: may ? { nombre: may.name, lista: may.lista, minimo: may.min_total || 0 } : null });
 }
 if (!(await authed(req, db))) return err("Sesión vencida. Volvé a entrar.", 401);
 if (p.startsWith("/api/tienda/cli")) return txCli(db, p, req); const b = await req.json().catch(() => ({}));
@@ -1450,17 +1469,40 @@ return H(Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0)), m[1], "public, max
 }
 if (p === "/tienda.webmanifest") return H(TIENDA_MANIFEST, "application/manifest+json");
 if (p === "/tp.js") return H(TIENDA_JS, "text/javascript; charset=utf-8");
+if (p === "/mp.js") return H(MAY_JS, "text/javascript; charset=utf-8");
 if (p.startsWith("/api/") || /\.\w+$/.test(p)) return null;
-return H(APP_HTML.replace("</body>", () => '<script src="/tp.js"></script>' + ARCA_PANEL + '</body>'), "text/html; charset=utf-8");
+return H(APP_HTML.replace("</body>", () => '<script src="/tp.js"></script><script src="/mp.js"></script>' + ARCA_PANEL + '</body>'), "text/html; charset=utf-8");
 }
-async function txPedido(req, db) {
+async function txPedido(req, db, cfg) {
   const b = await req.json().catch(() => ({}));
   const t = (v, n) => String(v == null ? "" : v).slice(0, n);
-  const tel = t(b.tel, 20).replace(/\D/g, "");
-  if (!Array.isArray(b.items) || !b.items.length) return err("Pedido vacío.");
+  let tel = t(b.tel, 20).replace(/\D/g, ""), nombre = t(b.nombre, 60), total = Number(b.total) || 0, detalle = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
+  if (!detalle.length) return err("Pedido vacío.");
+  const may = await mayCtx(req, db);
+  if (may) {
+    // El pedido mayorista se recalcula con la lista del cliente y sale a su nombre (no a lo que escriba en el formulario).
+    const ids = [...new Set(detalle.map((x) => parseInt(x.id) || 0).filter(Boolean))];
+    if (!ids.length) return err("Pedido vacío.");
+    const prods = new Map((await db.prepare("SELECT id,name,price FROM products WHERE active=1 AND id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids).all()).results.map((x) => [x.id, x]));
+    const ops = (cfg && cfg.ops) || {};
+    let sub = 0;
+    detalle = detalle.map((x) => {
+      const pr = prods.get(parseInt(x.id) || 0), n = Math.max(0, Math.min(9999, Number(x.n) || 0));
+      if (!pr || !n) return null;
+      const extra = (Array.isArray(x.op) ? x.op : []).reduce((a, o) => a + opExtra(ops[pr.id], o), 0);
+      const u = r2(mayPrecio(may, pr) + extra); sub += u * n;
+      return { id: pr.id, n, nombre: pr.name, op: Array.isArray(x.op) ? x.op.slice(0, 10).map((o) => t(o, 60)) : [], u };
+    }).filter(Boolean);
+    if (!detalle.length) return err("Los productos del pedido ya no están disponibles.");
+    sub = r2(sub);
+    if (may.min_total > 0 && sub < may.min_total) return err("El pedido mínimo de tu lista es " + "$" + Number(may.min_total).toLocaleString("es-AR") + ". Te faltan $" + r2(may.min_total - sub).toLocaleString("es-AR") + ".");
+    const env = Math.max(0, r2(b.env));
+    total = r2(sub + Math.min(env, Number((cfg && cfg.envio && cfg.envio.costo) || 0)));
+    nombre = t(may.name, 60); tel = t(may.phone, 20).replace(/\D/g, "");
+  }
   const c = tel ? (await db.prepare("SELECT COUNT(*) c FROM tienda_pedidos WHERE tel=?").bind(tel).first()).c : 0;
-  await db.prepare("INSERT INTO tienda_pedidos(ts,nombre,tel,total,detalle,pago,modo) VALUES(?,?,?,?,?,?,?)").bind(Date.now(), t(b.nombre, 60), tel, Number(b.total) || 0, t(JSON.stringify(b.items.slice(0, 40)), 4000), t(b.pago, 60), t(b.modo, 200)).run();
-  return json({ ok: true, n: c + 1 });
+  await db.prepare("INSERT INTO tienda_pedidos(ts,nombre,tel,total,detalle,pago,modo,customer_id,lista) VALUES(?,?,?,?,?,?,?,?,?)").bind(Date.now(), nombre, tel, total, t(JSON.stringify(detalle), 4000), t(b.pago, 60), t(b.modo, 200), may ? may.id : null, may ? t(may.lista, 60) : null).run();
+  return json({ ok: true, n: c + 1, total, items: may ? detalle : undefined });
   }
   async function txCli(db, p, req) {
   if (p === "/api/tienda/clientes") return json((await db.prepare("SELECT p.*, c.ts AS contactado FROM tienda_pedidos p LEFT JOIN tienda_contactos c ON c.tel = p.tel ORDER BY p.ts DESC LIMIT 1000").all()).results);
@@ -1518,6 +1560,114 @@ async function txPush(req, db, p, url) {
     for (const e of malos) await db.prepare("DELETE FROM push_subs WHERE endpoint=?").bind(e).run();
     const sig = from + subs.length - malos.length;
     return json({ ok, borrados: malos.length, total, next: subs.length === LOTE ? sig : 0 });
+  }
+  return err("No encontrado", 404);
+}
+
+// ===== Mayoristas: listas de precios privadas con código por cliente =====
+const MAY_DIAS = 30;
+const digits = (v) => String(v || "").replace(/\D/g, "");
+function mayPrecio(may, p) {
+  const f = may.fijos && may.fijos[p.id];
+  if (f != null && f > 0) return r2(f);
+  return r2((Number(p.price) || 0) * (1 - (Number(may.pct) || 0) / 100));
+}
+function opExtra(txt, nombre) {
+  for (const x of String(txt || "").split(",")) {
+    const m = /^(.*?)\s*\+\s*\$?\s*(\d+(?:[.,]\d+)?)$/.exec(x.trim());
+    if (m && m[1].trim() === String(nombre || "").trim()) return Number(m[2].replace(",", ".")) || 0;
+  }
+  return 0;
+}
+function cookieGet(req, k) { const m = (req.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)" + k + "=([a-f0-9]{48})")); return m ? m[1] : ""; }
+const mayCookie = (v, age) => "may=" + v + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" + age;
+// Devuelve el cliente mayorista de la sesión, o null. Se revisa en cada pedido: si lo pausás o cambiás de lista, aplica al instante.
+async function mayCtx(req, db) {
+  const tk = cookieGet(req, "may"); if (!tk) return null;
+  const r = await db.prepare(`SELECT c.id, c.name, c.phone, c.cuit, l.id list_id, l.name lista, l.pct, l.min_total FROM wh_sessions s
+    JOIN customers c ON c.id=s.customer_id JOIN price_lists l ON l.id=c.wh_list
+    WHERE s.token=? AND s.ts>? AND c.wh_active=1 AND l.active=1`).bind(tk, Date.now() - MAY_DIAS * 86400e3).first();
+  if (!r) return null;
+  r.fijos = {};
+  for (const x of (await db.prepare("SELECT product_id, price FROM price_list_items WHERE list_id=?").bind(r.list_id).all()).results) r.fijos[x.product_id] = x.price;
+  return r;
+}
+function mayCodigo(name) {
+  const base = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 14).replace(/-$/, "") || "CLIENTE";
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint8Array(4); crypto.getRandomValues(a);
+  return base + "-" + [...a].map((x) => A[x % A.length]).join("");
+}
+async function txMay(req, db, p) {
+  const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  // --- públicos (tienda) ---
+  if (p === "/api/tienda/may/login") {
+    const ip = req.headers.get("cf-connecting-ip") || "x", t0 = Date.now() - 15 * 60e3;
+    await db.prepare("DELETE FROM wh_fails WHERE ts<?").bind(t0).run();
+    if ((await db.prepare("SELECT COUNT(*) n FROM wh_fails WHERE ip=?").bind(ip).first()).n >= 8) return err("Demasiados intentos. Probá de nuevo en 15 minutos.", 429);
+    const code = String(b.code || "").trim().toUpperCase().slice(0, 40), dato = digits(b.dato).slice(0, 20);
+    const c = code && dato.length >= 6 ? await db.prepare("SELECT c.id, c.phone, c.cuit FROM customers c JOIN price_lists l ON l.id=c.wh_list WHERE c.wh_code=? AND c.wh_active=1 AND l.active=1").bind(code).first() : null;
+    // Tiene que coincidir con el teléfono o el CUIT cargados en la ficha del cliente. Del teléfono se comparan los últimos
+    // 6 dígitos para aceptar cualquier forma de escribirlo (+54 9, 0351, con o sin 15).
+    const tel = digits(c && c.phone), cuit = digits(c && c.cuit);
+    const ok = c && ((tel.length >= 8 && dato.length >= 8 && dato.slice(-6) === tel.slice(-6)) || (cuit.length === 11 && dato === cuit));
+    if (!ok) { await db.prepare("INSERT INTO wh_fails(ip,ts) VALUES(?,?)").bind(ip, Date.now()).run(); return err("El código o el dato no coinciden con un cliente mayorista registrado."); }
+    const tk = randToken();
+    await db.prepare("DELETE FROM wh_sessions WHERE ts<?").bind(Date.now() - MAY_DIAS * 86400e3).run();
+    await db.prepare("INSERT INTO wh_sessions(token,customer_id,ts) VALUES(?,?,?)").bind(tk, c.id, Date.now()).run();
+    return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "cache-control": "no-store", "set-cookie": mayCookie(tk, MAY_DIAS * 86400) } });
+  }
+  if (p === "/api/tienda/may/salir") {
+    const tk = cookieGet(req, "may"); if (tk) await db.prepare("DELETE FROM wh_sessions WHERE token=?").bind(tk).run();
+    return new Response('{"ok":true}', { headers: { "content-type": "application/json", "set-cookie": mayCookie("", 0) } });
+  }
+  // --- panel ---
+  if (!(await authed(req, db))) return err("Sesión vencida. Volvé a entrar.", 401);
+  if (p === "/api/tienda/may/data") {
+    const lists = (await db.prepare("SELECT l.*, (SELECT COUNT(*) FROM price_list_items i WHERE i.list_id=l.id) fijos, (SELECT COUNT(*) FROM customers c WHERE c.wh_list=l.id AND c.wh_active=1) clientes FROM price_lists l ORDER BY l.id").all()).results;
+    const clientes = (await db.prepare("SELECT id,name,phone,cuit,wh_code,wh_list,wh_active FROM customers ORDER BY (wh_code IS NULL), name COLLATE NOCASE").all()).results;
+    const pedidos = (await db.prepare("SELECT id,ts,nombre,total,lista,detalle FROM tienda_pedidos WHERE customer_id IS NOT NULL ORDER BY ts DESC LIMIT 50").all()).results;
+    return json({ lists, clientes, pedidos });
+  }
+  if (p === "/api/tienda/may/lista/precios") return json((await db.prepare("SELECT product_id, price FROM price_list_items WHERE list_id=?").bind(parseInt(new URL(req.url).searchParams.get("id")) || 0).all()).results);
+  if (req.method !== "POST") return err("No encontrado", 404);
+  if (p === "/api/tienda/may/lista") {
+    const name = String(b.name || "").trim().slice(0, 40), pct = Math.max(0, Math.min(90, Number(b.pct) || 0)), min = Math.max(0, r2(b.min_total)), act = b.active === false ? 0 : 1;
+    if (!name) return err("Poné un nombre para la lista.");
+    if (b.id) { await db.prepare("UPDATE price_lists SET name=?, pct=?, min_total=?, active=? WHERE id=?").bind(name, pct, min, act, b.id).run(); return json({ id: b.id }); }
+    if ((await db.prepare("SELECT COUNT(*) n FROM price_lists").first()).n >= 20) return err("Máximo 20 listas.");
+    const r = await db.prepare("INSERT INTO price_lists(name,pct,min_total,active) VALUES(?,?,?,?)").bind(name, pct, min, act).run();
+    return json({ id: r.meta.last_row_id });
+  }
+  if (p === "/api/tienda/may/lista/borrar") {
+    const id = parseInt(b.id) || 0;
+    if ((await db.prepare("SELECT COUNT(*) n FROM customers WHERE wh_list=?").bind(id).first()).n) return err("Hay clientes en esta lista. Pasalos a otra antes de borrarla.");
+    await db.batch([db.prepare("DELETE FROM price_list_items WHERE list_id=?").bind(id), db.prepare("DELETE FROM price_lists WHERE id=?").bind(id)]);
+    return json({ ok: true });
+  }
+  if (p === "/api/tienda/may/lista/precio") {
+    const lid = parseInt(b.list_id) || 0, pid = parseInt(b.product_id) || 0, pr = r2(b.price);
+    if (!lid || !pid) return err("Datos inválidos.");
+    if (pr > 0) await db.prepare("INSERT INTO price_list_items(list_id,product_id,price) VALUES(?,?,?) ON CONFLICT(list_id,product_id) DO UPDATE SET price=excluded.price").bind(lid, pid, pr).run();
+    else await db.prepare("DELETE FROM price_list_items WHERE list_id=? AND product_id=?").bind(lid, pid).run();
+    return json({ ok: true });
+  }
+  if (p === "/api/tienda/may/cliente") {
+    let id = parseInt(b.id) || 0;
+    const cuit = digits(b.cuit).slice(0, 11), list = parseInt(b.wh_list) || null, act = b.wh_active ? 1 : 0;
+    if (cuit && cuit.length !== 11) return err("El CUIT tiene que tener 11 números.");
+    if (!id) {
+      const name = String(b.name || "").trim().slice(0, 60); if (!name) return err("Falta el nombre.");
+      id = (await db.prepare("INSERT INTO customers(name,phone,balance) VALUES(?,?,0)").bind(name, String(b.phone || "").slice(0, 30)).run()).meta.last_row_id;
+    } else if (b.phone != null) await db.prepare("UPDATE customers SET phone=? WHERE id=?").bind(String(b.phone).slice(0, 30), id).run();
+    const c = await db.prepare("SELECT name, phone, wh_code FROM customers WHERE id=?").bind(id).first();
+    if (!c) return err("Cliente no encontrado.", 404);
+    if (act && !list) return err("Elegí una lista de precios.");
+    if (act && digits(c.phone).length < 8 && !cuit) return err("Para darle acceso, el cliente tiene que tener teléfono o CUIT cargado: es lo que se le pide junto con el código.");
+    let code = c.wh_code;
+    if (!code || b.regen) { code = mayCodigo(c.name); await db.prepare("DELETE FROM wh_sessions WHERE customer_id=?").bind(id).run(); }
+    if (!act) await db.prepare("DELETE FROM wh_sessions WHERE customer_id=?").bind(id).run();
+    await db.prepare("UPDATE customers SET cuit=?, wh_list=?, wh_active=?, wh_code=? WHERE id=?").bind(cuit || null, list, act, code, id).run();
+    return json({ id, code });
   }
   return err("No encontrado", 404);
 }
