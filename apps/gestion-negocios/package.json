@@ -1,0 +1,16 @@
+{
+  "name": "gestion-negocios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "nuevo-cliente": "bash scripts/nuevo-cliente.sh",
+    "test": "node --experimental-sqlite --no-warnings test/arca.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "1.4.4"
+  }
+}
