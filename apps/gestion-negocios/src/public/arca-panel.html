@@ -1,0 +1,192 @@
+<!-- Panel de facturación electrónica ARCA. El servidor lo agrega al final de app.html.
+     Usa las funciones que app.html expone en window.MK. -->
+<script>
+(function panel() {
+  "use strict";
+  if (!window.MK) return;
+  var api = MK.api, modal = MK.modal, toast = MK.toast, fail = MK.fail, money = MK.money, esc = MK.esc, fdate = MK.fdate;
+  var ICON = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg>';
+  var OPEN = false, CFG = null;
+  var COND = [[5, "Consumidor final"], [6, "Monotributista"], [1, "Responsable inscripto"], [4, "Exento"], [15, "IVA no alcanzado"], [13, "Monotributista social"]];
+  var nro = function (f) { return String(f.pto_vta).padStart(5, "0") + "-" + String(f.numero).padStart(8, "0"); };
+  var fch = function (s) { s = String(s || ""); return s.length === 8 ? s.slice(6, 8) + "/" + s.slice(4, 6) + "/" + s.slice(0, 4) : s; };
+  var estadoTag = function (f) {
+    if (f.estado === "autorizada") return '<span class="tag" style="background:var(--okb);color:var(--ok)">Autorizada</span>';
+    if (f.estado === "pendiente") return '<span class="tag" style="background:var(--warnb);color:var(--warn)">Pendiente</span>';
+    return '<span class="tag" style="background:var(--badb);color:var(--bad)">Rechazada</span>';
+  };
+  function cfg() { return api("arca/config").then(function (c) { CFG = c; return c; }); }
+
+  function addButton() {
+    var nav = document.querySelector("#root nav");
+    if (!nav || nav.querySelector("[data-arca]")) return;
+    var b = document.createElement("button");
+    b.setAttribute("data-arca", "1"); b.setAttribute("aria-current", "false");
+    b.innerHTML = '<span class="ic">' + ICON + '</span>Facturas';
+    var sp = nav.querySelector(".sp"); nav.insertBefore(b, sp || null);
+    b.onclick = function () {
+      nav.querySelectorAll("button[aria-current]").forEach(function (x) { x.setAttribute("aria-current", "false"); });
+      b.setAttribute("aria-current", "true"); OPEN = true; show();
+    };
+    nav.querySelectorAll("button[data-view],button[data-tienda]").forEach(function (x) { x.addEventListener("click", function () { OPEN = false; }); });
+  }
+  new MutationObserver(addButton).observe(document.getElementById("root"), { childList: true, subtree: true });
+  addButton();
+
+  function banner(c) {
+    var amb = c.ambiente === "prod"
+      ? '<div class="alert ok">Conectado a ARCA en <b>producción</b>: las facturas son reales.</div>'
+      : '<div class="alert mid">Modo <b>prueba</b> (homologación de ARCA): las facturas no tienen validez fiscal.</div>';
+    return amb + (c.falta ? '<div class="alert high">' + esc(c.falta) + '</div>' : '');
+  }
+
+  function show() {
+    var main = document.getElementById("main"); if (!main || !OPEN) return;
+    main.innerHTML = '<h1>Facturas</h1><div class="card">Cargando…</div>';
+    var desde = Date.now() - 60 * 86400e3;
+    Promise.all([cfg(), api("arca/facturas?from=" + desde)]).then(function (r) {
+      if (!OPEN) return;
+      var c = r[0], list = r[1];
+      var tot = list.filter(function (f) { return f.estado === "autorizada"; }).reduce(function (a, f) { return a + (f.tipo === 3 || f.tipo === 8 || f.tipo === 13 ? -f.total : f.total); }, 0);
+      main.innerHTML = '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><h1>Facturas</h1><div class="row" style="flex-wrap:wrap"><button class="btn" id="fnew"' + (c.listo ? "" : " disabled") + '>+ Factura por monto</button><button class="btn sec" id="fcfg">Datos fiscales</button><button class="btn sec" id="ftest">Probar conexión</button></div></div>' +
+        '<div class="card" style="margin-bottom:12px">' + banner(c) + '<p class="small mut" style="margin:8px 0 0">Para facturar una venta, abrí su ticket (en Vender o Caja) y tocá <b>Facturar</b>. Facturado en los últimos 60 días: <b>' + money(tot) + '</b></p></div>' +
+        '<div class="card">' + (list.length ? '<table>' + list.map(function (f) {
+          var act = f.estado === "autorizada" ? '<button class="btn sec sm" data-ver="' + f.id + '">Ver</button>'
+            : '<button class="btn sec sm" data-re="' + f.id + '">Reintentar</button> <button class="btn sec sm" data-del="' + f.id + '" title="Borrar">✕</button>';
+          return '<tr><td style="white-space:nowrap">' + fdate(f.ts) + '</td><td style="color:var(--ink)"><b>' + esc(f.nombre) + '</b> ' + (f.estado === "autorizada" ? nro(f) : "") + '<div class="mut small">' + esc(f.receptor || (f.doc_tipo === 99 ? "Consumidor final" : f.doc_nro)) + (f.sale_id ? " · venta #" + f.sale_id : "") + '</div>' + (f.estado !== "autorizada" && f.obs ? '<div class="small" style="color:var(--bad)">' + esc(f.obs) + '</div>' : '') + '</td><td>' + estadoTag(f) + '</td><td class="n"><b>' + money(f.total) + '</b></td><td style="white-space:nowrap">' + act + '</td></tr>';
+        }).join("") + '</table>' : '<p class="mut">Todavía no hay facturas.</p>') + '</div>';
+      document.getElementById("fcfg").onclick = datos;
+      document.getElementById("ftest").onclick = probar;
+      document.getElementById("fnew").onclick = function () { facturar(null); };
+      main.querySelectorAll("[data-ver]").forEach(function (b) { b.onclick = function () { ver(Number(b.dataset.ver)); }; });
+      main.querySelectorAll("[data-re]").forEach(function (b) { b.onclick = function () { b.disabled = true; api("arca/reintentar", { id: Number(b.dataset.re) }).then(function (x) { toast("Factura autorizada"); show(); ver(x.id); }).catch(function (e) { toast(e.message); show(); }); }; });
+      main.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { api("arca/borrar", { id: Number(b.dataset.del) }).then(show).catch(fail); }; });
+    }).catch(function (e) { main.innerHTML = '<h1>Facturas</h1><div class="card">' + esc(e.message) + '</div>'; });
+  }
+
+  function datos() {
+    var c = CFG || {};
+    modal('<h2>Datos fiscales</h2><p class="small mut">Salen impresos en cada factura. Tienen que coincidir con tu constancia de ARCA.</p>' +
+      '<label>CUIT</label><input id="dc" inputmode="numeric" value="' + esc(c.cuit || "") + '" placeholder="20123456789">' +
+      '<label>Razón social / nombre</label><input id="dr" value="' + esc(c.razon || "") + '">' +
+      '<label>Domicilio comercial</label><input id="dd" value="' + esc(c.domicilio || "") + '">' +
+      '<label>Condición frente al IVA</label><select id="dk"><option value="mono"' + (c.cond !== "ri" && c.cond !== "exento" ? " selected" : "") + '>Monotributo (Factura C)</option><option value="ri"' + (c.cond === "ri" ? " selected" : "") + '>Responsable inscripto (Factura A y B)</option><option value="exento"' + (c.cond === "exento" ? " selected" : "") + '>Exento (Factura C)</option></select>' +
+      '<div id="dalw"><label>IVA de tus productos</label><select id="da"><option value="5">21%</option><option value="4">10,5%</option><option value="6">27%</option><option value="8">5%</option><option value="9">2,5%</option><option value="3">0%</option></select><p class="small mut">Los precios de venta se toman con IVA incluido.</p></div>' +
+      '<div class="grid g2"><div><label>Punto de venta</label><input id="dp" type="number" inputmode="numeric" value="' + (c.pto_vta || "") + '" placeholder="Ej: 2"></div><div><label>Inicio de actividades</label><input id="di" type="date" value="' + esc(c.inicio || "") + '"></div></div>' +
+      '<p class="small mut">El punto de venta tiene que estar dado de alta en ARCA como <b>"Factura electrónica – Web Services"</b> (no sirve el de "Comprobantes en línea").</p>' +
+      '<label>Ingresos brutos</label><input id="db" value="' + esc(c.iibb || "") + '" placeholder="Número o Convenio multilateral">' +
+      '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" data-close>Cancelar</button><button class="btn" id="dok">Guardar</button></div>', function (m) {
+      var k = m.querySelector("#dk"), a = m.querySelector("#da"), aw = m.querySelector("#dalw");
+      a.value = String(c.alic_id || 5);
+      var upd = function () { aw.style.display = k.value === "ri" ? "" : "none"; }; k.onchange = upd; upd();
+      m.querySelector("#dok").onclick = function () {
+        api("arca/config", { cuit: m.querySelector("#dc").value, razon: m.querySelector("#dr").value.trim(), domicilio: m.querySelector("#dd").value.trim(), cond: k.value, alic_id: Number(a.value), pto_vta: Number(m.querySelector("#dp").value), inicio: m.querySelector("#di").value, iibb: m.querySelector("#db").value.trim() })
+          .then(function () { m.remove(); toast("Datos guardados"); show(); }).catch(fail);
+      };
+    });
+  }
+
+  function probar() {
+    var m = modal('<h2>Probar conexión con ARCA</h2><div id="pt">Conectando…</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" data-close>Cerrar</button></div>');
+    var out = m.querySelector("#pt");
+    api("arca/probar", {}).then(function (r) {
+      var h = '<div class="alert ok">Servidores de ARCA (' + (r.ambiente === "prod" ? "producción" : "pruebas") + '): ' + esc((r.servidor && r.servidor.app) || "?") + '</div>';
+      if (r.ok) {
+        h += '<div class="alert ok">Certificado y CUIT aceptados. Último comprobante en el punto de venta ' + CFG.pto_vta + ': ' + r.ultimo + '.</div>';
+        var pv = (r.puntos || []).filter(function (p) { return !p.baja; });
+        if (pv.length && !pv.some(function (p) { return p.nro === Number(CFG.pto_vta); })) h += '<div class="alert mid">Ojo: el punto de venta ' + CFG.pto_vta + ' no figura entre los habilitados para web services (' + pv.map(function (p) { return p.nro; }).join(", ") + ').</div>';
+      } else h += '<div class="alert high">' + esc(r.msg) + '</div>';
+      out.innerHTML = h;
+    }).catch(function (e) { out.innerHTML = '<div class="alert high">' + esc(e.message) + '</div>'; });
+  }
+
+  // Emitir: venta = { id, total, items } o null (factura por monto)
+  function facturar(venta) {
+    var go = function (c) {
+      if (!c.listo) { toast(c.falta); return; }
+      var ri = c.cond === "ri";
+      modal('<h2>' + (venta ? "Facturar venta #" + venta.id : "Factura por monto") + '</h2>' +
+        (c.ambiente !== "prod" ? '<div class="alert mid">Modo prueba: no tiene validez fiscal.</div>' : '') +
+        (venta ? '<p style="font-size:22px;margin:8px 0"><b>' + money(venta.total) + '</b></p>' : '<label>Total (con IVA incluido)</label><input id="ft" type="number" inputmode="decimal" step="0.01"><label>Detalle</label><input id="fdt" placeholder="Ej: Venta de mercadería" value="Venta">') +
+        '<label>Cliente</label><select id="fc">' + COND.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join("") + '</select>' +
+        '<div class="grid g2"><div><label>Documento</label><select id="fdtp"><option value="99">Sin identificar</option><option value="96">DNI</option><option value="80">CUIT</option><option value="86">CUIL</option></select></div><div><label>Número</label><input id="fdn" inputmode="numeric" disabled></div></div>' +
+        '<label>Nombre o razón social (opcional)</label><input id="fnm">' +
+        '<p class="small mut" id="ftipo"></p>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" data-close>Cancelar</button><button class="btn ok" id="fok">Emitir factura</button></div>', function (m) {
+        var q = function (s) { return m.querySelector(s); };
+        var upd = function () {
+          var cond = Number(q("#fc").value), dt = q("#fdtp").value;
+          if (cond !== 5 && dt === "99") { q("#fdtp").value = "80"; dt = "80"; }
+          q("#fdn").disabled = dt === "99"; if (dt === "99") q("#fdn").value = "";
+          var A = ri && [1, 6, 13, 16].indexOf(cond) >= 0;
+          q("#ftipo").innerHTML = "Se emite <b>Factura " + (ri ? (A ? "A" : "B") : "C") + "</b>." + (A ? " Necesita el CUIT del cliente." : "");
+        };
+        q("#fc").onchange = upd; q("#fdtp").onchange = upd; upd();
+        if (venta && venta.customer) q("#fnm").value = venta.customer;
+        q("#fok").onclick = function () {
+          var b = q("#fok"); b.disabled = true; b.textContent = "Pidiendo CAE a ARCA…";
+          var body = { cond_receptor: Number(q("#fc").value), doc_tipo: Number(q("#fdtp").value), doc_nro: q("#fdn").value, receptor: q("#fnm").value.trim() };
+          if (venta) body.sale_id = venta.id; else { body.total = Number(q("#ft").value); body.detalle = q("#fdt").value.trim(); }
+          api("arca/emitir", body).then(function (r) { m.remove(); toast("Factura autorizada por ARCA"); if (OPEN) show(); ver(r.id); })
+            .catch(function (e) { b.disabled = false; b.textContent = "Emitir factura"; toast(e.message); if (OPEN) show(); });
+        };
+      });
+    };
+    (CFG ? Promise.resolve(CFG) : cfg()).then(go).catch(fail);
+  }
+
+  function anular(f) {
+    modal('<h2>Anular ' + esc(f.nombre) + ' ' + nro(f) + '</h2><p>Una factura autorizada no se borra: se anula emitiendo una <b>nota de crédito</b> por el mismo total (' + money(f.total) + ').</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" data-close>Cancelar</button><button class="btn bad" id="aok">Emitir nota de crédito</button></div>', function (m) {
+      m.querySelector("#aok").onclick = function () {
+        var b = this; b.disabled = true; b.textContent = "Pidiendo CAE…";
+        api("arca/emitir", { anular: f.id }).then(function (r) { m.remove(); document.querySelectorAll(".modal").forEach(function (x) { x.remove(); }); toast("Nota de crédito autorizada"); if (OPEN) show(); ver(r.id); })
+          .catch(function (e) { b.disabled = false; b.textContent = "Emitir nota de crédito"; toast(e.message); });
+      };
+    });
+  }
+
+  function comprobanteHTML(d) {
+    var f = d.factura, e = d.emisor, prueba = d.ambiente !== "prod";
+    var condE = { mono: "Responsable Monotributo", ri: "IVA Responsable Inscripto", exento: "IVA Sujeto Exento" }[e.cond] || "";
+    var rows = f.items.map(function (i) { return '<tr><td>' + esc(i.name) + '</td><td class="n">' + (Math.round(i.qty * 1000) / 1000) + '</td><td class="n">' + money(i.price) + '</td><td class="n">' + money(i.qty * i.price) + '</td></tr>'; }).join("");
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(f.nombre + " " + nro(f)) + '</title><style>' +
+      'body{font:13px/1.4 system-ui,sans-serif;color:#111;max-width:720px;margin:16px auto;padding:0 12px}h1{font-size:18px;margin:0}.box{border:1px solid #111;padding:10px;margin-bottom:8px}.hd{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:start}.le{font-size:34px;font-weight:800;text-align:center;border:2px solid #111;line-height:52px}.le small{display:block;font-size:9px;line-height:12px;font-weight:600}table{width:100%;border-collapse:collapse}td,th{padding:4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{border:0;padding:2px 4px}.big{font-size:17px;font-weight:800}.pr{background:#fde68a;border:2px dashed #b45309;padding:8px;text-align:center;font-weight:800;margin-bottom:8px}.ft{display:flex;gap:12px;align-items:center}.ft svg{width:120px;height:120px}.btns{margin:12px 0;text-align:center}.btns button{font:inherit;padding:10px 16px;margin:4px;border-radius:8px;border:1px solid #111;background:#fff}@media print{.btns{display:none}body{margin:0}}' +
+      '</style></head><body>' + (prueba ? '<div class="pr">COMPROBANTE DE PRUEBA (HOMOLOGACIÓN) — SIN VALIDEZ FISCAL</div>' : '') +
+      '<div class="box hd"><div><h1>' + esc(e.razon || e.shop) + '</h1>' + (e.shop && e.razon && e.shop !== e.razon ? '<div>' + esc(e.shop) + '</div>' : '') + '<div>' + esc(e.domicilio || "") + '</div><div>' + esc(condE) + '</div></div>' +
+      '<div class="le">' + esc(f.letra) + '<small>COD. ' + String(f.tipo).padStart(3, "0") + '</small></div>' +
+      '<div><b>' + esc(f.nombre.toUpperCase()) + '</b><div>N° ' + nro(f) + '</div><div>Fecha: ' + fch(f.fecha) + '</div><div>CUIT: ' + esc(e.cuit) + '</div>' + (e.iibb ? '<div>IIBB: ' + esc(e.iibb) + '</div>' : '') + (e.inicio ? '<div>Inicio de actividades: ' + esc(e.inicio.split("-").reverse().join("/")) + '</div>' : '') + '</div></div>' +
+      '<div class="box">' + (f.doc_tipo === 99 ? '<b>Consumidor final</b>' : '<b>' + esc(f.receptor || "") + '</b> · ' + esc(f.doc) + ' ' + esc(f.doc_nro)) + '<div>Condición frente al IVA: ' + esc(f.cond) + '</div>' + (d.asoc ? '<div>Comprobante asociado: ' + esc(d.asoc.nombre) + ' ' + nro(d.asoc) + '</div>' : '') + '<div>Condición de venta: Contado</div></div>' +
+      '<div class="box"><table><tr><th>Detalle</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Subtotal</th></tr>' + rows + '</table>' +
+      '<table class="tot" style="margin-top:8px">' + (f.letra === "A" ? '<tr><td class="n">Neto gravado</td><td class="n" style="width:120px">' + money(f.neto) + '</td></tr><tr><td class="n">IVA ' + (f.alic ? f.alic.pct : 21) + '%</td><td class="n">' + money(f.iva) + '</td></tr>' : '') + '<tr><td class="n big">TOTAL</td><td class="n big" style="width:120px">' + money(f.total) + '</td></tr></table>' +
+      (f.letra === "B" ? '<p style="font-size:11px">Régimen de Transparencia Fiscal al Consumidor (Ley 27.743): IVA contenido ' + money(f.iva) + '</p>' : '') + '</div>' +
+      '<div class="box ft">' + (d.qr_svg || "") + '<div><b>CAE:</b> ' + esc(f.cae) + '<br><b>Vencimiento CAE:</b> ' + fch(f.cae_vto) + '<br><span style="font-size:11px">Comprobante autorizado por ARCA</span></div></div>' +
+      '<div class="btns"><button onclick="window.print()">🖨️ Imprimir / guardar PDF</button><button onclick="window.close()">Cerrar</button></div></body></html>';
+  }
+
+  function ver(id) {
+    api("arca/factura?id=" + id).then(function (d) {
+      var f = d.factura, html = comprobanteHTML(d);
+      modal('<div class="row" style="justify-content:space-between"><h2 style="margin:0">' + esc(f.nombre) + ' ' + nro(f) + '</h2><button class="btn sec sm" data-close>Cerrar</button></div>' +
+        (d.ambiente !== "prod" ? '<div class="alert mid">Comprobante de prueba: sin validez fiscal.</div>' : '') +
+        '<p style="margin:8px 0"><b>' + money(f.total) + '</b> · ' + (f.doc_tipo === 99 ? "Consumidor final" : esc(f.receptor || "") + " " + esc(f.doc) + " " + esc(f.doc_nro)) + '<br><span class="small mut">CAE ' + esc(f.cae) + ' · vence ' + fch(f.cae_vto) + '</span></p>' +
+        '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn" id="vp">🖨️ Imprimir / PDF</button>' + ([1, 6, 11].indexOf(f.tipo) >= 0 ? '<button class="btn sec" id="va">Anular (nota de crédito)</button>' : '') + '</div>', function (m) {
+        m.querySelector("#vp").onclick = function () {
+          var w = window.open("", "_blank");
+          if (!w) { toast("Permití las ventanas emergentes para imprimir."); return; }
+          w.document.open(); w.document.write(html); w.document.close();
+        };
+        var a = m.querySelector("#va"); if (a) a.onclick = function () { anular(f); };
+      });
+    }).catch(fail);
+  }
+
+  // Lo usa el ticket de venta (showTicket) para mostrar el botón Facturar.
+  window.arcaFacturar = function (venta) {
+    api("arca/facturas?sale=" + venta.id).then(function (l) {
+      var ok = l.filter(function (f) { return f.estado === "autorizada"; });
+      var fac = ok.find(function (f) { return [1, 6, 11].indexOf(f.tipo) >= 0 && !ok.some(function (n) { return n.asoc_id === f.id; }); });
+      if (fac) ver(fac.id); else facturar(venta);
+    }).catch(fail);
+  };
+})();
+</script>
