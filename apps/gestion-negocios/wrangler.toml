@@ -22,6 +22,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 [ai]
 binding = "AI"
 
-# Resumen diario por Telegram: 23:30 hora Argentina
-[triggers]
-crons = ["30 2 * * *"]
+# Resumen diario por Telegram: apagado (el plan gratis de Cloudflare permite 5 cron por cuenta).
+# Para activarlo agregá:
+# [triggers]
+# crons = ["30 2 * * *"]   # 23:30 hora Argentina
