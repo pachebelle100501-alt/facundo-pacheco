@@ -58,7 +58,7 @@ Núcleo siempre prendido: Vender, Caja, Productos/stock, Resumen, Ajustes. Funci
 
 ## Pendiente (orden sugerido)
 1. ~~Alta automática por Mercado Pago~~ ✅ hecho (ver `apps/alitienda-web/`).
-2. ~~**Límites por plan y funciones por comercio**~~ (app en producción desde 2026-12-09, versión 234357b6; panel web pendiente de desplegar). Ver "Funciones por comercio".
+2. ~~**Límites por plan y funciones por comercio**~~ (en producción desde 2026-12-09: app 234357b6, panel web 77da9276). Ver "Funciones por comercio".
 3. ~~**Color y logo por comercio**~~ (en producción desde 2026-12-09, versión 234357b6; volver atrás: 97eafa6b): `node alta-comercio.mjs marca <dir> --color #E4572E --logo logo.png`. El color recolorea app y tienda; el logo reemplaza el ícono (pestaña e inicio del celu). Para el panel: `env.APP.marca(slug, {color, logo})`.
 4. ~~**Certificado ARCA por comercio**~~ (en producción desde 2026-12-09, versión 50176fd6; volver atrás: 234357b6): `alta-comercio.mjs arca <dir> --cuit ...` genera clave + pedido (.csr) dentro del comercio (la clave privada nunca sale); se sube en ARCA, y `--cert archivo.crt` lo instala (verifica que corresponda). `--ambiente produccion` cuando ya probó en homologación. Panel: `env.APP.arca(slug, {pedido|certificado|ambiente})`.
 5. **Plantilla de productos por rubro** al dar el alta.
