@@ -2,6 +2,9 @@
 
 La herramienta está en `apps/alitienda-app/` (ver su README). Cada comercio tiene su dirección `<comercio>.alitienda.com.ar` y su propia base, dentro de una sola app: el alta tarda segundos y cada mejora llega a todos a la vez.
 
+## Cliente que paga en la web (automático)
+Se suscribe en alitienda.com.ar → al aprobarse el pago, la página de gracias le muestra su dirección y contraseña. Si tenía prueba (mismo email o WhatsApp), conserva sus datos. Si el cobro se pausa o cancela, el acceso se pausa solo. Nosotros: escribirle por WhatsApp para coordinar la carga inicial (paso 3 de abajo). Detalle: `apps/alitienda-web/README.md`.
+
 ## Prueba gratis con todas las funciones (14 días)
 1. El comercio pide la prueba por WhatsApp → nombre, rubro, WhatsApp, email.
 2. `node alta-comercio.mjs alta <direccion> "<Nombre>" --rubro <rubro> --whatsapp <nro> --dias 14` → devuelve dirección, contraseña y el mensaje para mandarle.

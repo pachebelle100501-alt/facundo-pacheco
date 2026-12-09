@@ -43,7 +43,7 @@ Si cambia el final de `worker.js` en la maestra, `desplegar.mjs` frena antes de 
 - Producción: alta de `prueba-alitienda`, login, carga de producto, tienda, `prueba-alitienda.alitienda.com.ar`, redirección `www`, web y demo sin cambios.
 
 ## Pendiente (orden sugerido)
-1. **Conectar Mercado Pago → alta automática**: cuando una suscripción de la web queda aprobada, crear/activar el comercio y mandarle la clave; si el débito falla, pausar.
+1. ~~Alta automática por Mercado Pago~~ ✅ hecho (ver `apps/alitienda-web/`).
 2. **Límites por plan** (Básico sin tienda ni puntos; Negocio sin IA).
 3. **Color y logo por comercio** (hoy todos usan el verde Alitienda; el nombre sí es propio).
 4. **Factura ARCA por comercio**: hoy el certificado es uno solo por app; habrá que guardarlo en la base de cada comercio.

@@ -1,7 +1,7 @@
 // Alitienda multi-comercio: una sola app, una base SQLite (Durable Object) por comercio.
 // El código de la app es el de "gestion-demo" (versión maestra); desplegar.mjs lo envuelve con este archivo.
 import base, { app, DemoDB, ensureSchema, setSetting, hashPass, randToken } from "./worker.js";
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
 const RESERVADOS = new Set(["www", "demo", "app", "admin", "api", "mail", "panel", "soporte", "ayuda", "blog", "tienda", "status", "docs"]);
@@ -97,6 +97,76 @@ async function comercio(env, slug) {
 }
 const stub = (env, slug) => env.COMERCIO.get(env.COMERCIO.idFromName(slug));
 
+// ---------- Alta (la usan la API admin y la web al cobrar) ----------
+const dirDe = (env, sl) => `https://${sl}.${env.BASE_DOMAIN || "alitienda.com.ar"}`;
+const hasta = (dias) => new Date(Date.now() - 3 * 36e5 + dias * 864e5).toISOString().slice(0, 10);
+async function crearComercio(env, b) {
+  const db = await reg(env), slug = String(b.slug || "").toLowerCase();
+  if (!SLUG.test(slug) || RESERVADOS.has(slug)) return { error: "Dirección inválida: 3 a 30 letras minúsculas, números o guiones.", status: 400 };
+  if (!b.nombre) return { error: "Falta el nombre del comercio.", status: 400 };
+  if (await db.prepare("SELECT 1 FROM comercios WHERE slug=?").bind(slug).first()) return { error: "Esa dirección ya existe.", status: 409 };
+  const dias = Math.max(0, Math.min(90, parseInt(b.dias_prueba ?? 14)));
+  const fin = dias ? hasta(dias) : null;
+  await db.prepare("INSERT INTO comercios(slug,nombre,rubro,whatsapp,email,plan,estado,prueba_hasta,suscripcion_id) VALUES(?,?,?,?,?,?,?,?,?)")
+    .bind(slug, String(b.nombre).slice(0, 60), b.rubro || null, b.whatsapp || null, b.email || null, b.plan || "pro", dias ? "prueba" : "activo", fin, b.suscripcion_id || null).run();
+  cache.delete(slug);
+  try {
+    const clave = await stub(env, slug).iniciar(b.nombre);
+    return { ok: true, slug, direccion: dirDe(env, slug), clave, estado: dias ? "prueba" : "activo", prueba_hasta: fin };
+  } catch (e) {
+    await db.prepare("DELETE FROM comercios WHERE slug=?").bind(slug).run();
+    return { error: "No se pudo crear: " + e.message, status: 500 };
+  }
+}
+function slugDesde(nombre) {
+  let s = String(nombre || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 26).replace(/-+$/, "");
+  if (s.length < 3) s = "comercio" + (s ? "-" + s : "");
+  return s;
+}
+async function slugLibre(env, nombre) {
+  const db = await reg(env), base = slugDesde(nombre);
+  for (let i = 1; i < 200; i++) {
+    const s = i === 1 ? base : `${base}-${i}`;
+    if (!RESERVADOS.has(s) && SLUG.test(s) && !(await db.prepare("SELECT 1 FROM comercios WHERE slug=?").bind(s).first())) return s;
+  }
+  throw new Error("No hay dirección libre para " + nombre);
+}
+const digitos = (x) => String(x || "").replace(/\D/g, "").slice(-10);
+const PLAN_DE = { basico: "basico", negocio: "negocio", fundador: "negocio", pro: "pro" };
+
+// ---------- Entrada interna para la web (service binding, sin clave: no es accesible desde internet) ----------
+export class Admin extends WorkerEntrypoint {
+  // Suscripción autorizada en Mercado Pago → activa el comercio (o convierte su prueba, o lo crea).
+  async activarSuscripcion({ suscripcion_id, negocio, email, whatsapp, plan }) {
+    const env = this.env, db = await reg(env), pl = PLAN_DE[plan] || "negocio";
+    if (!suscripcion_id) throw new Error("Falta suscripcion_id");
+    let c = await db.prepare("SELECT * FROM comercios WHERE suscripcion_id=?").bind(suscripcion_id).first();
+    if (!c) {
+      const em = String(email || "").toLowerCase(), wa = digitos(whatsapp);
+      const cands = (await db.prepare("SELECT * FROM comercios WHERE suscripcion_id IS NULL AND estado IN ('prueba','vencido','suspendido') ORDER BY creado DESC").all()).results;
+      c = cands.find((x) => em && String(x.email || "").toLowerCase() === em) || cands.find((x) => wa.length >= 8 && digitos(x.whatsapp) === wa) || null;
+    }
+    if (c) {
+      await db.prepare("UPDATE comercios SET estado='activo', plan=?, suscripcion_id=?, prueba_hasta=NULL WHERE slug=?").bind(pl, suscripcion_id, c.slug).run();
+      cache.delete(c.slug);
+      return { ok: true, nuevo: false, slug: c.slug, direccion: dirDe(env, c.slug), clave: null };
+    }
+    const r = await crearComercio(env, { slug: await slugLibre(env, negocio), nombre: negocio, email, whatsapp, plan: pl, dias_prueba: 0, suscripcion_id });
+    if (r.error) throw new Error(r.error);
+    return { ok: true, nuevo: true, slug: r.slug, direccion: r.direccion, clave: r.clave };
+  }
+  // Cobro pausado o cancelado → se cierra el acceso (los datos quedan).
+  async suspenderSuscripcion(suscripcion_id) {
+    const db = await reg(this.env);
+    const c = await db.prepare("SELECT slug FROM comercios WHERE suscripcion_id=? AND estado='activo'").bind(suscripcion_id).first();
+    if (!c) return { ok: true, cambio: false };
+    await db.prepare("UPDATE comercios SET estado='suspendido' WHERE slug=?").bind(c.slug).run();
+    cache.delete(c.slug);
+    return { ok: true, cambio: true, slug: c.slug };
+  }
+}
+
 // ---------- Páginas simples ----------
 function pagina(status, titulo, texto) {
   const wa = `https://wa.me/${WA}?text=${encodeURIComponent("Hola! " + titulo)}`;
@@ -153,26 +223,14 @@ async function admin(req, env, url) {
   const b = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const p = url.pathname.slice(9);
   const slug = String(b.slug || url.searchParams.get("slug") || "").toLowerCase();
-  const dir = (sl) => `https://${sl}.${env.BASE_DOMAIN || "alitienda.com.ar"}`;
+  const dir = (sl) => dirDe(env, sl);
   cache.delete(slug);
 
   if (p === "comercios") return j((await db.prepare("SELECT * FROM comercios ORDER BY creado DESC").all()).results);
 
   if (p === "alta" && req.method === "POST") {
-    if (!SLUG.test(slug) || RESERVADOS.has(slug)) return j({ error: "Dirección inválida: 3 a 30 letras minúsculas, números o guiones." }, 400);
-    if (!b.nombre) return j({ error: "Falta el nombre del comercio." }, 400);
-    if (await db.prepare("SELECT 1 FROM comercios WHERE slug=?").bind(slug).first()) return j({ error: "Esa dirección ya existe." }, 409);
-    const dias = Math.max(0, Math.min(90, parseInt(b.dias_prueba ?? 14)));
-    const hasta = dias ? new Date(Date.now() - 3 * 36e5 + dias * 864e5).toISOString().slice(0, 10) : null;
-    await db.prepare("INSERT INTO comercios(slug,nombre,rubro,whatsapp,email,plan,estado,prueba_hasta) VALUES(?,?,?,?,?,?,?,?)")
-      .bind(slug, String(b.nombre).slice(0, 60), b.rubro || null, b.whatsapp || null, b.email || null, b.plan || "pro", dias ? "prueba" : "activo", hasta).run();
-    try {
-      const clave = await stub(env, slug).iniciar(b.nombre);
-      return j({ ok: true, slug, direccion: dir(slug), clave, estado: dias ? "prueba" : "activo", prueba_hasta: hasta });
-    } catch (e) {
-      await db.prepare("DELETE FROM comercios WHERE slug=?").bind(slug).run();
-      return j({ error: "No se pudo crear: " + e.message }, 500);
-    }
+    const r = await crearComercio(env, { ...b, slug });
+    return j(r, r.error ? r.status || 400 : 200);
   }
   const c = await db.prepare("SELECT * FROM comercios WHERE slug=?").bind(slug).first();
   if (!c) return j({ error: "No existe ese comercio." }, 404);
