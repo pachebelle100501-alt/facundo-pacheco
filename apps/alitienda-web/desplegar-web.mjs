@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Instala o actualiza el alta automática (alta-automatica.js) y el panel de funciones (funciones-panel.js) en la web "alitienda" (landing + suscripciones).
+// También vuelve a sumar la promo de Navidad (promo-navidad.js) mientras esté vigente.
 // Conserva el resto del código, los secretos y los archivos estáticos. Si ya estaba, reemplaza la versión anterior.
 // Uso: CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node desplegar-web.mjs
 import { readFileSync } from "node:fs";
@@ -26,6 +27,8 @@ w = w.replace('back_url: new URL("/?suscripcion=ok", url).toString(),', 'back_ur
 if (!w.includes('"/api/gracias?s=" + id')) throw new Error("No encontré back_url en la web: revisar el parche.");
 w += "\n" + readFileSync(new URL("./alta-automatica.js", import.meta.url), "utf8").replace(/^\n/, "");
 w += "\n" + readFileSync(new URL("./funciones-panel.js", import.meta.url), "utf8").replace(/^\n/, "");
+// Promo Navidad (hasta el 31/12/2026): va al final porque envuelve fetch y scheduled. Sacarla de acá cuando termine.
+if (Date.now() < Date.parse("2027-01-01T03:00:00Z")) w += "\n" + readFileSync(new URL("./promo-navidad.js", import.meta.url), "utf8");
 
 const metadata = {
   main_module: "worker.js", compatibility_date: "2026-11-01",
