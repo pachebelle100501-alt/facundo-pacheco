@@ -9,6 +9,7 @@
 //   node alta-comercio.mjs pausar <direccion>          (impago: datos guardados, acceso cerrado)
 //   node alta-comercio.mjs extender <direccion> <AAAA-MM-DD>
 //   node alta-comercio.mjs clave <direccion>           (genera una contraseña nueva)
+//   node alta-comercio.mjs funciones <direccion> [--apagar clientes,ia] [--prender-todo]
 //   node alta-comercio.mjs borrar <direccion> --confirmar <direccion>   (BORRA TODOS SUS DATOS)
 const API = process.env.ALITIENDA_API || "https://alitienda-app.pachebelle100501.workers.dev";
 const KEY = process.env.ALITIENDA_ADMIN_KEY;
@@ -33,6 +34,14 @@ const acciones = {
   pausar: async () => console.log(await llamar("estado", { slug, estado: "suspendido" })),
   extender: async () => console.log(await llamar("estado", { slug, estado: "prueba", prueba_hasta: resto[0] })),
   clave: async () => console.log("Contraseña nueva:", (await llamar("clave", { slug })).clave),
+  funciones: async () => {
+    const ap = opt("apagar");
+    const r = ap !== undefined || resto.includes("--prender-todo")
+      ? await llamar("funciones", { slug, apagadas: ap ? ap.split(",").map((x) => x.trim()).filter(Boolean) : [] })
+      : await llamar(`funciones?slug=${slug}`);
+    console.log(`Plan ${r.plan_nombre}`);
+    for (const f of r.lista) console.log(`${f.activa ? "✔" : f.en_plan ? "✘" : "🔒"} ${f.k.padEnd(13)} ${f.n}${f.en_plan ? "" : " (requiere " + f.requiere + ")"}`);
+  },
   borrar: async () => console.log(await llamar("borrar", { slug, confirmar: opt("confirmar") })),
 };
 if (!acciones[cmd] || (cmd !== "lista" && !slug)) { console.error("Comandos: " + Object.keys(acciones).join(", ") + "  (ver encabezado del archivo)"); process.exit(1); }

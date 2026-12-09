@@ -8,18 +8,141 @@ const RESERVADOS = new Set(["www", "demo", "app", "admin", "api", "mail", "panel
 const HORA_RESUMEN_UTC = 1; // 22:00 Argentina
 const WA = "5493417076730";
 
+// ---------- Funciones activables por comercio ----------
+// Núcleo siempre prendido: Vender, Caja, Productos/stock, Resumen, Ajustes.
+export const FUNCIONES = [
+  { k: "clientes", n: "Clientes y fiado" },
+  { k: "puntos", n: "Puntos y cupones" },
+  { k: "compras", n: "Proveedores y compras" },
+  { k: "precios", n: "Precios (aumentos masivos)" },
+  { k: "presupuestos", n: "Presupuestos" },
+  { k: "equipo", n: "Equipo (empleados con PIN)" },
+  { k: "impresora", n: "Impresora de tickets" },
+  { k: "reportes", n: "Reportes y exportar ventas" },
+  { k: "tienda", n: "Tienda online y mayoristas" },
+  { k: "ia", n: "Inteligencia artificial (leer facturas, ideas)" },
+  { k: "arca", n: "Factura electrónica ARCA" },
+  { k: "telegram", n: "Resumen diario por Telegram" },
+];
+const TODAS = FUNCIONES.map((f) => f.k);
+export const PLANES = {
+  basico: { n: "Básico", f: TODAS.filter((k) => !["tienda", "puntos", "ia"].includes(k)) },
+  negocio: { n: "Negocio", f: TODAS.filter((k) => k !== "ia") },
+  pro: { n: "Pro", f: TODAS },
+};
+const ORDEN_PLANES = ["basico", "negocio", "pro"];
+const planMinimo = (k) => ORDEN_PLANES.find((p) => PLANES[p].f.includes(k)) || "pro";
+// Plan que rige: la prueba gratis tiene todo (Pro).
+const planEfectivo = (c) => (c.estado === "prueba" ? "pro" : PLANES[c.plan] ? c.plan : "negocio");
+const leerApagadas = (x) => { try { const a = JSON.parse(x || "[]"); return Array.isArray(a) ? a.filter((k) => TODAS.includes(k)) : []; } catch { return []; } };
+function estadoFunciones(c) {
+  const plan = planEfectivo(c), permitidas = PLANES[plan].f, apagadas = leerApagadas(c.funciones);
+  return {
+    plan, plan_nombre: PLANES[plan].n, apagadas,
+    activas: permitidas.filter((k) => !apagadas.includes(k)),
+    lista: FUNCIONES.map((f) => ({ ...f, en_plan: permitidas.includes(f.k), activa: permitidas.includes(f.k) && !apagadas.includes(f.k), requiere: PLANES[planMinimo(f.k)].n })),
+  };
+}
+// Qué función usa cada ruta /api/<ruta>
+const API_FUNCION = [
+  [/^customers(\/|$)/, "clientes"], [/^(loyalty|coupons)(\/|$)/, "puntos"],
+  [/^invoice\/scan$/, "ia"], [/^ideas\/ai$/, "ia"],
+  [/^(suppliers|purchases|invoice)(\/|$)/, "compras"], [/^prices(\/|$)/, "precios"],
+  [/^docs(\/|$)/, "presupuestos"], [/^(equipo$|equipo\/(guardar|borrar)$|login\/pin$)/, "equipo"],
+  [/^(report|export\/sales)(\/|$)/, "reportes"], [/^tienda(\/|$)/, "tienda"],
+  [/^arca(\/|$)/, "arca"], [/^telegram(\/|$)/, "telegram"],
+];
+const funcionDeApi = (ruta) => (API_FUNCION.find(([re]) => re.test(ruta)) || [])[1];
+// Pantallas del menú (VIEWS de la app) que dependen de cada función
+const VISTAS = { clientes: ["clientes", "fiado"], compras: ["compras"], precios: ["precios"], presupuestos: ["docs"], equipo: ["equipo"], impresora: ["impresora"] };
+// Partes de pantalla que se esconden (CSS / elementos)
+const CSS = {
+  clientes: '[data-pay="fiado"],#fiadoSel',
+  puntos: '[data-ct="puntos"],[data-ct="cupones"]',
+  ia: "#iai",
+  reportes: "#bks",
+};
+// [elemento, contenedor a esconder]
+const OCULTAR_CAJA = { telegram: [["#tgk", ".card"], ["#tgt", ".card"]], ia: [["#ph", "label"]] };
+// Scripts de paneles que agrega la app maestra
+const SCRIPTS = { tienda: ["/tp.js", "/mp.js"], impresora: ["/imp.js"], equipo: ["/eq.js"] };
+
+function filtrarHtml(html, apagadas) {
+  const off = new Set(apagadas);
+  for (const [k, srcs] of Object.entries(SCRIPTS)) if (off.has(k)) for (const s of srcs) html = html.split(`<script src="${s}"></script>`).join("");
+  if (off.has("arca")) { // el panel ARCA va entre xp.js y </body>
+    const m = '<script src="/xp.js"></script>', i = html.lastIndexOf(m), j = html.lastIndexOf("</body>");
+    if (i >= 0 && j > i) html = html.slice(0, i + m.length) + html.slice(j);
+  }
+  const vistas = [].concat(...apagadas.map((k) => VISTAS[k] || []));
+  const css = apagadas.map((k) => CSS[k]).filter(Boolean).join(",");
+  const cajas = [].concat(...apagadas.map((k) => OCULTAR_CAJA[k] || []));
+  // Las pantallas apagadas no se pueden ver: puedeVer() de la app (adentro de su IIFE) consulta ALI_OFF_V
+  const PV = "function puedeVer(v){";
+  if (html.includes(PV)) html = html.replace(PV, PV + " if ((window.ALI_OFF_V||[]).indexOf(v) >= 0) return false;");
+  const pre = `<script>window.ALI_OFF_V=${JSON.stringify(vistas)};window.ALI_APAGADAS=${JSON.stringify(apagadas)};</script>`;
+  const k = html.indexOf("<script");
+  html = k >= 0 ? html.slice(0, k) + pre + html.slice(k) : pre + html;
+  const js = (cajas.length ? `<script>(function(){var C=${JSON.stringify(cajas)};
+function ocultar(){C.forEach(function(s){document.querySelectorAll(s[0]).forEach(function(el){var c=el.closest(s[1])||el;if(c.style.display!=="none")c.style.display="none";});});}
+new MutationObserver(ocultar).observe(document.documentElement,{childList:true,subtree:true});ocultar();})();</script>` : "")
+    + (css ? `<style>${css}{display:none!important}</style>` : "");
+  const j = html.lastIndexOf("</body>");
+  return j >= 0 ? html.slice(0, j) + js + html.slice(j) : html + js;
+}
+
 // ---------- Un comercio = un Durable Object con su propia base ----------
 export class Comercio extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.e = { ...env, DB: new DemoDB(ctx.storage), DEMO: "0" };
+    this.apagadas = null; // funciones apagadas por el dueño (en memoria + storage)
   }
+  async misApagadas() {
+    if (!this.apagadas) this.apagadas = (await this.ctx.storage.get("ali_apagadas")) || [];
+    return this.apagadas;
+  }
+  async guardarFunciones(apagadas) {
+    this.apagadas = leerApagadas(JSON.stringify(apagadas));
+    await this.ctx.storage.put("ali_apagadas", this.apagadas);
+    return this.apagadas;
+  }
+  // tenant.js manda el plan que rige en "x-ali-plan" (pisando cualquier valor del cliente)
   async fetch(req) {
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(proximoResumen());
-    return app.fetch(req, this.e);
+    const plan = PLANES[req.headers.get("x-ali-plan")] ? req.headers.get("x-ali-plan") : "pro";
+    if ((await this.ctx.storage.get("ali_plan")) !== plan) await this.ctx.storage.put("ali_plan", plan);
+    const h = new Headers(req.headers); h.delete("x-ali-plan");
+    req = new Request(req, { headers: h });
+    const apagadas = await this.misApagadas();
+    const off = TODAS.filter((k) => !PLANES[plan].f.includes(k) || apagadas.includes(k));
+    if (!off.length) return app.fetch(req, this.e);
+    const p = new URL(req.url).pathname;
+    // Rutas API de funciones apagadas: bloqueadas (las listas que carga la app al abrir vuelven vacías)
+    if (p.startsWith("/api/")) {
+      const ruta = p.slice(5), f = funcionDeApi(ruta);
+      if (f && off.includes(f)) {
+        if (req.method === "GET" && (ruta === "customers" || ruta === "suppliers")) return Response.json([]);
+        return Response.json({ error: "Esta función no está activada en tu cuenta. Escribinos para sumarla." }, { status: 403 });
+      }
+    }
+    if (off.includes("tienda") && (p === "/tienda" || p.startsWith("/tienda/") || p === "/tienda.webmanifest"))
+      return pagina(404, "Tienda no disponible", "Este comercio no tiene la tienda online activada.");
+    const scriptOff = Object.entries(SCRIPTS).find(([k, srcs]) => off.includes(k) && srcs.includes(p));
+    if (scriptOff) return new Response("", { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
+    const res = await app.fetch(req, this.e);
+    if (req.method !== "GET" || !(res.headers.get("content-type") || "").includes("text/html") || p.startsWith("/api/") || p.startsWith("/tienda")) return res;
+    const out = new Response(filtrarHtml(await res.text(), off), res);
+    out.headers.set("cache-control", "no-store");
+    out.headers.delete("content-length"); out.headers.delete("etag");
+    return out;
   }
   async alarm() {
-    try { await app.scheduled({}, this.e, { waitUntil: (p) => this.ctx.waitUntil(p) }); }
+    try {
+      const plan = (await this.ctx.storage.get("ali_plan")) || "pro";
+      const tg = PLANES[plan].f.includes("telegram") && !(await this.misApagadas()).includes("telegram");
+      if (tg) await app.scheduled({}, this.e, { waitUntil: (p) => this.ctx.waitUntil(p) });
+    }
     finally { await this.ctx.storage.setAlarm(proximoResumen()); }
   }
   async iniciar(nombre) {
@@ -83,7 +206,11 @@ const ESQUEMA = `CREATE TABLE IF NOT EXISTS comercios(
   suscripcion_id TEXT, notas TEXT, creado TEXT DEFAULT CURRENT_TIMESTAMP)`;
 let esquemaOk = false;
 async function reg(env) {
-  if (!esquemaOk) { await env.REG.prepare(ESQUEMA).run(); esquemaOk = true; }
+  if (!esquemaOk) {
+    await env.REG.prepare(ESQUEMA).run();
+    try { await env.REG.prepare("ALTER TABLE comercios ADD COLUMN funciones TEXT").run(); } catch {} // JSON: funciones apagadas por el dueño
+    esquemaOk = true;
+  }
   return env.REG;
 }
 const cache = new Map(); // slug -> {c, t}
@@ -132,6 +259,16 @@ async function slugLibre(env, nombre) {
   }
   throw new Error("No hay dirección libre para " + nombre);
 }
+async function guardarFunciones(env, slug, apagadas) {
+  if (!Array.isArray(apagadas) || apagadas.some((k) => !TODAS.includes(k))) throw new Error("Funciones inválidas. Válidas: " + TODAS.join(", "));
+  const db = await reg(env), lista = [...new Set(apagadas)];
+  const r = await db.prepare("UPDATE comercios SET funciones=? WHERE slug=?").bind(JSON.stringify(lista), slug).run();
+  if (!r.meta.changes) throw new Error("No existe ese comercio.");
+  await stub(env, slug).guardarFunciones(lista);
+  cache.delete(slug);
+  const c = await db.prepare("SELECT * FROM comercios WHERE slug=?").bind(slug).first();
+  return { slug, ...estadoFunciones(c) };
+}
 const digitos = (x) => String(x || "").replace(/\D/g, "").slice(-10);
 const PLAN_DE = { basico: "basico", negocio: "negocio", fundador: "negocio", pro: "pro" };
 
@@ -155,6 +292,21 @@ export class Admin extends WorkerEntrypoint {
     const r = await crearComercio(env, { slug: await slugLibre(env, negocio), nombre: negocio, email, whatsapp, plan: pl, dias_prueba: 0, suscripcion_id });
     if (r.error) throw new Error(r.error);
     return { ok: true, nuevo: true, slug: r.slug, direccion: r.direccion, clave: r.clave };
+  }
+  // Funciones por comercio (panel del dueño en alitienda.com.ar/panel-gestion/comercios)
+  catalogo() { return { funciones: FUNCIONES, planes: PLANES }; }
+  async listarComercios() {
+    const db = await reg(this.env);
+    return (await db.prepare("SELECT slug,nombre,plan,estado,prueba_hasta,suscripcion_id,funciones,creado FROM comercios WHERE estado!='baja' ORDER BY creado DESC").all())
+      .results.map((c) => ({ ...c, direccion: dirDe(this.env, c.slug), funciones: estadoFunciones(c) }));
+  }
+  async funciones(slug) {
+    const c = await (await reg(this.env)).prepare("SELECT * FROM comercios WHERE slug=?").bind(String(slug)).first();
+    if (!c) throw new Error("No existe ese comercio.");
+    return { slug: c.slug, nombre: c.nombre, estado: c.estado, ...estadoFunciones(c) };
+  }
+  async setFunciones(slug, apagadas) {
+    return guardarFunciones(this.env, String(slug), apagadas);
   }
   // Cobro pausado o cancelado → se cierra el acceso (los datos quedan).
   async suspenderSuscripcion(suscripcion_id) {
@@ -201,7 +353,8 @@ export default {
     if (!c || c.estado === "baja") return pagina(404, "No encontramos este comercio", "Revisá la dirección o escribinos y te ayudamos.");
     if (c.estado === "suspendido") return pagina(402, "Cuenta pausada", "La cuenta de <b>" + esc(c.nombre) + "</b> está pausada. Tus datos están guardados: escribinos para reactivarla.");
     if (c.estado === "prueba" && c.prueba_hasta && c.prueba_hasta < hoy()) return pagina(402, "Terminó tu prueba gratis", "Tus datos de <b>" + esc(c.nombre) + "</b> están guardados 30 días. Elegí un plan y seguís desde donde quedaste.");
-    const res = await stub(env, s.slug).fetch(req);
+    const h = new Headers(req.headers); h.set("x-ali-plan", planEfectivo(c));
+    const res = await stub(env, s.slug).fetch(new Request(req, { headers: h }));
     if (!s.cookie) return res;
     const out = new Response(res.body, res);
     out.headers.append("set-cookie", `ali_c=${s.slug}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`);
@@ -241,6 +394,10 @@ async function admin(req, env, url) {
     await db.prepare("UPDATE comercios SET estado=COALESCE(?,estado), plan=COALESCE(?,plan), prueba_hasta=COALESCE(?,prueba_hasta), suscripcion_id=COALESCE(?,suscripcion_id), notas=COALESCE(?,notas) WHERE slug=?")
       .bind(b.estado || null, b.plan || null, b.prueba_hasta || null, b.suscripcion_id || null, b.notas || null, slug).run();
     return j(await db.prepare("SELECT * FROM comercios WHERE slug=?").bind(slug).first());
+  }
+  if (p === "funciones") {
+    if (req.method !== "POST") return j({ slug, ...estadoFunciones(c) });
+    try { return j(await guardarFunciones(env, slug, b.apagadas)); } catch (e) { return j({ error: e.message }, 400); }
   }
   if (p === "clave" && req.method === "POST") return j({ ok: true, clave: await stub(env, slug).claveNueva(claveNueva()) });
   if (p === "borrar" && req.method === "POST") {

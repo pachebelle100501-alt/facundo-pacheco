@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Instala o actualiza el alta automática (alta-automatica.js) en la web "alitienda" (landing + suscripciones).
+// Instala o actualiza el alta automática (alta-automatica.js) y el panel de funciones (funciones-panel.js) en la web "alitienda" (landing + suscripciones).
 // Conserva el resto del código, los secretos y los archivos estáticos. Si ya estaba, reemplaza la versión anterior.
 // Uso: CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node desplegar-web.mjs
 import { readFileSync } from "node:fs";
@@ -25,6 +25,7 @@ const i = w.indexOf(MARCA); if (i >= 0) w = w.slice(0, i);
 w = w.replace('back_url: new URL("/?suscripcion=ok", url).toString(),', 'back_url: new URL("/api/gracias?s=" + id, url).toString(),');
 if (!w.includes('"/api/gracias?s=" + id')) throw new Error("No encontré back_url en la web: revisar el parche.");
 w += "\n" + readFileSync(new URL("./alta-automatica.js", import.meta.url), "utf8").replace(/^\n/, "");
+w += "\n" + readFileSync(new URL("./funciones-panel.js", import.meta.url), "utf8").replace(/^\n/, "");
 
 const metadata = {
   main_module: "worker.js", compatibility_date: "2026-11-01",
