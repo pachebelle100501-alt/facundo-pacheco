@@ -8,6 +8,7 @@
 //   node alta-comercio.mjs activar <direccion> [--plan negocio] [--suscripcion <id MP>]
 //   node alta-comercio.mjs pausar <direccion>          (impago: datos guardados, acceso cerrado)
 //   node alta-comercio.mjs extender <direccion> <AAAA-MM-DD>
+//   node alta-comercio.mjs marca <direccion> [--color #E4572E] [--logo logo.png | --sin-logo] [--sin-color]
 //   node alta-comercio.mjs clave <direccion>           (genera una contraseña nueva)
 //   node alta-comercio.mjs borrar <direccion> --confirmar <direccion>   (BORRA TODOS SUS DATOS)
 const API = process.env.ALITIENDA_API || "https://alitienda-app.pachebelle100501.workers.dev";
@@ -32,6 +33,20 @@ const acciones = {
   activar: async () => console.log(await llamar("estado", { slug, estado: "activo", plan: opt("plan"), suscripcion_id: opt("suscripcion") })),
   pausar: async () => console.log(await llamar("estado", { slug, estado: "suspendido" })),
   extender: async () => console.log(await llamar("estado", { slug, estado: "prueba", prueba_hasta: resto[0] })),
+  marca: async () => {
+    const tipos = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+    const body = { slug };
+    if (opt("color")) body.color = opt("color");
+    if (resto.includes("--sin-color")) body.color = "";
+    if (opt("logo")) {
+      const f = opt("logo"), t = tipos[f.split(".").pop().toLowerCase()];
+      if (!t) { console.error("El logo tiene que ser .png, .jpg o .webp"); process.exit(1); }
+      const { readFileSync } = await import("node:fs");
+      body.logo = `data:${t};base64,` + readFileSync(f).toString("base64");
+    }
+    if (resto.includes("--sin-logo")) body.logo = "";
+    console.log(Object.keys(body).length > 1 ? await llamar("marca", body) : await llamar(`marca?slug=${slug}`));
+  },
   clave: async () => console.log("Contraseña nueva:", (await llamar("clave", { slug })).clave),
   borrar: async () => console.log(await llamar("borrar", { slug, confirmar: opt("confirmar") })),
 };

@@ -16,7 +16,38 @@ export class Comercio extends DurableObject {
   }
   async fetch(req) {
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(proximoResumen());
-    return app.fetch(req, this.e);
+    const m = await this.marca();
+    const path = new URL(req.url).pathname;
+    if (m.logo && ICONOS.has(path)) {
+      const [, tipo, b64] = /^data:([^;]+);base64,(.+)$/.exec(m.logo);
+      return new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { headers: { "content-type": tipo, "cache-control": "public, max-age=3600" } });
+    }
+    const res = await app.fetch(req, this.e);
+    return m.color ? recolorear(res, this.e.ACCENT, m.color) : res;
+  }
+  // ---- Marca del comercio: color principal y logo (se guardan en su propia base) ----
+  async marca() {
+    if (this._marca) return this._marca;
+    const db = this.e.DB;
+    await ensureSchema(db);
+    const g = async (k) => (await db.prepare("SELECT v FROM settings WHERE k=?").bind(k).first())?.v || null;
+    return (this._marca = { color: await g("marca_color"), logo: await g("marca_logo") });
+  }
+  async setMarca({ color, logo } = {}) {
+    const db = this.e.DB;
+    await ensureSchema(db);
+    if (color !== undefined) {
+      if (color && !HEX.test(color)) throw new Error("El color tiene que ser tipo #0B7A52.");
+      await setSetting(db, "marca_color", color ? color.toUpperCase() : "");
+    }
+    if (logo !== undefined) {
+      if (logo && !LOGO.test(logo)) throw new Error("El logo tiene que ser una imagen PNG, JPG o WEBP.");
+      if (logo && logo.length > LOGO_MAX) throw new Error("El logo pesa demasiado (máximo ~200 KB).");
+      await setSetting(db, "marca_logo", logo || "");
+    }
+    this._marca = null;
+    const m = await this.marca();
+    return { color: m.color, logo: !!m.logo };
   }
   async alarm() {
     try { await app.scheduled({}, this.e, { waitUntil: (p) => this.ctx.waitUntil(p) }); }
@@ -61,6 +92,30 @@ export class Comercio extends DurableObject {
     await this.ctx.storage.deleteAll();
     return true;
   }
+}
+
+// ---------- Marca por comercio ----------
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const LOGO_MAX = 280000; // caracteres base64 (~200 KB de imagen)
+const ICONOS = new Set(["/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"]);
+// Mismas variantes de color que arma la app maestra a partir de ACCENT.
+function paleta(acc) {
+  const rgb = [1, 3, 5].map((i) => parseInt(acc.slice(i, i + 2), 16));
+  const mix = (to, k) => "#" + rgb.map((c, i) => Math.round(c + (to[i] - c) * k).toString(16).padStart(2, "0")).join("");
+  return [acc, mix([0, 0, 0], 0.25), mix([255, 255, 255], 0.55), mix([18, 16, 22], 0.8), mix([0, 0, 0], 0.5),
+    mix([18, 16, 22], 0.55), mix([18, 16, 22], 0.6), mix([18, 16, 22], 0.68), rgb.join(",")];
+}
+async function recolorear(res, base, nuevo) {
+  const tipo = res.headers.get("content-type") || "";
+  if (!/text\/html|javascript|manifest|text\/css/.test(tipo)) return res;
+  const b = HEX.test(base || "") ? base : "#8B5CF6";
+  if (b.toLowerCase() === nuevo.toLowerCase()) return res;
+  const de = paleta(b), a = paleta(nuevo), mapa = new Map(de.map((x, i) => [x.toLowerCase(), a[i]]));
+  const re = new RegExp(de.map((x) => x).join("|"), "gi");
+  const txt = (await res.text()).replace(re, (x) => mapa.get(x.toLowerCase()) || x);
+  const h = new Headers(res.headers); h.delete("content-length"); h.delete("etag");
+  return new Response(txt, { status: res.status, statusText: res.statusText, headers: h });
 }
 
 function proximoResumen() {
@@ -156,6 +211,13 @@ export class Admin extends WorkerEntrypoint {
     if (r.error) throw new Error(r.error);
     return { ok: true, nuevo: true, slug: r.slug, direccion: r.direccion, clave: r.clave };
   }
+  // Color y logo de un comercio (para el panel). color "" o logo "" vuelven al de Alitienda.
+  async marca(slug, cambios) {
+    const st = stub(this.env, String(slug || "").toLowerCase());
+    if (cambios) return st.setMarca(cambios);
+    const m = await st.marca();
+    return { color: m.color, logo: m.logo };
+  }
   // Cobro pausado o cancelado → se cierra el acceso (los datos quedan).
   async suspenderSuscripcion(suscripcion_id) {
     const db = await reg(this.env);
@@ -241,6 +303,11 @@ async function admin(req, env, url) {
     await db.prepare("UPDATE comercios SET estado=COALESCE(?,estado), plan=COALESCE(?,plan), prueba_hasta=COALESCE(?,prueba_hasta), suscripcion_id=COALESCE(?,suscripcion_id), notas=COALESCE(?,notas) WHERE slug=?")
       .bind(b.estado || null, b.plan || null, b.prueba_hasta || null, b.suscripcion_id || null, b.notas || null, slug).run();
     return j(await db.prepare("SELECT * FROM comercios WHERE slug=?").bind(slug).first());
+  }
+  if (p === "marca") {
+    if (req.method !== "POST") { const m = await stub(env, slug).marca(); return j({ slug, color: m.color, tiene_logo: !!m.logo }); }
+    try { return j({ ok: true, slug, ...(await stub(env, slug).setMarca({ color: b.color, logo: b.logo })) }); }
+    catch (e) { return j({ error: e.message }, 400); }
   }
   if (p === "clave" && req.method === "POST") return j({ ok: true, clave: await stub(env, slug).claveNueva(claveNueva()) });
   if (p === "borrar" && req.method === "POST") {

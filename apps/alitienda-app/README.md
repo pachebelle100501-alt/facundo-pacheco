@@ -45,7 +45,7 @@ Si cambia el final de `worker.js` en la maestra, `desplegar.mjs` frena antes de 
 ## Pendiente (orden sugerido)
 1. ~~Alta automática por Mercado Pago~~ ✅ hecho (ver `apps/alitienda-web/`).
 2. **Límites por plan** (Básico sin tienda ni puntos; Negocio sin IA).
-3. **Color y logo por comercio** (hoy todos usan el verde Alitienda; el nombre sí es propio).
+3. ~~**Color y logo por comercio**~~ (programado, falta desplegar): `node alta-comercio.mjs marca <dir> --color #E4572E --logo logo.png`. El color recolorea app y tienda; el logo reemplaza el ícono (pestaña e inicio del celu). Para el panel: `env.APP.marca(slug, {color, logo})`.
 4. **Factura ARCA por comercio**: hoy el certificado es uno solo por app; habrá que guardarlo en la base de cada comercio.
 5. **Plantilla de productos por rubro** al dar el alta.
 6. **Costos**: el plan gratis de Workers da 100.000 pedidos por día. Con ~15 comercios activos pasar a Workers Paid (USD 5/mes).
