@@ -42,15 +42,15 @@ Dueños de comercios chicos de cercanía: almacén, kiosco, verdulería, carnice
 ## Operación
 - Alta: suscripción → instalación y carga por el equipo → capacitación 1 h → soporte por WhatsApp.
 - Baja: datos guardados 30 días y entregables en planilla.
-- Ubicación: Rosario, Santa Fe (?) — inferido por característica 341.
-- Infraestructura: Cloudflare (?) — mencionado para la IA.
+- Ubicación: Rosario, Santa Fe.
+- Infraestructura: Cloudflare Workers + D1. **Una instancia por comercio** (la app es de un solo negocio: base `gestion-demo` sin campo de comercio). Ver `06-implementacion/alta-cliente.md`.
 
 ## Etapa y objetivo
 - Etapa: lanzamiento, buscando los primeros clientes reales (programa Fundador).
-- Objetivo próximos 90 días (propuesto, confirmar): completar los 10 cupos Fundador, 30 clientes pagos, 10 referidores activos, churn < 5% mensual, lanzar factura ARCA.
+- Objetivo próximos 90 días (aprobado 2026-12-09): completar los 10 cupos Fundador, 30 clientes pagos, 10 referidores activos, churn < 5% mensual, lanzar factura ARCA.
 
 ## A completar por el dueño
-- Condición fiscal (monotributo/RI) y razón social: 
-- Equipo humano y roles: 
-- Clientes activos hoy y MRR: 
+- Condición fiscal: dueño empleado en relación de dependencia, clave fiscal nivel 3. Monotributo a tramitar antes del primer cobro (ver `08-legal-administracion/monotributo.md`).
+- Equipo humano: el dueño solo, con agentes de IA.
+- Clientes activos hoy: 0. MRR: $0 (2026-12-09).
 - Costos fijos mensuales (infra, herramientas, sueldos): 
