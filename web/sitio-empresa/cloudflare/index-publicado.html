@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alitienda: todo tu negocio en un solo lugar</title>
+<meta name="description" content="Caja, stock, proveedores, tienda online y clientes que vuelven, en una sola app. Te lo dejamos instalado y cargado. Hecho en Argentina.">
+<meta property="og:title" content="Alitienda: todo tu negocio en un solo lugar">
+<meta property="og:description" content="Gestión, tienda online y fidelización para comercios, por menos de lo que pagás hoy en dos sistemas separados.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-1766731574115-78e623815124?auto=format&fit=crop&w=1200&h=630&q=70">
+<meta name="theme-color" content="#0B7A52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B7A52'/%3E%3Cpath d='M9 24l7-16 7 16M11.8 18h8.4' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap">
+<style>
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · job: sign up
+ * paper: oklch(97.3% 0.006 95) · accent: oklch(50% 0.11 162) · display: Bricolage Grotesque · body: Figtree · hero: Stage · nav: edge-aligned, wordmark, five anchors and two actions · footer: mast, the wordmark over the links · signature: the real sale screen of the demo, $13.100 in the cart, on the computer and the phone
+ * axes: light/grotesk-heavy/chromatic-green · posture: brand green on paper, two ink bands · contrast: pass · fold: pass · imagery: screenshots 4 (puppeteer, the live demo) + 1 photo kept from the old page · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the argument is the old page's (one app instead of two); kept it and led with the real product instead of a drawn phone */
+/* Hallmark · dropped the scroll reveals, the rubros marquee and the module carousel dots (#d-mods) · the page stays still; the stacking problem cards came back at the owner's request */
+/* Hallmark · reworded the rubros band "Pensado para el comercio de barrio" to "Probala ya, armada con tu rubro." with the demo's own rubros as links · the owner asked to push the demo */
+/* Hallmark · reworded the title "Alitienda — Todo tu negocio en un solo lugar" to "Alitienda: todo tu negocio en un solo lugar" · 19 names the dash */
+/* Hallmark · dropped the drawn phone and its invented figures ($486.200, +12%, $141.000, $18.400, the two floating chips, #i-star) · 84 names a mock of a product that runs; the hero shows the captured demo */
+/* Hallmark · reworded the five "Hoy" problem heads into paragraphs beside their solution heads, and "Dejá de pagar dos sistemas que no se hablan." into the caption of the comparison table · 54 named the eyebrows that labelled them */
+/* Hallmark · waive 44c · the text block and the sale capture both centre at y 475 at 1440, the hero section runs 73 to 901 · the phone capture overlapping the corner is what the measure reads */
+/* Hallmark · waive 83 · five problem cards, each photo the scene its sentence names · the owner asked for the stacked cards back as they were */
+/* Hallmark · dismissed F4 · Ver planes beside the demo action is outlined, transparent with a rule, not filled */
+/* Hallmark · answered F7 · the rubro pills are links that open the demo, and the small pills label photos inside the cards */
+/* Hallmark · dismissed 3 · the three plans are a true set of prices with no icon tiles, Negocio set apart by its border and badge */
+/* Hallmark · dismissed 76 · the one photo is the Unsplash picture the owner already used, hotlinked as Unsplash asks */
+@import url("./tokens.css");
+@import url("./base.css");
+:root{
+  --color-accent-deep:oklch(41% 0.09 162);--color-accent-soft:oklch(95% 0.03 162);--color-mint:oklch(84% 0.11 162);
+  --color-warm:oklch(81% 0.14 78);--color-warm-ink:oklch(32% 0.07 70);--color-danger:oklch(55% 0.17 33);--color-danger-soft:oklch(95% 0.03 33);
+  --color-card:oklch(99.5% 0.003 95);--color-night:oklch(19.5% 0.012 260);--color-night-2:oklch(25% 0.014 260);--color-night-rule:oklch(33% 0.015 260);
+  --color-on-night:oklch(97% 0.004 260);--color-on-night-2:oklch(80% 0.018 260);
+  --color-wa:oklch(52% 0.13 150);--color-wa-ink:oklch(99% 0.01 150);--color-bubble:oklch(94% 0.06 135);--color-bubble-ink:oklch(45% 0.05 135);
+  --color-scrim:oklch(19.5% 0.012 260 / .55);--color-scrim-strong:oklch(15% 0.01 260 / .88);--color-outline:oklch(19.5% 0.012 260 / .09);
+  --display-weight:800;--tracking-display:-0.03em;
+  --radius-card:16px;--radius-ctl:12px;--radius-frame:20px;
+  --shadow-lift:0 24px 48px -24px oklch(19.5% 0.012 260 / .35);
+  --nav-h:72px;
+}
+body{font-size:1.0625rem}
+b,strong{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap-columns)}
+.muted{color:var(--color-muted)}
+
+/* botones: una sola forma de primario */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:48px;padding:var(--space-sm) var(--space-lg);border-radius:var(--radius-ctl);font:600 var(--text-md)/1.2 var(--font-body);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background-color var(--dur-micro),border-color var(--dur-micro),transform var(--dur-micro)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-p{background:var(--color-accent);color:var(--color-accent-ink)}
+.btn-p:hover{background:var(--color-accent-deep)}
+.btn-s,.btn-d,.btn-w{background:transparent;color:var(--color-ink);border-color:var(--color-rule)}
+.btn-s:hover,.btn-d:hover,.btn-w:hover{border-color:var(--color-ink-2)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.on-night{--color-focus:var(--color-mint)}
+
+/* aviso de referido */
+.refbar{display:none;background:var(--color-night);color:var(--color-on-night);font-size:var(--text-sm);text-align:center;padding:var(--space-xs) var(--space-md)}
+.refbar.on{display:block}
+.refbar b{color:var(--color-mint)}
+
+/* nav */
+header{position:sticky;top:0;z-index:var(--z-sticky-nav);background:var(--color-paper);border-bottom:1px solid transparent;transition:border-color var(--dur-short)}
+header.scrolled{border-color:var(--color-rule)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);min-height:var(--nav-h)}
+.logo{display:flex;align-items:center;gap:var(--space-sm);font:800 1.375rem/1 var(--font-display);letter-spacing:-.02em;text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:var(--space-xs);background:var(--color-accent);display:grid;place-items:center}
+.logo i svg{width:18px;height:18px}
+.nav ul{display:flex;gap:var(--space-lg);list-style:none;margin:0;padding:0}
+.nav ul a{text-decoration:none;color:var(--color-ink-2);font-size:var(--text-sm);font-weight:600}
+.nav ul a:hover{color:var(--color-ink)}
+.nav-cta{display:flex;gap:var(--space-xs)}
+.nav .btn{min-height:44px;padding:var(--space-xs) var(--space-md);font-size:var(--text-sm)}
+@media(max-width:60rem){.nav ul{display:none}.nav .btn-s{display:none}}
+
+/* hero: texto en 5 columnas, la venta real en 7 */
+.hero{min-height:calc(100dvh - var(--nav-h));display:flex;align-items:center;padding-block:var(--space-xl) var(--space-2xl)}
+.hero-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7.5fr);gap:var(--space-2xl);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:var(--space-xs);border:1px solid var(--color-rule);background:var(--color-card);border-radius:var(--radius-pill);padding:var(--space-2xs) var(--space-md) var(--space-2xs) var(--space-2xs);font-size:var(--text-sm);color:var(--color-ink-2);text-decoration:none}
+.pill b{background:var(--color-accent-soft);color:var(--color-accent-deep);border-radius:var(--radius-pill);padding:var(--space-2xs) var(--space-sm)}
+.pill:hover{border-color:var(--color-ink-2)}
+.hero h1{margin-block:var(--space-lg);font-size:clamp(2.75rem,4vw + 1rem,4.5rem);max-width:12ch}
+.hero .lead{color:var(--color-ink-2)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xl)}
+.checks{list-style:none;margin:var(--space-lg) 0 0;padding:0;display:grid;gap:var(--space-xs);color:var(--color-ink-2);font-size:var(--text-sm)}
+.checks li{display:flex;align-items:center;gap:var(--space-xs)}
+.checks svg{width:16px;height:16px;color:var(--color-accent);flex:none}
+.shot{position:relative;padding-block:var(--space-xl);padding-left:var(--space-2xl);margin-right:calc(-1 * var(--gutter)) !important}
+.shot .pc{border-radius:var(--radius-frame) 0 0 var(--radius-frame)}
+.frame{border-radius:var(--radius-frame);overflow:hidden;outline:1px solid var(--color-outline);outline-offset:-1px;background:var(--color-paper-2);box-shadow:var(--shadow-lift)}
+.frame img{width:100%;height:auto}
+.shot .pc{aspect-ratio:16/10}
+.shot .cel{position:absolute;left:0;bottom:0;width:27%;aspect-ratio:640/1114;border-radius:var(--radius-card)}
+.shot figcaption{position:absolute;right:var(--gutter);bottom:0;max-width:58%;text-align:right;font-size:var(--text-sm);color:var(--color-muted)}
+@media(max-width:40rem){.shot{padding:0}.shot .pc{display:none}.shot .cel{position:relative;width:72%;margin-inline:auto}.shot figcaption{padding-left:0;text-align:center}}
+@media(max-width:60rem){.shot{margin-right:0 !important}.shot .pc{border-radius:var(--radius-frame)}.hero{min-height:0}.hero-g{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}.shot{padding-left:var(--space-xl)}.shot figcaption{position:static;max-width:none;text-align:left;margin-top:var(--space-sm);padding-left:32%}}
+
+/* banda de rubros y datos */
+.band{background:var(--color-paper-2);padding-block:var(--space-3xl)}
+.band-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-columns);align-items:start}
+.band h2{font-size:var(--text-3xl);max-width:16ch}
+.rubros{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-xs)}
+.rubros a{display:inline-flex;align-items:center;min-height:48px;border:1.5px solid var(--color-rule);background:var(--color-card);border-radius:var(--radius-pill);padding:var(--space-xs) var(--space-lg);font-weight:600;color:var(--color-ink);text-decoration:none;transition:border-color var(--dur-micro),background-color var(--dur-micro),transform var(--dur-micro)}
+.rubros a:hover{border-color:var(--color-accent);background:var(--color-accent-soft)}
+.rubros a:active{transform:translateY(1px)}
+.rubros a.otro{color:var(--color-ink-2);border-style:dashed}
+.band-p{color:var(--color-ink-2);margin-top:var(--space-md);max-width:40ch}
+.facts{list-style:none;margin:var(--space-2xl) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--color-rule)}
+.facts li{padding:var(--space-lg) var(--space-lg) 0 0;display:grid;gap:var(--space-2xs)}
+.facts li+li{border-left:1px solid var(--color-rule);padding-left:var(--space-lg)}
+.facts b{font:800 var(--text-display-s)/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.facts span{color:var(--color-ink-2);font-size:var(--text-sm)}
+@media(max-width:60rem){.band-g{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts li:nth-child(3){border-left:0;padding-left:0}.facts b{font-size:var(--text-2xl)}}
+
+/* problemas: hoy, y cómo queda */
+.ps{background:var(--color-night);color:var(--color-on-night);padding-block:var(--section-gap-s)}
+.ps-head{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--gap-columns);align-items:end;margin-bottom:var(--space-2xl)}
+.ps-head .lead{color:var(--color-on-night-2);margin-top:var(--space-md)}
+.ps-photo{aspect-ratio:4/3;border-radius:var(--radius-frame)}
+.ps-photo img{filter:saturate(.85)}
+.ps-head{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.stack{display:grid;gap:var(--space-xl);padding-bottom:var(--space-xl)}
+.stk{position:sticky;top:calc(var(--nav-h) + var(--space-md) + var(--i) * 14px);transform-origin:50% 0;will-change:transform}
+.stk-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--color-card);color:var(--color-ink);border-radius:var(--radius-frame);overflow:hidden;box-shadow:var(--shadow-lift);min-height:440px;transition:filter var(--dur-short)}
+.prob{position:relative;min-height:300px;margin:0}
+.prob img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prob::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,var(--color-scrim-strong))}
+.prob .txt{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:var(--space-xl);font:800 var(--text-xl)/1.3 var(--font-display);color:var(--color-on-night);max-width:26ch}
+.prob .txt small{display:table;font:600 var(--text-sm)/1 var(--font-body);background:var(--color-danger);color:var(--color-on-night);border-radius:var(--radius-pill);padding:var(--space-2xs) var(--space-sm);margin-bottom:var(--space-sm)}
+.num{position:absolute;top:var(--space-lg);left:var(--space-lg);z-index:1;font:600 var(--text-sm)/1 var(--font-body);color:var(--color-on-night);background:var(--color-scrim);border-radius:var(--radius-pill);padding:var(--space-2xs) var(--space-sm)}
+.sol{padding:var(--space-xl);display:grid;gap:var(--space-md);align-content:center}
+.sol h3{font-size:var(--text-2xl)}
+.sol p{color:var(--color-ink-2)}
+.ps-hint{display:none;color:var(--color-on-night-2);font-size:var(--text-sm);margin-bottom:var(--space-md)}
+.mini{background:var(--color-paper);border:1px solid var(--color-rule);color:var(--color-ink);border-radius:var(--radius-card);padding:var(--space-md);font-size:var(--text-sm);display:grid;gap:var(--space-xs)}
+.mini .r{display:flex;justify-content:space-between;gap:var(--space-sm);align-items:center;color:var(--color-ink-2)}
+.mini .big{font:800 var(--text-2xl)/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mini .up{color:var(--color-accent);font-weight:600}
+.mini .sp{display:flex;align-items:flex-end;gap:var(--space-2xs);height:48px}
+.mini .sp i{flex:1;background:var(--color-accent-soft);border-radius:var(--space-2xs) var(--space-2xs) 0 0}
+.mini .sp i.h{background:var(--color-accent)}
+.mini .al{display:flex;gap:var(--space-sm);align-items:center;padding:var(--space-xs) var(--space-sm);border-radius:var(--space-xs);background:var(--color-paper-2)}
+.mini .al b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini .al.low b{color:var(--color-danger)}
+.mini .al.ok b{color:var(--color-accent-deep)}
+.bub{max-width:92%;background:var(--color-bubble);border-radius:var(--space-sm) var(--space-sm) var(--space-sm) var(--space-2xs);padding:var(--space-xs) var(--space-sm);line-height:1.4}
+.bub small{display:block;text-align:right;color:var(--color-bubble-ink);font-size:var(--text-xs)}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-xs);text-align:center;font-weight:600}
+.hub span{background:var(--color-paper-2);border-radius:var(--space-xs);padding:var(--space-sm) var(--space-2xs)}
+.hub svg{width:20px;height:20px;margin:0 auto var(--space-2xs);color:var(--color-accent)}
+@media(max-width:60rem){.ps-head,.stk-in{grid-template-columns:minmax(0,1fr)}.stk-in{min-height:0}.prob{min-height:240px}.prob .txt{padding:var(--space-lg)}.sol{padding:var(--space-lg)}.sol h3{font-size:var(--text-xl)}.stk{top:calc(var(--nav-h) + var(--space-xs) + var(--i) * 10px)}.ps-hint{display:block}}
+
+/* la app por dentro */
+.app{padding-block:var(--section-gap)}
+.sec-h{margin-bottom:var(--space-2xl)}
+.sec-h .lead{color:var(--color-ink-2);margin-top:var(--space-md)}
+.screens{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:var(--gap-columns);align-items:start}
+.screens figure{margin:0}
+.screens figcaption{margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--color-muted)}
+.screens .s1 .frame{aspect-ratio:1600/672}
+.screens .s2 .frame{aspect-ratio:1600/834}
+.mods{list-style:none;margin:var(--space-3xl) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2xl) var(--gap-columns)}
+.mod{border-top:2px solid var(--color-ink);padding-top:var(--space-md)}
+.mod h3{display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap}
+.mod h3 svg{width:22px;height:22px;color:var(--color-accent);flex:none}
+.mod p{color:var(--color-ink-2);margin-top:var(--space-xs);font-size:var(--text-md)}
+.mod .soon-t{margin-top:var(--space-xs)}
+.tag{font:600 var(--text-xs)/1 var(--font-body);background:var(--color-warm);color:var(--color-warm-ink);border-radius:var(--radius-pill);padding:var(--space-2xs) var(--space-xs)}
+@media(max-width:60rem){.screens{grid-template-columns:minmax(0,1fr)}.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:40rem){.mods{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}}
+
+/* planes */
+.planes{padding-block:0 var(--section-gap)}
+.cmp{width:100%;border-collapse:collapse;margin-bottom:var(--space-3xl)}
+.cmp th,.cmp td{text-align:left;padding:var(--space-md) var(--space-md) var(--space-md) 0;border-bottom:1px solid var(--color-rule);vertical-align:top}
+.cmp thead th{font:600 var(--text-sm)/1.3 var(--font-body);color:var(--color-muted)}
+.cmp thead th:last-child,.cmp td:last-child{color:var(--color-ink);font-weight:600}
+.cmp td:first-child{color:var(--color-ink-2);width:50%}
+.cmp td svg{width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:var(--space-xs)}
+.cmp td:first-child svg{color:var(--color-danger)}
+.cmp td:last-child svg{color:var(--color-accent)}
+.cmp tfoot td{border-bottom:0;padding-top:var(--space-lg)}
+.cmp tfoot b{display:block;font:800 var(--text-2xl)/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:var(--space-2xs)}
+.cmp tfoot td:first-child b{color:var(--color-muted);text-decoration:line-through;text-decoration-thickness:2px}
+.cmp tfoot td:last-child b{color:var(--color-accent)}
+.cmp-note{color:var(--color-muted);font-size:var(--text-sm);margin:calc(-1 * var(--space-2xl)) 0 var(--space-3xl)}
+.bill{display:inline-flex;border:1px solid var(--color-rule);background:var(--color-card);border-radius:var(--radius-ctl);padding:var(--space-2xs);margin-bottom:var(--space-xl)}
+.bill button{white-space:nowrap;border:0;background:none;min-height:44px;padding:var(--space-xs) var(--space-md);border-radius:var(--space-xs);cursor:pointer;color:var(--color-ink-2);font-weight:600}
+.bill button:hover{color:var(--color-ink)}
+.bill button[aria-pressed=true]{background:var(--color-paper-3);color:var(--color-ink)}
+.bill button small{color:var(--color-accent);margin-left:var(--space-2xs)}
+.bill button[aria-pressed=true] small{color:var(--color-accent-deep)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap-columns);align-items:stretch}
+.plan{border:1px solid var(--color-rule);background:var(--color-card);border-radius:var(--radius-card);padding:var(--space-xl);display:flex;flex-direction:column;position:relative}
+.plan.feat{border:2px solid var(--color-accent)}
+.plan .badge{position:absolute;top:calc(-1 * var(--space-sm));left:var(--space-xl);background:var(--color-accent);color:var(--color-accent-ink);font-size:var(--text-xs);font-weight:600;padding:var(--space-2xs) var(--space-sm);border-radius:var(--radius-pill)}
+.plan .for{color:var(--color-ink-2);margin:var(--space-xs) 0 var(--space-lg);min-height:3.2em}
+.price{display:flex;align-items:baseline;gap:var(--space-xs)}
+.price b{font:800 var(--text-3xl)/1 var(--font-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.price span{color:var(--color-muted)}
+.price-sub{font-size:var(--text-sm);color:var(--color-muted);min-height:1.5em;margin:var(--space-xs) 0 var(--space-lg)}
+.plan ul{list-style:none;padding:0;margin:0 0 var(--space-lg);display:grid;gap:var(--space-sm);flex:1;align-content:start}
+.plan li{display:flex;gap:var(--space-sm)}
+.plan li svg{width:19px;height:19px;color:var(--color-accent);flex:none;margin-top:var(--space-2xs)}
+.plan li.soon{color:var(--color-muted)}
+.plan li.soon svg{color:var(--color-muted)}
+.plan .alt{display:block;text-align:center;margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--color-ink-2)}
+.plan .alt:hover{color:var(--color-ink)}
+.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap-columns);margin-top:var(--space-xl)}
+.extra{border-top:1px solid var(--color-rule);padding-top:var(--space-md);color:var(--color-ink-2);font-size:var(--text-sm)}
+.extra b{color:var(--color-ink);display:block;font-size:var(--text-md);margin-bottom:var(--space-2xs)}
+.extra em{font-style:normal;font-weight:600;color:var(--color-accent-deep)}
+.swipe-dots{display:none;justify-content:center;gap:var(--space-xs);margin-top:var(--space-md)}
+.swipe-dots i{width:8px;height:8px;border-radius:var(--radius-pill);background:var(--color-paper-3);transition:transform var(--dur-short),background-color var(--dur-short)}
+.swipe-dots i.on{background:var(--color-accent);transform:scale(1.4)}
+@media(max-width:60rem){.extras{grid-template-columns:minmax(0,1fr)}.plan .for{min-height:0}.cmp td:first-child{width:auto}}
+@media(min-width:44rem) and (max-width:60rem){.plans{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:44rem){
+  .swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-md);margin-inline:calc(-1 * var(--gutter));padding:var(--space-md) var(--gutter) var(--space-xs);scrollbar-width:none;scroll-padding-inline:var(--gutter)}
+  .swipe::-webkit-scrollbar{display:none}
+  .swipe>*{flex:0 0 86%;scroll-snap-align:center}
+  .swipe-dots{display:flex}
+}
+
+/* precio fundador */
+.founder{margin-top:var(--space-3xl);background:var(--color-accent-deep);color:var(--color-accent-ink);border-radius:var(--radius-frame);padding:var(--space-2xl);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-2xl);align-items:center;--color-focus:var(--color-mint)}
+.founder h3{font-size:var(--text-2xl);max-width:22ch}
+.founder p{color:var(--color-accent-soft);margin-top:var(--space-md)}
+.founder-box{background:var(--color-card);color:var(--color-ink);border-radius:var(--radius-card);padding:var(--space-xl)}
+.founder-box .price span{color:var(--color-muted)}
+.founder-box ul{list-style:none;padding:0;margin:var(--space-md) 0 var(--space-lg);display:grid;gap:var(--space-xs);font-size:var(--text-md);color:var(--color-ink-2)}
+.founder-box li{display:flex;gap:var(--space-xs);align-items:center}
+.founder-box li svg{width:18px;height:18px;color:var(--color-accent);flex:none}
+.founder .btn{width:100%}
+.seats{display:flex;gap:var(--space-2xs);margin-top:var(--space-md)}
+.seats i{flex:1;height:6px;border-radius:var(--space-2xs);background:var(--color-warm)}
+.seats i.off{background:var(--color-paper-3)}
+.seats-t{font-size:var(--text-sm);color:var(--color-muted);margin-top:var(--space-xs)}
+@media(max-width:60rem){.founder{grid-template-columns:minmax(0,1fr);padding:var(--space-xl) var(--space-lg)}}
+
+/* referidos */
+.ref{background:var(--color-night);color:var(--color-on-night);padding-block:var(--section-gap-s)}
+.ref-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:var(--space-2xl);align-items:start}
+.big20{font:800 clamp(6rem,12vw,10rem)/.9 var(--font-display);letter-spacing:-.06em;color:var(--color-mint);font-variant-numeric:tabular-nums}
+.ref h2{margin-top:var(--space-lg)}
+.ref .lead2{color:var(--color-on-night-2);margin-top:var(--space-md);max-width:52ch}
+.ref-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-lg);margin:var(--space-xl) 0}
+.ref-steps li{display:grid;gap:var(--space-2xs);color:var(--color-on-night-2);font-size:var(--text-sm)}
+.ref-steps li b{font:800 var(--text-xl)/1 var(--font-display);color:var(--color-mint)}
+.ref-steps li strong{color:var(--color-on-night);font-size:var(--text-md)}
+.calc{border:1px solid var(--color-night-rule);background:var(--color-night-2);border-radius:var(--radius-card);padding:var(--space-lg)}
+.calc label{display:flex;justify-content:space-between;color:var(--color-on-night-2)}
+.calc label b{color:var(--color-on-night)}
+.calc input[type=range]{width:100%;margin:var(--space-md) 0;accent-color:var(--color-mint);height:28px}
+.calc .res{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-sm);flex-wrap:wrap}
+.calc .res b{display:block;font:800 var(--text-3xl)/1 var(--font-display);letter-spacing:-.03em;color:var(--color-mint);font-variant-numeric:tabular-nums}
+.calc .res b.yr{font-size:var(--text-xl);color:var(--color-on-night)}
+.calc .res span{font-size:var(--text-sm);color:var(--color-on-night-2)}
+.calc .res .end{text-align:right}
+.calc small{display:block;color:var(--color-on-night-2);font-size:var(--text-sm);margin-top:var(--space-sm)}
+.form{background:var(--color-card);color:var(--color-ink);border-radius:var(--radius-frame);padding:var(--space-xl);--color-focus:var(--color-accent)}
+.form h3{font-size:var(--text-2xl)}
+.form-p{color:var(--color-ink-2);margin:var(--space-xs) 0 var(--space-lg)}
+.fld{display:grid;gap:var(--space-2xs);margin-bottom:var(--space-md)}
+.fld label{font-weight:600;font-size:var(--text-sm)}
+.fld input{border:1.5px solid var(--color-muted);border-radius:var(--radius-ctl);min-height:52px;padding:var(--space-sm) var(--space-md);background:var(--color-card);color:var(--color-ink);width:100%;transition:border-color var(--dur-micro)}
+.fld input:hover{border-color:var(--color-muted)}
+.fld small{color:var(--color-muted);font-size:var(--text-sm)}
+.fmsg{font-size:var(--text-sm);margin-top:var(--space-sm);min-height:1.4em}
+.fmsg.e{color:var(--color-error)}
+.form form .btn{width:100%}
+.ok-box{display:none}
+.ok-box.on{display:block}
+.ok-box .code{color:var(--color-ink-2);margin-top:var(--space-xs)}
+.linkbox{display:flex;gap:var(--space-xs);background:var(--color-paper);border:1px solid var(--color-rule);border-radius:var(--radius-ctl);padding:var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md);align-items:center;margin:var(--space-xs) 0 var(--space-md)}
+.linkbox code{flex:1;font-size:var(--text-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkbox .btn{min-height:44px;padding:var(--space-xs) var(--space-md);font-size:var(--text-sm)}
+.ok-box .wide{width:100%;margin:var(--space-md) 0 var(--space-xs)}
+.warnbox{background:var(--color-paper-2);border:1px solid var(--color-warm);border-radius:var(--space-xs);padding:var(--space-sm) var(--space-md);font-size:var(--text-sm);color:var(--color-ink-2);margin:var(--space-sm) 0 var(--space-xs)}
+.warnbox b{color:var(--color-ink)}
+@media(max-width:60rem){.ref-g{grid-template-columns:minmax(0,1fr);gap:var(--space-2xl)}.ref-steps{grid-template-columns:minmax(0,1fr)}.form{padding:var(--space-lg)}}
+
+/* preguntas */
+.faq-s{padding-block:var(--section-gap)}
+.faq-g{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap-columns);align-items:start}
+.faq{border-top:1px solid var(--color-rule)}
+.faq details{border-bottom:1px solid var(--color-rule)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--space-lg);min-height:72px;padding-block:var(--space-md);font:600 var(--text-lg)/1.3 var(--font-body)}
+.faq summary:hover{color:var(--color-accent-deep)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 1.75rem/1 var(--font-body);color:var(--color-muted);transition:transform var(--dur-short)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--color-ink-2);padding-bottom:var(--space-lg)}
+@media(max-width:60rem){.faq-g{grid-template-columns:minmax(0,1fr)}}
+
+/* cierre: los tres pasos y la acción */
+.close{background:var(--color-paper-2);padding-block:var(--section-gap-s)}
+.close-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--space-2xl);align-items:center}
+.close .lead{color:var(--color-ink-2);margin-top:var(--space-md)}
+.close .hero-cta{margin-top:var(--space-xl)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-lg);counter-reset:s}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--space-md);align-items:start;padding-bottom:var(--space-lg);border-bottom:1px solid var(--color-rule)}
+.steps li:last-child{border-bottom:0;padding-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-ctl);background:var(--color-accent);color:var(--color-accent-ink);font:800 var(--text-lg)/1 var(--font-display)}
+.steps p{color:var(--color-ink-2);margin-top:var(--space-2xs)}
+@media(max-width:60rem){.close-g{grid-template-columns:minmax(0,1fr);gap:var(--space-2xl)}}
+
+/* pie */
+footer{padding-block:var(--space-3xl) var(--space-xl)}
+.foot{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--gap-columns);align-items:end;border-bottom:1px solid var(--color-rule);padding-bottom:var(--space-xl)}
+.foot .logo{font-size:var(--text-3xl)}
+.foot .logo i{width:44px;height:44px;border-radius:var(--radius-ctl)}
+.foot .logo i svg{width:24px;height:24px}
+.foot p{color:var(--color-ink-2);margin-top:var(--space-md)}
+.foot nav{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-lg);justify-content:flex-end}
+.foot nav a{text-decoration:none;color:var(--color-ink-2);font-weight:600}
+.foot nav a:hover{color:var(--color-ink)}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-sm);color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-lg)}
+@media(max-width:60rem){.foot{grid-template-columns:minmax(0,1fr)}.foot nav{justify-content:flex-start}}
+
+/* ventana de suscripción */
+dialog{border:0;border-radius:var(--radius-frame);padding:0;max-width:440px;width:calc(100% - var(--space-xl));margin:auto;background:var(--color-card)}
+dialog::backdrop{background:var(--color-scrim)}
+dialog .x{position:absolute;right:var(--space-md);top:var(--space-md);border:0;background:var(--color-paper-2);width:44px;height:44px;border-radius:var(--radius-pill);cursor:pointer;font-size:1.25rem;line-height:1;color:var(--color-ink)}
+dialog .x:hover{background:var(--color-paper-3)}
+.sumary{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);background:var(--color-accent-soft);border-radius:var(--radius-ctl);padding:var(--space-sm) var(--space-md);margin-bottom:var(--space-md)}
+.sumary b{font:800 var(--text-lg)/1.2 var(--font-display);white-space:nowrap}
+.refok{font-size:var(--text-sm);color:var(--color-accent-deep);font-weight:600;margin:calc(-1 * var(--space-xs)) 0 var(--space-sm);display:none}
+.refok.on{display:block}
+
+.toast{position:fixed;left:50%;bottom:var(--space-lg);transform:translate(-50%,calc(100% + var(--space-xl)));visibility:hidden;background:var(--color-night);color:var(--color-on-night);padding:var(--space-md) var(--space-lg);border-radius:var(--radius-ctl);z-index:var(--z-toast);transition:transform var(--dur-long) var(--ease-out),visibility var(--dur-long);max-width:calc(100% - var(--space-xl))}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.wa-fab{position:fixed;right:var(--space-md);bottom:var(--space-md);z-index:var(--z-raised);width:56px;height:56px;border-radius:var(--radius-pill);background:var(--color-wa);color:var(--color-wa-ink);display:grid;place-items:center;box-shadow:var(--shadow-lift);transition:transform var(--dur-micro)}
+.wa-fab:hover{transform:scale(1.05)}
+.wa-fab:active{transform:scale(.97)}
+.wa-fab svg{width:30px;height:30px}
+.demo-fab{position:fixed;left:50%;bottom:var(--space-md);z-index:var(--z-raised);display:inline-flex;align-items:center;gap:var(--space-xs);min-height:52px;padding:var(--space-sm) var(--space-lg);border-radius:var(--radius-pill);background:var(--color-ink);color:var(--color-on-night);font-weight:600;text-decoration:none;box-shadow:var(--shadow-lift);transform:translate(-50%,calc(100% + var(--space-xl)));transition:transform var(--dur-long) var(--ease-out);--color-focus:var(--color-mint)}
+.demo-fab.on{transform:translate(-50%,0)}
+.demo-fab:hover{background:var(--color-night-2)}
+.demo-fab:active{transform:translate(-50%,1px)}
+.demo-fab svg{width:16px;height:16px;color:var(--color-mint)}
+@media(max-width:40rem){.demo-fab{left:var(--space-md);transform:translateY(calc(100% + var(--space-xl)))}.demo-fab.on{transform:none}.demo-fab:active{transform:translateY(1px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 19L12 5l6 14M8.6 14h6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></g></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></g></symbol>
+ <symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h13v10H1z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></g></symbol>
+ <symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/></g></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></g></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></g></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></g></symbol>
+</svg>
+
+<div class="refbar" id="refbar">Te recomendó <b id="refname"></b>: tu código ya quedó aplicado.</div>
+
+<header id="top">
+ <div class="container nav">
+  <a class="logo" href="#top" aria-label="Alitienda, inicio"><i aria-hidden="true"><svg style="color:var(--color-accent-ink)"><use href="#i-logo"/></svg></i><span data-brand>Alitienda</span></a>
+  <ul>
+   <li><a href="#problemas">Por qué</a></li>
+   <li><a href="#modulos">Qué incluye</a></li>
+   <li><a href="#planes">Planes</a></li>
+   <li><a href="#referidos">Ganá 20%</a></li>
+   <li><a href="#preguntas">Preguntas</a></li>
+  </ul>
+  <div class="nav-cta">
+   <a class="btn btn-s" href="#planes">Ver planes</a>
+   <a class="btn btn-p" data-demo href="#">Probar la demo</a>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="hero">
+ <div class="container hero-g">
+  <div>
+   <a class="pill" href="#planes"><b>Fundador</b> Plan Negocio a $39.900 para los primeros 10</a>
+   <h1>Todo tu negocio en un solo lugar.</h1>
+   <p class="lead">Caja, stock, proveedores, tienda online y clientes que vuelven, en una sola app.</p>
+   <div class="hero-cta">
+    <a class="btn btn-p" href="#probar"><svg aria-hidden="true"><use href="#i-play"/></svg>Probá la demo gratis</a>
+    <a class="btn btn-s" href="#planes">Ver planes</a>
+   </div>
+   <ul class="checks">
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Instalado y cargado por nosotros</li>
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Débito automático, sin permanencia</li>
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg>Soporte por WhatsApp</li>
+   </ul>
+  </div>
+  <figure class="shot" style="margin:0">
+   <div class="frame pc" data-slot="venta" data-kind="product"><img src="img/venta.jpg" width="2000" height="1250" alt="Pantalla de venta de Alitienda: cuatro productos en el carrito y el botón Cobrar $13.100" fetchpriority="high"></div>
+   <div class="frame cel" data-slot="venta-celu" data-kind="product"><img src="img/venta-celu.jpg" width="640" height="1114" alt="La misma venta en el celular, con la barra de abajo para ir a Caja, Productos y Resumen"></div>
+   <figcaption>La demo real, en la compu y en el celu.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band" id="probar" aria-labelledby="band-t">
+ <div class="container">
+  <div class="band-g">
+   <div>
+    <h2 id="band-t">Probala ya, armada con tu rubro.</h2>
+    <p class="band-p">Tocá tu negocio y entrás a la demo con productos, precios y ventas de ejemplo. Gratis, sin registrarte y sin tarjeta.</p>
+   </div>
+   <ul class="rubros">
+    <li><a data-rubro="almacen" href="#">Almacén</a></li><li><a data-rubro="kiosco" href="#">Kiosco</a></li><li><a data-rubro="verduleria" href="#">Verdulería</a></li><li><a data-rubro="carniceria" href="#">Carnicería</a></li><li><a data-rubro="panaderia" href="#">Panadería</a></li><li><a data-rubro="rotiseria" href="#">Rotisería</a></li><li><a data-rubro="mascotas" href="#">Pet shop</a></li><li><a data-rubro="ferreteria" href="#">Ferretería</a></li><li><a data-rubro="libreria" href="#">Librería</a></li><li><a data-rubro="dietetica" href="#">Dietética</a></li><li><a class="otro" data-demo href="#">Otro rubro</a></li>
+   </ul>
+  </div>
+  <ul class="facts">
+   <li><b>7 en 1</b><span>Herramientas que hoy pagás por separado</span></li>
+   <li><b>0 config.</b><span>Lo instalamos y cargamos por vos</span></li>
+   <li><b>Celu o PC</b><span>Funciona en cualquier dispositivo</span></li>
+   <li><b>Hecho en AR</b><span>Pensado para el comercio argentino</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="ps on-night" id="problemas">
+ <div class="container">
+  <div class="ps-head">
+   <div>
+    <h2>Lo que hoy te hace perder plata, resuelto.</h2>
+    <p class="lead">Cinco cosas que vemos en casi todos los comercios, y cómo cambian con una sola app.</p>
+   </div>
+   
+  </div>
+  <p class="ps-hint">Deslizá hacia abajo</p>
+  <div class="stack">
+   <article class="stk" style="--i:0"><div class="stk-in">
+    <div class="prob"><span class="num">1 de 5</span><img loading="lazy" src="https://images.unsplash.com/photo-1763730512449-f1a505f432a9?auto=format&fit=crop&w=900&h=700&q=65" width="900" height="700" alt="Ventas anotadas a mano en un cuaderno con calculadora"><p class="txt"><small>Hoy</small>Anotás las ventas en un cuaderno y a fin de mes no sabés cuánto ganaste.</p></div>
+    <div class="sol"><h3>Cada venta suma sola. Ves tu ganancia en el celular.</h3><div class="mini"><div class="r"><span>Ganancia del mes</span><span class="up">+18%</span></div><div class="big">$2.840.000</div><div class="sp" aria-hidden="true"><i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:66%"></i><i class="h" style="height:92%"></i></div></div><p>Caja diaria, gastos y resumen del mes sin esperar al contador.</p></div>
+   </div></article>
+   <article class="stk" style="--i:1"><div class="stk-in">
+    <div class="prob"><span class="num">2 de 5</span><img loading="lazy" src="https://images.unsplash.com/photo-1765741836929-af2f9e1968e8?auto=format&fit=crop&w=900&h=700&q=65" width="900" height="700" alt="Góndolas de un comercio llenas de productos"><p class="txt"><small>Hoy</small>Te enterás de que se terminó la yerba cuando un cliente la pide.</p></div>
+    <div class="sol"><h3>Te avisa antes y arma el pedido al proveedor.</h3><div class="mini"><div class="al low">Yerba 1 kg<b>quedan 4</b></div><div class="al low">Leche entera<b>quedan 6</b></div><div class="al ok">Pedido a Distribuidora Norte<b>mañana</b></div></div><p>Stock al día, vencimientos y deudas con cada proveedor.</p></div>
+   </div></article>
+   <article class="stk" style="--i:2"><div class="stk-in">
+    <div class="prob"><span class="num">3 de 5</span><img loading="lazy" src="https://images.unsplash.com/photo-1771574209038-01ad953ca43a?auto=format&fit=crop&w=900&h=700&q=65" width="900" height="700" alt="Dueño de un kiosco entre estanterías"><p class="txt"><small>Hoy</small>Tomás los pedidos por WhatsApp a mano, uno por uno.</p></div>
+    <div class="sol"><h3>Tu tienda online: el pedido te llega armado.</h3><div class="mini"><div class="al">Yerba<b>$3.200</b></div><div class="al">Leche<b>$1.450</b></div><div class="al">Galletitas<b>$2.100</b></div><div class="al ok">Pedido de Lucía, retira 18 h<b>$6.750</b></div></div><p>Con tu logo y colores, lista para compartir por Instagram y WhatsApp.</p></div>
+   </div></article>
+   <article class="stk" style="--i:3"><div class="stk-in">
+    <div class="prob"><span class="num">4 de 5</span><img loading="lazy" src="https://images.unsplash.com/photo-1778792331936-4a408b81c8ef?auto=format&fit=crop&w=900&h=700&q=65" width="900" height="700" alt="Clienta pagando su compra en el mostrador"><p class="txt"><small>Hoy</small>El cliente compra una vez y no vuelve más.</p></div>
+    <div class="sol"><h3>Puntos, cupones y un mensaje justo a tiempo.</h3><div class="mini"><div class="bub">¡Hola María! Hace 3 semanas que no pasás. Te dejamos 10% off esta semana.<small>10:24</small></div><div class="al ok">María tiene 340 puntos<b>+ cupón</b></div></div><p>La app te dice quién dejó de venir y le escribís con un toque.</p></div>
+   </div></article>
+   <article class="stk" style="--i:4"><div class="stk-in">
+    <div class="prob"><span class="num">5 de 5</span><img loading="lazy" src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&h=700&q=65" width="900" height="700" alt="Papeles, facturas y calculadora sobre una mesa"><p class="txt"><small>Hoy</small>Pagás dos sistemas que no se hablan y cargás todo dos veces.</p></div>
+    <div class="sol"><h3>Una sola app. Cargás una vez y se actualiza todo.</h3><div class="mini"><div class="hub"><span><svg aria-hidden="true"><use href="#i-chart"/></svg>Caja</span><span><svg aria-hidden="true"><use href="#i-box"/></svg>Stock</span><span><svg aria-hidden="true"><use href="#i-store"/></svg>Tienda</span><span><svg aria-hidden="true"><use href="#i-truck"/></svg>Proveedores</span><span><svg aria-hidden="true"><use href="#i-heart"/></svg>Clientes</span><span><svg aria-hidden="true"><use href="#i-bulb"/></svg>Ideas IA</span></div></div><p>Una venta online descuenta stock, suma a la caja y le da puntos al cliente.</p></div>
+   </div></article>
+  </div>
+ </div>
+</section>
+
+<section class="app" id="modulos">
+ <div class="container">
+  <div class="sec-h">
+   <h2>Todo lo que necesita un comercio, conectado.</h2>
+   <p class="lead">Sin pasar datos de un sistema a otro.</p>
+  </div>
+  <div class="screens">
+   <figure class="s1"><div class="frame" data-slot="resumen" data-kind="product"><img loading="lazy" src="img/resumen.jpg" width="1600" height="672" alt="Resumen de hoy: ventas de los últimos 7 días en barras y lo que te deben de fiado"></div><figcaption>Resumen: las ventas de la semana y lo que te deben.</figcaption></figure>
+   <figure class="s2"><div class="frame" data-slot="caja" data-kind="product"><img loading="lazy" src="img/caja.jpg" width="1600" height="834" alt="Caja: abrir turno con el efectivo inicial y los turnos anteriores, con quién estuvo y si la caja dio justo"></div><figcaption>Caja: cada turno, quién lo hizo y si cerró justo.</figcaption></figure>
+  </div>
+  <ul class="mods">
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-chart"/></svg>Caja y números</h3><p>Ingresos, gastos y caja diaria. Sabés cuánto ganaste sin esperar al contador.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-box"/></svg>Stock</h3><p>Inventario al día, vencimientos y alertas cuando algo se termina.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-truck"/></svg>Proveedores</h3><p>Pedidos, precios y deudas. Cargá las facturas con una foto.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-store"/></svg>Tienda online</h3><p>Tu catálogo con tu marca y pedidos que llegan armados.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-heart"/></svg>Clientes que vuelven</h3><p>Puntos, cupones y mensajes por WhatsApp con un toque.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-bulb"/></svg>Ideas con IA</h3><p>Alertas y un plan semanal según cómo vende tu negocio.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-bell"/></svg>Cobros y avisos</h3><p>Mercado Pago, resumen diario por Telegram y copias de seguridad.</p></li>
+   <li class="mod"><h3><svg aria-hidden="true"><use href="#i-doc"/></svg>Factura ARCA</h3><p class="soon-t"><span class="tag">Próximamente</span></p><p>Factura A, B y C desde la misma venta, sin cargar dos veces.</p></li>
+  </ul>
+ </div>
+</section>
+
+<section class="planes" id="planes">
+ <div class="container">
+  <div class="sec-h">
+   <h2>Precios claros, en pesos.</h2>
+   <p class="lead">Precio final, con débito automático de Mercado Pago. Sin permanencia.</p>
+  </div>
+  <table class="cmp">
+   <caption class="visually-hidden">Dejá de pagar dos sistemas que no se hablan</caption>
+   <thead><tr><th scope="col">Lo de siempre: dos sistemas</th><th scope="col"><span data-brand>Alitienda</span>: todo en uno</th></tr></thead>
+   <tbody>
+    <tr><td><svg aria-hidden="true"><use href="#i-x"/></svg>Un sistema de gestión y otro para la tienda</td><td><svg aria-hidden="true"><use href="#i-check"/></svg>Gestión, tienda y fidelización juntas</td></tr>
+    <tr><td><svg aria-hidden="true"><use href="#i-x"/></svg>Cargás productos y stock dos veces</td><td><svg aria-hidden="true"><use href="#i-check"/></svg>Cargás una vez, se actualiza en todos lados</td></tr>
+    <tr><td><svg aria-hidden="true"><use href="#i-x"/></svg>Lo configurás vos, mirando tutoriales</td><td><svg aria-hidden="true"><use href="#i-check"/></svg>Te lo dejamos instalado y con tus productos</td></tr>
+    <tr><td><svg aria-hidden="true"><use href="#i-x"/></svg>Fidelización: otra app más, aparte</td><td><svg aria-hidden="true"><use href="#i-check"/></svg>Puntos, cupones y WhatsApp incluidos</td></tr>
+    <tr><td><svg aria-hidden="true"><use href="#i-x"/></svg>Soporte por ticket o call center</td><td><svg aria-hidden="true"><use href="#i-check"/></svg>Atención personal, por WhatsApp</td></tr>
+   </tbody>
+   <tfoot><tr><td>Desde, por mes<b>~$78.000</b></td><td>Plan Negocio, por mes<b>$59.900</b></td></tr></tfoot>
+  </table>
+  <p class="cmp-note">Referencia: plan inicial de un sistema de gestión para PyMEs más el plan inicial de una plataforma de tienda online en Argentina, diciembre 2026.</p>
+
+  <div class="bill" role="group" aria-label="Forma de pago">
+   <button type="button" aria-pressed="true" data-bill="m">Mensual</button>
+   <button type="button" aria-pressed="false" data-bill="a">Anual <small>2 meses gratis</small></button>
+  </div>
+  <div class="plans swipe" data-dots="d-plans">
+   <div class="plan">
+    <h3>Básico</h3>
+    <p class="for">Para el comercio que quiere ordenar números y stock.</p>
+    <div class="price"><b data-m="34900">$34.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Caja: ingresos, gastos y resumen</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Stock con alertas</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Proveedores</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Ficha de clientes</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>1 usuario, soporte por email</li>
+    </ul>
+    <button class="btn btn-s" type="button" data-plan="basico">Suscribirme</button>
+    <a class="alt" data-wa="Hola! Me interesa el plan Básico." href="#">o consultanos por WhatsApp</a>
+   </div>
+   <div class="plan feat">
+    <span class="badge">El más elegido</span>
+    <h3>Negocio</h3>
+    <p class="for">Para el comercio que vende online y quiere clientes que vuelvan.</p>
+    <div class="price"><b data-m="59900">$59.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Todo lo del <b>Básico</b></span></li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Tienda online propia</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Puntos, cupones y mensajes por WhatsApp</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>3 usuarios, soporte por WhatsApp</li>
+    </ul>
+    <button class="btn btn-p" type="button" data-plan="negocio">Suscribirme</button>
+    <a class="alt" data-wa="Hola! Me interesa el plan Negocio." href="#">o consultanos por WhatsApp</a>
+   </div>
+   <div class="plan">
+    <h3>Pro</h3>
+    <p class="for">Para negocios con más volumen que quieren IA y acompañamiento.</p>
+    <div class="price"><b data-m="99900">$99.900</b><span>/mes</span></div>
+    <div class="price-sub" data-sub></div>
+    <ul>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Todo lo de <b>Negocio</b></span></li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Ideas con IA: promos, precios y reposición</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Dominio propio para tu tienda</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Videollamada mensual de acompañamiento</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Soporte prioritario</li>
+     <li class="soon"><svg aria-hidden="true"><use href="#i-check"/></svg>Factura electrónica ARCA (próximamente)</li>
+    </ul>
+    <button class="btn btn-s" type="button" data-plan="pro">Suscribirme</button>
+    <a class="alt" data-wa="Hola! Me interesa el plan Pro." href="#">o consultanos por WhatsApp</a>
+   </div>
+  </div>
+  <div class="swipe-dots" id="d-plans" aria-hidden="true"></div>
+  <div class="extras">
+   <div class="extra"><b>Instalación y carga inicial: $90.000</b>Pago único. Configuración, carga de productos y clientes, y 1 h de capacitación. <em>Gratis pagando anual.</em></div>
+   <div class="extra"><b>Plan anual: pagás 10, usás 12</b>Y el precio queda congelado todo el año.</div>
+   <div class="extra"><b><a href="#probar">Probá la demo gratis</a></b>Sin tarjeta y sin registrarte. Los precios se ajustan por IPC cada 3 meses, con 30 días de aviso.</div>
+  </div>
+
+  <div class="founder">
+   <div>
+    <h3>Para los primeros 10 negocios: plan Negocio a $39.900, congelado 12 meses.</h3>
+    <p>Estamos arrancando y queremos crecer con comercios reales. Te damos el mejor precio que vamos a tener y la instalación gratis. A cambio, te pedimos tu opinión y permiso para mostrar tu logo.</p>
+   </div>
+   <div class="founder-box">
+    <div class="price"><b>$39.900</b><span>/mes durante 12 meses</span></div>
+    <ul>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Todo el plan Negocio</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Instalación gratis (ahorrás $90.000)</li>
+     <li><svg aria-hidden="true"><use href="#i-check"/></svg>Precio congelado por un año</li>
+    </ul>
+    <button class="btn btn-p" type="button" data-plan="fundador">Quiero mi lugar</button>
+    <div class="seats" id="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="seats-t" id="seats-t">10 lugares</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="ref on-night" id="referidos">
+ <div class="container ref-g">
+  <div>
+   <div class="big20" aria-hidden="true">20%</div>
+   <h2>Recomendá <span data-brand>Alitienda</span> y ganá el 20% de cada pago.</h2>
+   <p class="lead2">Contador, proveedor, cliente o amigo de comerciantes: si un negocio se suscribe con tu link, te llevás el 20% de cada pago que hace, durante su primer año.</p>
+   <ol class="ref-steps">
+    <li><b>1</b><strong>Pedí tu link</strong>Gratis, en un minuto.</li>
+    <li><b>2</b><strong>Compartilo</strong>Por WhatsApp, Instagram o en persona con tu código.</li>
+    <li><b>3</b><strong>Cobrás todos los meses</strong>Cada pago aprobado suma tu 20% en tu panel, y te lo transferimos a tu alias.</li>
+   </ol>
+   <div class="calc">
+    <label for="rng">Negocios que recomendás <b id="rng-n">5</b></label>
+    <input type="range" id="rng" min="1" max="30" value="5">
+    <div class="res"><div><b id="rng-m">$59.900</b><span>por mes</span></div><div class="end"><b id="rng-a" class="yr">$718.800</b><span>en el año</span></div></div>
+    <small>Calculado con el plan Negocio ($59.900/mes). Cobrás mientras el cliente pague, hasta 12 pagos por cliente.</small>
+   </div>
+  </div>
+  <div class="form" id="ref-form-box">
+   <div id="ref-form-wrap">
+    <h3>Quiero mi link</h3>
+    <p class="form-p">Te damos un link y un código para compartir.</p>
+    <form id="ref-form" novalidate>
+     <div class="fld"><label for="r-nombre">Nombre y apellido</label><input id="r-nombre" name="nombre" autocomplete="name" required maxlength="60"></div>
+     <div class="fld"><label for="r-wa">WhatsApp</label><input id="r-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ej. 341 555 1234" required></div>
+     <div class="fld"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
+     <div class="fld"><label for="r-alias">Alias o CVU para cobrar</label><input id="r-alias" name="alias" autocomplete="off" placeholder="Ej. juan.perez.mp" required maxlength="30"><small>Ahí te transferimos tus comisiones.</small></div>
+     <button class="btn btn-p" type="submit">Crear mi link<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+     <p class="fmsg" id="ref-msg" role="status"></p>
+    </form>
+   </div>
+   <div class="ok-box" id="ref-ok">
+    <h3>¡Listo! Este es tu link</h3>
+    <div class="linkbox"><code id="ok-link"></code><button class="btn btn-d" type="button" data-copy="ok-link">Copiar</button></div>
+    <p class="code">Tu código: <b id="ok-code"></b></p>
+    <a class="btn btn-p wide" id="ok-share" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Compartir por WhatsApp</a>
+    <div class="warnbox"><b>Guardá el link de tu panel.</b> Con él ves tus clientes y comisiones. No lo compartas.</div>
+    <div class="linkbox"><code id="ok-panel"></code><button class="btn btn-d" type="button" data-copy="ok-panel">Copiar</button></div>
+    <a class="btn btn-s" id="ok-panel-a" href="#" style="width:100%">Abrir mi panel</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="faq-s" id="preguntas">
+ <div class="container faq-g">
+  <h2>Lo que nos preguntan siempre.</h2>
+  <div class="faq">
+   <details><summary>¿Necesito saber de computación para usarlo?</summary><p>No. Te lo dejamos instalado, con tus productos cargados, y te enseñamos a usarlo en una hora. Si lo sabés usar en el celular, lo sabés usar.</p></details>
+   <details><summary>¿Cómo se paga?</summary><p>Con Mercado Pago, con tarjeta o dinero en cuenta. Te suscribís una vez y se debita solo cada mes (o cada año, si elegís el plan anual). Lo cancelás cuando quieras desde tu cuenta de Mercado Pago.</p></details>
+   <details><summary>¿Hace factura electrónica?</summary><p>La factura electrónica de ARCA está en desarrollo y llega pronto. Mientras tanto, el sistema convive con tu facturador o con tu contador sin problema.</p></details>
+   <details><summary>¿Funciona en el celular?</summary><p>Sí. Funciona en el celular, la tablet y la compu, desde el navegador. No hace falta instalar nada.</p></details>
+   <details><summary>¿Qué pasa con mis datos si me doy de baja?</summary><p>Tus datos son tuyos. Si te das de baja, los guardamos 30 días y te los podemos pasar en planilla.</p></details>
+   <details><summary>¿Cómo funciona el programa de referidos?</summary><p>Pedís tu link y lo compartís. Cuando un negocio se suscribe con él, cada pago aprobado de ese negocio te suma el 20%, durante sus primeros 12 pagos. Lo ves en tu panel y te lo transferimos a tu alias o CVU una vez por mes. Cada comisión queda disponible a los 15 días del pago, por si hay una devolución.</p></details>
+   <details><summary>¿Puedo usar mi propio link para mi negocio?</summary><p>No: el programa es para recomendar a otros. Si te suscribís con el mismo email con el que pediste el link, ese pago no genera comisión.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="close" id="como">
+ <div class="container close-g">
+  <div>
+   <h2>¿Te mostramos cómo quedaría tu negocio?</h2>
+   <p class="lead">Escribinos por WhatsApp y en 10 minutos te mostramos la demo con productos como los tuyos.</p>
+   <div class="hero-cta">
+    <a class="btn btn-p" data-wa="Hola! Quiero que me muestren el sistema para mi negocio." href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Escribinos por WhatsApp</a>
+    <a class="btn btn-s" data-demo href="#">Ver la demo</a>
+   </div>
+  </div>
+  <ol class="steps" aria-label="Cómo funciona: empezás a usarlo en días, no en meses">
+   <li><div><h3>Te suscribís</h3><p>Elegís el plan y lo pagás con Mercado Pago. Se debita solo y lo cancelás cuando quieras.</p></div></li>
+   <li><div><h3>Lo instalamos</h3><p>Cargamos tus productos, clientes y proveedores, armamos tu tienda con tu logo y te capacitamos.</p></div></li>
+   <li><div><h3>Vendés más</h3><p>Usás todo desde el celular o la compu. Si algo no sale, nos escribís por WhatsApp y te respondemos nosotros.</p></div></li>
+  </ol>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="container">
+  <div class="foot">
+   <div><a class="logo" href="#top"><i aria-hidden="true"><svg style="color:var(--color-accent-ink)"><use href="#i-logo"/></svg></i><span data-brand>Alitienda</span></a><p>Gestión, tienda online y fidelización para comercios.</p></div>
+   <nav aria-label="Pie"><a href="#modulos">Qué incluye</a><a href="#planes">Planes</a><a href="#referidos">Referidos</a><a href="/referidos">Mi panel</a><a data-wa="Hola!" href="#">Contacto</a></nav>
+  </div>
+  <div class="legal"><span>Hecho en Argentina. © <span id="yr">2026</span></span><span>Foto del comercio: <a href="https://unsplash.com">Unsplash</a></span></div>
+ </div>
+</footer>
+
+<a class="demo-fab" href="#probar"><svg aria-hidden="true"><use href="#i-play"/></svg>Probar la demo</a>
+<a class="wa-fab" data-wa="Hola! Quiero saber más sobre el sistema para mi negocio." href="#" aria-label="Escribinos por WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
+
+<dialog id="sus" aria-labelledby="sus-t">
+ <div class="form" style="position:relative">
+  <button class="x" type="button" data-close aria-label="Cerrar">×</button>
+  <h3 id="sus-t">Suscribirme</h3>
+  <p class="form-p">Te llevamos a Mercado Pago para dejar el débito automático.</p>
+  <div class="sumary"><span id="sus-plan">Plan</span><b id="sus-precio">$</b></div>
+  <p class="refok" id="sus-ref"></p>
+  <form id="sus-form" novalidate>
+   <div class="fld"><label for="s-neg">Nombre de tu negocio</label><input id="s-neg" required maxlength="80" autocomplete="organization"></div>
+   <div class="fld"><label for="s-email">Email de tu cuenta de Mercado Pago</label><input id="s-email" type="email" required autocomplete="email"><small>Tiene que ser el mismo con el que vas a pagar.</small></div>
+   <div class="fld"><label for="s-wa">WhatsApp</label><input id="s-wa" inputmode="tel" required autocomplete="tel"><small>Para coordinar la instalación.</small></div>
+   <button class="btn btn-p" type="submit">Ir a Mercado Pago<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+   <p class="fmsg" id="sus-msg" role="status"></p>
+  </form>
+ </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ===== Configuración: cambiar acá =====
+const MARCA = "Alitienda";
+const WHATSAPP = "5493417076730";   // número con código de país, sin + ni espacios
+const DEMO_URL = "https://gestion-demo.pachebelle100501.workers.dev";
+// =====================================
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const waLink=t=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t);
+$$('[data-brand]').forEach(e=>e.textContent=MARCA);
+$$('[data-wa]').forEach(a=>{a.href=waLink(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+$$('[data-demo]').forEach(a=>{a.href=DEMO_URL;a.target='_blank';a.rel='noopener'});
+$('#yr').textContent=new Date().getFullYear();
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),6000)}
+
+// ---- precios mensual / anual ----
+let modo='m';
+function setBill(m){
+ modo=m;
+ $$('[data-bill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bill===m));
+ $$('.plan').forEach(p=>{
+  const b=$('[data-m]',p),sub=$('[data-sub]',p),v=+b.dataset.m;
+  if(m==='a'){b.textContent=fmt(v*10/12);sub.innerHTML='<s>'+fmt(v)+'</s> '+fmt(v*10)+' por año, instalación gratis'}
+  else{b.textContent=fmt(v);sub.textContent='+ instalación $90.000 (gratis en el anual)'}
+ });
+}
+$$('[data-bill]').forEach(b=>b.addEventListener('click',()=>setBill(b.dataset.bill)));
+setBill('m');
+
+// ---- código de referido: llega por /r/CODIGO o ?ref= ----
+let REF=null;
+(async()=>{
+ const q=new URLSearchParams(location.search);
+ if(q.get('suscripcion')==='ok') toast('¡Listo! Tu suscripción quedó hecha. Te escribimos por WhatsApp para instalarlo.');
+ if(q.has('suscripcion')||q.has('ref')) history.replaceState(null,'',location.pathname+location.hash);
+ let c=(q.get('ref')||'').toUpperCase();
+ try{ if(c) localStorage.setItem('ref',c); else c=localStorage.getItem('ref')||''; }catch(e){}
+ if(!/^[A-Z0-9-]{4,24}$/.test(c)) return;
+ try{
+  const r=await fetch('/api/ref?c='+encodeURIComponent(c));
+  if(!r.ok){ if(r.status===404) try{localStorage.removeItem('ref')}catch(e){} return; }
+  const d=await r.json(); REF=d.codigo;
+  $('#refname').textContent=d.nombre; $('#refbar').classList.add('on');
+ }catch(e){ console.warn('No pude validar el código de referido',e) }
+})();
+
+// ---- estado del servidor: suscripciones online y lugares fundador ----
+let SUS_ON=false;
+fetch('/api/config').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d) return;
+ SUS_ON=!!d.suscripciones;
+ const libres=Math.max(0,Math.min(10,d.lugaresFundador));
+ $$('#seats i').forEach((s,i)=>s.classList.toggle('off',i>=libres));
+ $('#seats-t').textContent=libres?('Quedan '+libres+' de 10 lugares'):'Ya no quedan lugares';
+ if(!libres){const b=$('[data-plan=fundador]');b.disabled=true;b.textContent='Lugares agotados'}
+}).catch(e=>console.warn('Sin /api/config',e));
+
+// ---- suscripción ----
+const PRECIOS={basico:34900,negocio:59900,pro:99900,fundador:39900};
+const NOMBRES={basico:'Básico',negocio:'Negocio',pro:'Pro',fundador:'Negocio, precio fundador'};
+let planSel=null;
+const dlg=$('#sus');
+$$('[data-plan]').forEach(b=>b.addEventListener('click',()=>{
+ planSel=b.dataset.plan;
+ const anual=modo==='a'&&planSel!=='fundador';
+ if(!SUS_ON){ window.open(waLink('Hola! Quiero suscribirme al plan '+NOMBRES[planSel]+(anual?' (anual)':'')+'.'+(REF?' Me recomendó el código '+REF+'.':'')),'_blank','noopener'); return; }
+ $('#sus-plan').textContent='Plan '+NOMBRES[planSel]+(anual?', anual':'');
+ $('#sus-precio').textContent=anual?fmt(PRECIOS[planSel]*10)+'/año':fmt(PRECIOS[planSel])+'/mes';
+ const rf=$('#sus-ref'); rf.textContent=REF?'✓ Código de recomendación '+REF+' aplicado':''; rf.classList.toggle('on',!!REF);
+ $('#sus-msg').textContent='';
+ dlg.showModal();
+}));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>dlg.close()));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+async function enviar(url,datos,msg,boton){
+ msg.className='fmsg';msg.textContent='Enviando…';boton.disabled=true;
+ try{
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(datos)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok) throw new Error(d.error||'No se pudo enviar. Probá de nuevo.');
+  msg.textContent='';return d;
+ }catch(e){msg.className='fmsg e';msg.textContent=e instanceof TypeError?'Sin conexión. Probá de nuevo.':e.message;return null}
+ finally{boton.disabled=false}
+}
+
+$('#sus-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f=e.target,msg=$('#sus-msg');
+ const datos={plan:planSel,periodo:modo==='a'&&planSel!=='fundador'?'anual':'mensual',negocio:$('#s-neg').value,email:$('#s-email').value,whatsapp:$('#s-wa').value,ref:REF};
+ if(!datos.negocio.trim()||!datos.email||!$('#s-email').checkValidity()||datos.whatsapp.replace(/\D/g,'').length<8){msg.className='fmsg e';msg.textContent='Completá los tres datos.';return}
+ const d=await enviar('/api/suscribir',datos,msg,$('button[type=submit]',f));
+ if(d){msg.textContent='Te llevamos a Mercado Pago…';location.href=d.url}
+});
+
+// ---- alta de quien recomienda ----
+$('#ref-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f=e.target,msg=$('#ref-msg');
+ const datos=Object.fromEntries(new FormData(f));
+ if(!datos.nombre.trim()||!datos.whatsapp.trim()||!datos.email||!$('#r-email').checkValidity()||!datos.alias.trim()){msg.className='fmsg e';msg.textContent='Completá todos los datos.';return}
+ const d=await enviar('/api/referidos',datos,msg,$('button[type=submit]',f));
+ if(!d) return;
+ const link=location.origin+'/r/'+d.codigo, panel=location.origin+'/referidos#t='+d.token;
+ $('#ok-link').textContent=link; $('#ok-code').textContent=d.codigo; $('#ok-panel').textContent=panel;
+ $('#ok-panel-a').href=panel;
+ $('#ok-share').href='https://wa.me/?text='+encodeURIComponent('Te recomiendo '+MARCA+' para tu negocio: caja, stock, tienda online y clientes que vuelven, todo en una app. Miralo acá: '+link);
+ try{localStorage.setItem('panelRef',panel)}catch(e){}
+ $('#ref-form-wrap').style.display='none'; $('#ref-ok').classList.add('on');
+ $('#ref-form-box').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ const t=$('#'+b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar',1800)}
+ catch(e){toast('No pude copiar. Mantené apretado el texto para copiarlo.')}
+}));
+
+// ---- calculadora de referidos ----
+const rng=$('#rng');
+function calc(){const n=+rng.value,m=n*59900*.2;$('#rng-n').textContent=n;$('#rng-m').textContent=fmt(m);$('#rng-a').textContent=fmt(m*12)}
+rng.addEventListener('input',calc);calc();
+
+// ---- puntitos de los carruseles en celular ----
+$$('.swipe[data-dots]').forEach(sc=>{
+ const dots=$('#'+sc.dataset.dots), items=[...sc.children];
+ dots.innerHTML=items.map(()=>'<i></i>').join('');
+ const marcar=()=>{const c=sc.scrollLeft+sc.clientWidth/2;let k=0,best=1e9;items.forEach((it,i)=>{const d=Math.abs(it.offsetLeft+it.offsetWidth/2-c);if(d<best){best=d;k=i}});[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k))};
+ sc.addEventListener('scroll',marcar,{passive:true});
+ const f=$('.feat',sc); if(f&&innerWidth<=700) sc.scrollLeft=f.offsetLeft-(sc.clientWidth-f.offsetWidth)/2;
+ marcar();
+});
+
+// ---- tarjetas que se apilan al deslizar ----
+const cards=$$('.stk'), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function apilar(){
+ for(let i=0;i<cards.length-1;i++){
+  const c=cards[i], top=parseFloat(getComputedStyle(c).top)||0;
+  const nt=cards[i+1].getBoundingClientRect().top;
+  const p=Math.min(1,Math.max(0,1-(nt-top)/c.offsetHeight));
+  c.style.transform='scale('+(1-p*.06)+')';
+  c.firstElementChild.style.filter=p>0?'brightness('+(1-p*.3)+')':'';
+ }
+}
+if(!reduce&&cards.length){let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apilar()})},{passive:true});addEventListener('resize',apilar);apilar()}
+
+// ---- atajos a la demo: cada rubro abre la demo ya armada ----
+$$('[data-rubro]').forEach(a=>{a.href=DEMO_URL+'/?rubro='+encodeURIComponent(a.dataset.rubro);a.target='_blank';a.rel='noopener'});
+const fab=$('.demo-fab'), heroEl=$('.hero'), probar=$('#probar');
+function verFab(){const r=probar.getBoundingClientRect();const enBanda=r.top<innerHeight&&r.bottom>0;fab.classList.toggle('on',scrollY>heroEl.offsetHeight*.6&&!enBanda)}
+addEventListener('scroll',verFab,{passive:true});verFab();
+
+const hdr=$('header');
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
+</script>
+</body>
+</html>
