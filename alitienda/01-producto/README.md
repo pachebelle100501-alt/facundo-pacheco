@@ -1,3 +1,4 @@
-# Producto y catálogo
+# Producto
 
-- `catalogo.md`: producto, costo, precio, margen, estado.\n- `investigacion/`: productos candidatos con evidencia.
+- `roadmap.md`: próximo / en curso / hecho (factura ARCA, carga por foto...).
+- `feedback.md`: pedidos de clientes agrupados por tema y cantidad.

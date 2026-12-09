@@ -1,3 +1,3 @@
 # Finanzas
 
-- `pyl/AAAA-MM.md`, `caja.md`, `calculadora-precios.md`.
+- `mrr/AAAA-MM.md`, `caja.md`, `unit-economics.md`, `comisiones-referidos.md`.

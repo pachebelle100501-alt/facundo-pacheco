@@ -1,3 +1,4 @@
-# Ventas y atención
+# Ventas y soporte
 
-- `respuestas.md`: respuestas rápidas y FAQ.\n- `reclamos.md`: casos y resolución (sin datos personales).
+- `guion-ventas.md`, `objeciones.md`, `respuestas.md` (FAQ soporte).
+- `embudo.md`: consultas → demo → suscripción (agregado, sin datos personales).

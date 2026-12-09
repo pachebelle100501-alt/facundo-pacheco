@@ -1,3 +1,4 @@
-# Tienda web
+# Web y demo
 
-- `auditoria-*.md`, `mejoras.md` (backlog priorizado por impacto).
+- Landing alitienda.com.ar y demo.alitienda.com.ar.
+- `auditoria-*.md`, `mejoras.md` (backlog por impacto).

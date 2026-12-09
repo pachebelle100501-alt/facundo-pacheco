@@ -1,3 +1,3 @@
 # Legal y administración
 
-- Facturación ARCA, términos y condiciones, botón de arrepentimiento, política de privacidad, marcas.
+- Términos del servicio, privacidad (Ley 25.326), débito automático, reglamento de referidos, facturación ARCA.
