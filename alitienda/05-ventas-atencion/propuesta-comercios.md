@@ -71,3 +71,32 @@ Todo lo que se recupere arriba de eso ya es ganancia. *(En la charla, completar 
 **Para la tienda online:** horarios, zona de envío y si acepta Mercado Pago.
 **Solo si quiere facturar con ARCA:** CUIT, punto de venta de factura electrónica, y que suba el certificado con su clave fiscal (o que te delegue el servicio). Nunca pedirle la clave fiscal.
 **Para suscribirse:** nada extra: paga él mismo con su cuenta de Mercado Pago desde la web.
+
+---
+
+## 4. Mensajes por rubro (primer contacto por WhatsApp)
+
+Reemplazar `[nombre]` por el nombre del local. Si no hay respuesta en 3 días, mandar el seguimiento corto del final.
+
+### Verdulería
+> Hola, ¿cómo va? Soy Facundo, de Rosario. Vi [nombre] en Google, ¡muy buenas reseñas! 🍅
+> Hice **Alitienda**, una app de celu para verdulerías: cobrás por kilo rápido, sabés cuánto ganaste en el día y **qué se te está por echar a perder** antes de tirarlo. Además tenés **tu propia tienda online** para que los clientes te pidan el pedido armado por WhatsApp.
+> Busco 10 comercios fundadores: **$39.900 por mes congelado 12 meses e instalación gratis** (yo te cargo los productos). Probás **14 días gratis**, sin tarjeta.
+> ¿Te muestro en 10 minutos cómo quedaría con tu verdulería?
+
+### Almacén / despensa
+> Hola, ¿cómo va? Soy Facundo, de Rosario. Hice **Alitienda**, una app para almacenes que **reemplaza el cuaderno del fiado**: cada cliente con su cuenta y aviso por WhatsApp de lo que debe. 📒
+> También te avisa **qué está por faltar**, te deja **aumentar precios de todo un proveedor en un toque** y cargar sus facturas con una foto.
+> Busco 10 comercios fundadores: **$39.900 por mes congelado 12 meses e instalación gratis** (te cargo los productos típicos de almacén). **14 días gratis**, sin tarjeta.
+> ¿Te paso a mostrar cómo funciona en [nombre]?
+
+### Kiosco
+> Hola, ¿cómo va? Soy Facundo, de Rosario. Hice **Alitienda**, una app de celu para kioscos: cobrás con el **lector de código de barras de la cámara**, controlás la **caja de cada turno** y sabés si te falta plata o mercadería. 🧾
+> Si tenés empleados, cada uno entra con su PIN y ves quién vendió qué.
+> Busco 10 comercios fundadores: **$39.900 por mes congelado 12 meses e instalación gratis**. **14 días gratis**, sin tarjeta.
+> ¿Te muestro en 10 minutos cómo quedaría en [nombre]?
+
+### Seguimiento (a los 3 días, una sola vez)
+> Hola, te escribí el otro día por Alitienda. Te dejo el link para probarla sola, sin compromiso: alitienda.com.ar. Si te sirve, quedan pocos lugares de fundador a $39.900. ¡Gracias!
+
+**Reglas:** un solo mensaje + un seguimiento; si dicen que no, no insistir. No mandar más de 20 por día desde el mismo número (WhatsApp puede bloquearlo).
