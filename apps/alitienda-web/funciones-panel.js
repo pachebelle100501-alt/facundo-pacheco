@@ -20,7 +20,7 @@ worker_default.fetch = async function (request, env, ctx) {
   }
   if (url.pathname !== PANEL_FUNCIONES && url.pathname !== PANEL_FUNCIONES + "/") return anterior();
   const cab = {
-    "Cache-Control": "no-store, private", "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store, private", "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   };
   if (url.hostname !== "alitienda.com.ar") return new Response("No encontrado", { status: 404, headers: cab });
@@ -30,7 +30,9 @@ worker_default.fetch = async function (request, env, ctx) {
   if (!env.APP) return new Response("Falta conectar la app (binding APP).", { status: 500, headers: cab });
 
   if (request.method === "POST") {
-    if (request.headers.get("origin") !== url.origin) return new Response(null, { status: 403, headers: cab });
+    // Mismo sitio: Origin igual, o (si el navegador manda Origin "null") Sec-Fetch-Site same-origin
+    const origen = request.headers.get("origin"), sitio = request.headers.get("sec-fetch-site");
+    if (origen !== url.origin && sitio !== "same-origin") return new Response("Envío no permitido.", { status: 403, headers: cab });
     const form = await request.formData();
     const slug = String(form.get("slug") || "");
     const prendidas = form.getAll("f").map(String);
