@@ -1,0 +1,51 @@
+# alitienda-app — la app de todos los comercios
+
+Una sola app en Cloudflare (`alitienda-app`) atiende a todos los comercios. Cada comercio:
+- entra por **`<comercio>.alitienda.com.ar`** (DNS comodín + ruta `*.alitienda.com.ar/*`);
+- tiene **su propia base SQLite** (un Durable Object `Comercio`), aislada de los demás;
+- figura en el registro `comercios` (D1 `alitienda`, la misma de la web): estado, plan, fin de prueba.
+
+Escala: probado con 120 comercios (altas en 5 s). No hay límite práctico de comercios; cada base admite hasta 10 GB.
+
+## Archivos
+| Archivo | Para qué |
+|---|---|
+| `tenant.js` | Envoltorio multi-comercio: elige el comercio por subdominio, bloquea cuentas pausadas o con la prueba vencida, API `/__admin/*`, resumen diario por comercio (alarma propia). |
+| `desplegar.mjs` | Sube la app. Toma el código **actual de `gestion-demo`** (versión maestra), lo envuelve con `tenant.js` y lo publica. Una mejora a la demo → `node desplegar.mjs` → llega a todos los comercios. |
+| `alta-comercio.mjs` | Gestión diaria: alta, lista, info, activar, pausar, extender, clave, borrar. |
+
+## Uso diario
+```bash
+export ALITIENDA_ADMIN_KEY=...            # secreto ADMIN_KEY del worker alitienda-app
+node alta-comercio.mjs alta almacen-pepe "Almacén Pepe" --rubro almacen --whatsapp 341... --dias 14
+node alta-comercio.mjs lista
+node alta-comercio.mjs info almacen-pepe          # productos, ventas, última venta, tamaño
+node alta-comercio.mjs activar almacen-pepe --plan negocio
+node alta-comercio.mjs pausar almacen-pepe        # impago: se cierra el acceso, los datos quedan
+node alta-comercio.mjs extender almacen-pepe 2027-01-15
+node alta-comercio.mjs clave almacen-pepe         # "me olvidé la contraseña"
+node alta-comercio.mjs borrar almacen-pepe --confirmar almacen-pepe   # borra TODO
+```
+`alta` imprime la dirección, la contraseña y un mensaje listo para mandar por WhatsApp.
+
+Estados: `prueba` (hasta la fecha; después muestra "Terminó tu prueba"), `activo`, `suspendido`, `vencido` (prueba terminada hace +30 días, lo marca el cron diario), `baja`.
+
+## Actualizar la app para todos
+```bash
+export CLOUDFLARE_API_TOKEN=...   # token con permisos: Workers Scripts (editar), D1 (editar), Zona DNS y Workers Routes (editar)
+export CLOUDFLARE_ACCOUNT_ID=...
+node desplegar.mjs                # --dominio solo la primera vez (ya hecho)
+```
+Si cambia el final de `worker.js` en la maestra, `desplegar.mjs` frena antes de subir (no rompe nada).
+
+## Probado (2026-12-09)
+- Local (wrangler): altas, duplicados, direcciones reservadas, aislamiento (el token de un comercio no sirve en otro), tienda pública, pausar/activar, prueba vencida, clave nueva invalida sesiones, borrado con confirmación, cron, 120 comercios.
+- Producción: alta de `prueba-alitienda`, login, carga de producto, tienda, `prueba-alitienda.alitienda.com.ar`, redirección `www`, web y demo sin cambios.
+
+## Pendiente (orden sugerido)
+1. **Conectar Mercado Pago → alta automática**: cuando una suscripción de la web queda aprobada, crear/activar el comercio y mandarle la clave; si el débito falla, pausar.
+2. **Límites por plan** (Básico sin tienda ni puntos; Negocio sin IA).
+3. **Color y logo por comercio** (hoy todos usan el verde Alitienda; el nombre sí es propio).
+4. **Factura ARCA por comercio**: hoy el certificado es uno solo por app; habrá que guardarlo en la base de cada comercio.
+5. **Plantilla de productos por rubro** al dar el alta.
+6. **Costos**: el plan gratis de Workers da 100.000 pedidos por día. Con ~15 comercios activos pasar a Workers Paid (USD 5/mes).

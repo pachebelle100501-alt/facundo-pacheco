@@ -43,7 +43,7 @@ Dueños de comercios chicos de cercanía: almacén, kiosco, verdulería, carnice
 - Alta: suscripción → instalación y carga por el equipo → capacitación 1 h → soporte por WhatsApp.
 - Baja: datos guardados 30 días y entregables en planilla.
 - Ubicación: Rosario, Santa Fe.
-- Infraestructura: Cloudflare Workers + D1. **Una instancia por comercio** (la app es de un solo negocio: base `gestion-demo` sin campo de comercio). Ver `06-implementacion/alta-cliente.md`.
+- Infraestructura: Cloudflare. Web (`alitienda`), demo (`gestion-demo`, versión maestra del código) y **`alitienda-app`: todos los comercios en una sola app, cada uno con su base propia y su dirección `<comercio>.alitienda.com.ar`**. Preparada para +100 comercios. Ver `apps/alitienda-app/README.md`.
 
 ## Etapa y objetivo
 - Etapa: lanzamiento, buscando los primeros clientes reales (programa Fundador).
