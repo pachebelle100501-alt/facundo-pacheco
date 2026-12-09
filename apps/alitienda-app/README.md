@@ -46,6 +46,6 @@ Si cambia el final de `worker.js` en la maestra, `desplegar.mjs` frena antes de 
 1. ~~Alta automática por Mercado Pago~~ ✅ hecho (ver `apps/alitienda-web/`).
 2. **Límites por plan** (Básico sin tienda ni puntos; Negocio sin IA).
 3. ~~**Color y logo por comercio**~~ (en producción desde 2026-12-09, versión 234357b6; volver atrás: 97eafa6b): `node alta-comercio.mjs marca <dir> --color #E4572E --logo logo.png`. El color recolorea app y tienda; el logo reemplaza el ícono (pestaña e inicio del celu). Para el panel: `env.APP.marca(slug, {color, logo})`.
-4. ~~**Certificado ARCA por comercio**~~ (programado, falta desplegar): `alta-comercio.mjs arca <dir> --cuit ...` genera clave + pedido (.csr) dentro del comercio (la clave privada nunca sale); se sube en ARCA, y `--cert archivo.crt` lo instala (verifica que corresponda). `--ambiente produccion` cuando ya probó en homologación. Panel: `env.APP.arca(slug, {pedido|certificado|ambiente})`.
+4. ~~**Certificado ARCA por comercio**~~ (en producción desde 2026-12-09, versión 50176fd6; volver atrás: 234357b6): `alta-comercio.mjs arca <dir> --cuit ...` genera clave + pedido (.csr) dentro del comercio (la clave privada nunca sale); se sube en ARCA, y `--cert archivo.crt` lo instala (verifica que corresponda). `--ambiente produccion` cuando ya probó en homologación. Panel: `env.APP.arca(slug, {pedido|certificado|ambiente})`.
 5. **Plantilla de productos por rubro** al dar el alta.
 6. **Costos**: el plan gratis de Workers da 100.000 pedidos por día. Con ~15 comercios activos pasar a Workers Paid (USD 5/mes).
