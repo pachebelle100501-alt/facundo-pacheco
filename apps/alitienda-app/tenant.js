@@ -1,6 +1,6 @@
 // Alitienda multi-comercio: una sola app, una base SQLite (Durable Object) por comercio.
 // El código de la app es el de "gestion-demo" (versión maestra); desplegar.mjs lo envuelve con este archivo.
-import base, { app, DemoDB, ensureSchema, setSetting, hashPass, randToken } from "./worker.js";
+import base, { app, DemoDB, ensureSchema, setSetting, hashPass, randToken, DEMO_RUBROS } from "./worker.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
@@ -261,6 +261,23 @@ export class Comercio extends DurableObject {
     await this.ctx.storage.put("ali_arca", a); this._arca = null;
     return this.arcaEstado();
   }
+  // ---- Plantilla de productos por rubro (solo si todavía no cargó productos) ----
+  async plantilla(rubro) {
+    const r = DEMO_RUBROS[rubro];
+    if (!r) throw new Error("Rubro desconocido. Opciones: " + Object.keys(DEMO_RUBROS).join(", "));
+    const db = this.e.DB;
+    await ensureSchema(db);
+    if ((await db.prepare("SELECT COUNT(*) n FROM products").first()).n) throw new Error("Este comercio ya tiene productos cargados; la plantilla es solo para empezar.");
+    const t = Date.now();
+    await db.batch(r.p.map(([name, cat, price, unit, quick]) => db.prepare("INSERT INTO products(name,category,price,cost,stock,min_stock,unit,quick,active,updated_at) VALUES(?,?,?,0,0,0,?,?,1,?)").bind(name, cat, price, unit, quick, t)));
+    const prods = (await db.prepare("SELECT id,name FROM products").all()).results;
+    const foto = Object.fromEntries(r.p.map((x) => [x[0], x[5]])), img = {};
+    for (const p of prods) if (foto[p.name]) img[p.id] = foto[p.name];
+    const actual = JSON.parse((await db.prepare("SELECT v FROM settings WHERE k='tienda'").first())?.v || "{}");
+    await setSetting(db, "tienda", JSON.stringify({ ...actual, cat_comidas: r.cat || "COMIDAS", tab1: r.cat ? "cat" : "top", tab1_emoji: r.tab[0], tab1_nombre: r.tab[1], img }));
+    await setSetting(db, "rubro", rubro);
+    return { rubro, productos: prods.length };
+  }
   async borrarTodo() {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -367,11 +384,19 @@ async function crearComercio(env, b) {
   cache.delete(slug);
   try {
     const clave = await stub(env, slug).iniciar(b.nombre);
+    const ru = rubroDe(b.rubro);
+    if (ru && b.plantilla !== false) await stub(env, slug).plantilla(ru).catch((e) => console.log("plantilla", slug, e.message));
     return { ok: true, slug, direccion: dirDe(env, slug), clave, estado: dias ? "prueba" : "activo", prueba_hasta: fin };
   } catch (e) {
     await db.prepare("DELETE FROM comercios WHERE slug=?").bind(slug).run();
     return { error: "No se pudo crear: " + e.message, status: 500 };
   }
+}
+function rubroDe(txt) {
+  const k = String(txt || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (DEMO_RUBROS[k]) return k;
+  const alias = { forrajeria: "mascotas", petshop: "mascotas", "pet shop": "mascotas", maxikiosco: "kiosco", polleria: "carniceria", fiambreria: "almacen", despensa: "almacen" };
+  return alias[k] || Object.keys(DEMO_RUBROS).find((r) => k.includes(r)) || null;
 }
 function slugDesde(nombre) {
   let s = String(nombre || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -421,6 +446,8 @@ export class Admin extends WorkerEntrypoint {
     if (r.error) throw new Error(r.error);
     return { ok: true, nuevo: true, slug: r.slug, direccion: r.direccion, clave: r.clave };
   }
+  // Rubros con plantilla de productos
+  rubros() { return Object.entries(DEMO_RUBROS).map(([k, r]) => ({ k, n: r.n, productos: r.p.length })); }
   // Certificado ARCA de un comercio (para el panel)
   async arca(slug, accion = {}) {
     const st = stub(this.env, String(slug || "").toLowerCase());
@@ -547,6 +574,10 @@ async function admin(req, env, url) {
       if (b.ambiente) return j({ ok: true, ...(await st.arcaAmbiente(b.ambiente)) });
       return j({ error: "Mandá cuit (generar pedido), certificado o ambiente." }, 400);
     } catch (e) { return j({ error: e.message }, 400); }
+  }
+  if (p === "plantilla" && req.method === "POST") {
+    try { return j({ ok: true, ...(await stub(env, slug).plantilla(rubroDe(b.rubro) || String(b.rubro || ""))) }); }
+    catch (e) { return j({ error: e.message }, 400); }
   }
   if (p === "marca") {
     if (req.method !== "POST") { const m = await stub(env, slug).marca(); return j({ slug, color: m.color, tiene_logo: !!m.logo }); }

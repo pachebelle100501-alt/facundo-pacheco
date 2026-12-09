@@ -13,6 +13,9 @@
 //   node alta-comercio.mjs arca <direccion> --cuit 20123456789 [--razon "..."]  (genera pedido.csr para subir a ARCA)
 //   node alta-comercio.mjs arca <direccion> --cert archivo.crt                 (instala el certificado que da ARCA)
 //   node alta-comercio.mjs arca <direccion> --ambiente produccion|homologacion
+//   node alta-comercio.mjs plantilla <direccion> <rubro>   (carga productos típicos; solo si no tiene ninguno)
+//   rubros: verduleria almacen kiosco carniceria panaderia rotiseria mascotas ferreteria libreria dietetica
+//   (con "alta ... --rubro almacen" la plantilla se carga sola)
 //   node alta-comercio.mjs clave <direccion>           (genera una contraseña nueva)
 //   node alta-comercio.mjs funciones <direccion> [--apagar clientes,ia] [--prender-todo]
 //   node alta-comercio.mjs borrar <direccion> --confirmar <direccion>   (BORRA TODOS SUS DATOS)
@@ -63,6 +66,7 @@ const acciones = {
     if (opt("ambiente")) return console.log(await llamar("arca", { slug, ambiente: opt("ambiente") }));
     console.log(await llamar(`arca?slug=${slug}`));
   },
+  plantilla: async () => console.log(await llamar("plantilla", { slug, rubro: resto[0] })),
   clave: async () => console.log("Contraseña nueva:", (await llamar("clave", { slug })).clave),
   funciones: async () => {
     const ap = opt("apagar");

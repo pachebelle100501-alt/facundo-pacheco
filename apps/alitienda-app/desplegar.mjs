@@ -26,7 +26,7 @@ export async function desplegar(cf, tenantJs, { dominio = false } = {}) {
   let w = await partes.get("worker.js").text();
   const viejo = /export \{\s*DemoSession,\s*worker_default as default\s*\};/;
   if (!viejo.test(w)) throw new Error("Cambió el final de worker.js en la maestra: revisar el parche de exportaciones.");
-  w = w.replace(viejo, "export {\n  DemoSession, DemoDB, app, ensureSchema, setSetting, hashPass, randToken,\n  worker_default as default\n};");
+  w = w.replace(viejo, "export {\n  DemoSession, DemoDB, app, ensureSchema, setSetting, hashPass, randToken, DEMO_RUBROS,\n  worker_default as default\n};");
   // 3) ¿Primera vez? (migración del Durable Object)
   let existe = true;
   try { await cf.json("GET", `${A}/${CFG.app}/settings`); } catch { existe = false; }
