@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alitienda — Todo tu negocio en un solo lugar</title>
+<title>Alitienda — Navidad: 20% off por 6 meses en todos los planes</title>
 <meta name="description" content="Caja, stock, proveedores, tienda online y clientes que vuelven, en una sola app. Te lo dejamos instalado y cargado. Hecho en Argentina.">
 <meta property="og:title" content="Alitienda — Todo tu negocio en un solo lugar">
 <meta property="og:description" content="Gestión, tienda online y fidelización para comercios, por menos de lo que pagás hoy en dos sistemas separados.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#16191F">
+<meta name="theme-color" content="#B3122E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B7A52'/%3E%3Cpath d='M9 24l7-16 7 16M11.8 18h8.4' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +38,34 @@ section{padding:96px 0}
 .sec-h{max-width:720px;margin-bottom:48px}
 .sec-h h2{font-size:clamp(32px,4.4vw,48px);margin:10px 0 14px}
 .sec-h p{color:var(--ink2);font-size:19px}
+
+/* ===== Navidad ===== */
+:root{--xr:#B3122E;--xrD:#8C0D23;--xrL:#FBE6E9;--gold:#D9A441}
+body{background:var(--bg) radial-gradient(circle at 10% 0,rgba(179,18,46,.05),transparent 40%)}
+.xbar{background:linear-gradient(90deg,var(--xrD),var(--xr),var(--xrD));color:#fff;font-size:14.5px;text-align:center;padding:9px 16px;position:relative;z-index:51}
+.xbar b{color:#FFE3A3}
+.xbar a{color:#fff;font-weight:700;margin-left:6px}
+.garland{height:10px;background:repeating-linear-gradient(90deg,var(--xr) 0 14px,var(--acc) 14px 28px,var(--gold) 28px 42px);opacity:.9}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.12);opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),105vh,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+.pill.x b{background:var(--xrL);color:var(--xr)}
+.hero h1 em.x{color:var(--xr)}
+.xoff{display:inline-flex;align-items:center;gap:6px;background:var(--xr);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:10px;align-self:flex-start}
+.price-old{font-size:15px;color:var(--ink3);text-decoration:line-through;margin-bottom:2px;min-height:22px}
+#planes .plan.feat{border-color:var(--xr)}
+.hero .btn-p,.cta .btn-p{background:var(--xr)}.hero .btn-p:hover,.cta .btn-p:hover{background:var(--xrD)}
+.plan.feat .badge{background:var(--xr)}
+.plan .btn-p{background:var(--xr)}.plan .btn-p:hover{background:var(--xrD)}
+.xmas-box{background:linear-gradient(120deg,var(--xr),var(--xrD));color:#fff;border-radius:20px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-bottom:28px;position:relative;overflow:hidden}
+.xmas-box::after{content:"❄";position:absolute;right:18px;top:-18px;font-size:110px;opacity:.12}
+.xmas-box h3{font-size:clamp(22px,2.6vw,28px)}
+.xmas-box p{color:#FBD9DF;font-size:15.5px}
+.xmas-box .big{font:800 48px "Bricolage Grotesque";color:#FFE3A3;line-height:1}
+.mod.wide{background:#1B2A22;border-color:#1B2A22}
+.dark{background:#141B17}
+.cta{border:2px solid var(--xr);background:var(--card) linear-gradient(180deg,var(--xrL),transparent 60%)}
 
 /* nav */
 header{position:sticky;top:0;z-index:50;background:rgba(246,245,241,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -227,6 +255,8 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 19L12 5l6 14M8.6 14h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+<div class="xbar">🎄 <b>Promo Navidad:</b> 20% off durante 6 meses en todos los planes · Suscribite hasta el <span data-hasta>31 de diciembre</span><a href="#planes">Ver planes →</a></div>
+<div class="snow" aria-hidden="true"></div>
 <header id="top">
  <div class="wrap nav">
   <a class="logo" href="#top" aria-label="Alitienda, inicio"><i><svg><use href="#i-logo"/></svg></i><span data-brand>Alitienda</span></a>
@@ -241,17 +271,18 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
    <a class="btn btn-d" data-wa="Hola! Quiero saber más sobre el sistema para mi negocio." href="#">Hablemos</a>
   </div>
  </div>
+ <div class="garland" aria-hidden="true"></div>
 </header>
 
 <main>
 <section class="hero">
  <div class="wrap hero-g">
   <div class="reveal">
-   <span class="pill"><b>Nuevo</b> Precio fundador para los primeros 10 negocios</span>
-   <h1>Todo tu negocio en <em>un solo lugar</em>.</h1>
-   <p class="lead">Tus números, tu stock, tus proveedores, tu tienda online y tus clientes, en una sola app. Por menos de lo que pagás hoy en dos sistemas separados.</p>
+   <span class="pill x"><b>🎁 Navidad</b> 20% off los primeros 6 meses, en todos los planes</span>
+   <h1>Este año, regalale a tu negocio <em class="x">todo en un solo lugar</em>.</h1>
+   <p class="lead">Tus números, tu stock, tus proveedores, tu tienda online y tus clientes, en una sola app. Y por Navidad, con <b>20% de descuento durante 6 meses</b> en cualquier plan.</p>
    <div class="hero-cta">
-    <a class="btn btn-p" data-wa="Hola! Quiero que me muestren el sistema para mi negocio." href="#"><svg><use href="#i-wa"/></svg>Quiero una demo</a>
+    <a class="btn btn-p" data-wa="Hola! Quiero aprovechar la promo de Navidad (20% off por 6 meses)." href="#"><svg><use href="#i-wa"/></svg>Quiero mi 20% off</a>
     <a class="btn btn-s" href="https://gestion-demo.pachebelle100501.workers.dev" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Probar la demo ahora</a>
    </div>
    <ul class="checks">
@@ -266,7 +297,7 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
     <div class="mock-main">
      <div class="mock-top"><div><small>Resumen de hoy</small><br><b>Almacén Don José</b></div><small>Jueves 3 dic</small></div>
      <div class="kpis">
-      <div class="kpi"><small>Ventas</small><b>$486.200</b><br><em>+12% vs. ayer</em></div>
+      <div class="kpi"><small>Ventas</small><b>$486.200</b><br><em>+12% · semana navideña</em></div>
       <div class="kpi"><small>Pedidos web</small><b>14</b><br><em>3 para retirar</em></div>
       <div class="kpi"><small>Caja</small><b>$1,2M</b><br><em>Al día</em></div>
      </div>
@@ -367,7 +398,7 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
      <li><svg><use href="#i-check"/></svg>Puntos, cupones y WhatsApp incluidos</li>
      <li><svg><use href="#i-check"/></svg>Atención personal, por WhatsApp</li>
     </ul>
-    <div class="tot"><span>Plan Negocio, por mes</span><b>$59.900</b></div>
+    <div class="tot"><span>Plan Negocio, por mes · Navidad: primeros 6 meses</span><b>$47.920</b></div>
    </div>
   </div>
   <p class="cmp-note">Referencia: plan inicial de un sistema de gestión para PyMEs más el plan inicial de una plataforma de tienda online en Argentina, diciembre 2026.</p>
@@ -392,9 +423,13 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
 <section id="planes" style="padding-top:24px">
  <div class="wrap">
   <div class="sec-h reveal">
-   <span class="eyebrow">Planes</span>
-   <h2>Precios claros, en pesos.</h2>
-   <p>Precio final por mes. Sin permanencia: podés darte de baja cuando quieras.</p>
+   <span class="eyebrow">Planes · Promo Navidad</span>
+   <h2>Tu regalo: 20% off durante 6 meses.</h2>
+   <p>En los 3 planes, mensual o anual. Precio final en pesos. Sin permanencia: podés darte de baja cuando quieras.</p>
+  </div>
+  <div class="xmas-box reveal">
+   <div><h3>🎄 Promo Navidad en todos los planes</h3><p>Suscribite hasta el <span data-hasta>31 de diciembre</span> y pagás 20% menos los primeros 6 meses. Después, precio normal.</p></div>
+   <div class="big">−20%<small style="display:block;font:600 14px Figtree;color:#FBD9DF">x 6 meses</small></div>
   </div>
   <div class="bill" role="group" aria-label="Forma de pago">
    <button type="button" aria-pressed="true" data-bill="m">Mensual</button>
@@ -404,6 +439,8 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
    <div class="plan reveal">
     <h3>Básico</h3>
     <p class="for">Para el comercio que quiere ordenar números y stock.</p>
+    <span class="xoff">🎁 −20% x 6 meses</span>
+    <div class="price-old" data-old></div>
     <div class="price"><b data-m="34900">$34.900</b><span>/mes</span></div>
     <div class="price-sub" data-sub></div>
     <ul>
@@ -413,12 +450,14 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
      <li><svg><use href="#i-check"/></svg>Ficha de clientes</li>
      <li><svg><use href="#i-check"/></svg>1 usuario · soporte por email</li>
     </ul>
-    <a class="btn btn-s" data-wa="Hola! Me interesa el plan Básico." href="#">Elegir Básico</a>
+    <a class="btn btn-s" data-wa="Hola! Quiero el plan Básico con la promo de Navidad (20% off por 6 meses)." href="#">Elegir Básico</a>
    </div>
    <div class="plan feat reveal">
     <span class="badge">EL MÁS ELEGIDO</span>
     <h3>Negocio</h3>
     <p class="for">Para el comercio que vende online y quiere clientes que vuelvan.</p>
+    <span class="xoff">🎁 −20% x 6 meses</span>
+    <div class="price-old" data-old></div>
     <div class="price"><b data-m="59900">$59.900</b><span>/mes</span></div>
     <div class="price-sub" data-sub></div>
     <ul>
@@ -427,11 +466,13 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
      <li><svg><use href="#i-check"/></svg>Puntos, cupones y mensajes por WhatsApp</li>
      <li><svg><use href="#i-check"/></svg>3 usuarios · soporte por WhatsApp</li>
     </ul>
-    <a class="btn btn-p" data-wa="Hola! Me interesa el plan Negocio." href="#">Elegir Negocio</a>
+    <a class="btn btn-p" data-wa="Hola! Quiero el plan Negocio con la promo de Navidad (20% off por 6 meses)." href="#">Elegir Negocio</a>
    </div>
    <div class="plan reveal">
     <h3>Pro</h3>
     <p class="for">Para negocios con más volumen que quieren IA y acompañamiento.</p>
+    <span class="xoff">🎁 −20% x 6 meses</span>
+    <div class="price-old" data-old></div>
     <div class="price"><b data-m="99900">$99.900</b><span>/mes</span></div>
     <div class="price-sub" data-sub></div>
     <ul>
@@ -442,7 +483,7 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
      <li><svg><use href="#i-check"/></svg>Soporte prioritario</li>
      <li class="soon"><svg><use href="#i-check"/></svg>Factura electrónica ARCA (próximamente)</li>
     </ul>
-    <a class="btn btn-s" data-wa="Hola! Me interesa el plan Pro." href="#">Elegir Pro</a>
+    <a class="btn btn-s" data-wa="Hola! Quiero el plan Pro con la promo de Navidad (20% off por 6 meses)." href="#">Elegir Pro</a>
    </div>
   </div>
   <div class="extras">
@@ -478,6 +519,7 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
    <h2>Lo que nos preguntan siempre.</h2>
   </div>
   <div class="faq">
+   <details open><summary>¿Cómo funciona la promo de Navidad?</summary><p>Si te suscribís hasta el <span data-hasta>31 de diciembre</span>, pagás 20% menos durante los primeros 6 meses en cualquier plan (Básico, Negocio o Pro), mensual o anual. Del mes 7 en adelante pagás el precio normal. No se combina con el precio fundador.</p></details>
    <details><summary>¿Necesito saber de computación para usarlo?</summary><p>No. Te lo dejamos instalado, con tus productos cargados, y te enseñamos a usarlo en una hora. Si lo sabés usar en el celular, lo sabés usar.</p></details>
    <details><summary>¿Hace factura electrónica?</summary><p>La factura electrónica de ARCA está en desarrollo y llega pronto. Mientras tanto, el sistema convive con tu facturador o con tu contador sin problema.</p></details>
    <details><summary>¿Funciona en el celular?</summary><p>Sí. Funciona en el celular, la tablet y la compu, desde el navegador. No hace falta instalar nada.</p></details>
@@ -491,8 +533,8 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
 <section style="padding-top:24px">
  <div class="wrap">
   <div class="cta reveal">
-   <h2>¿Te mostramos cómo quedaría tu negocio?</h2>
-   <p>Escribinos por WhatsApp y en 10 minutos te mostramos la demo con productos como los tuyos.</p>
+   <h2>🎄 ¿Arrancás el año nuevo con todo ordenado?</h2>
+   <p>Escribinos por WhatsApp, te mostramos la demo en 10 minutos y te guardamos el 20% off por 6 meses.</p>
    <div class="hero-cta">
     <a class="btn btn-p" data-wa="Hola! Quiero que me muestren el sistema para mi negocio." href="#"><svg><use href="#i-wa"/></svg>Escribinos por WhatsApp</a>
     <a class="btn btn-s" href="https://gestion-demo.pachebelle100501.workers.dev" target="_blank" rel="noopener">Ver la demo</a>
@@ -515,23 +557,38 @@ footer{padding:48px 0 40px;color:var(--ink3);font-size:14.5px}
 // ===== Configuración: cambiar acá =====
 const MARCA = "Alitienda";          // nombre de la empresa 
 const WHATSAPP = "5493417076730";   // número con código de país, sin + ni espacios
+const PROMO_OFF = 0.20;             // descuento Navidad
+const PROMO_MESES = 6;              // meses con descuento
+const PROMO_HASTA = "31 de diciembre"; // fecha límite para suscribirse
 // =====================================
 document.querySelectorAll('[data-brand]').forEach(e=>e.textContent=MARCA);
 document.title=document.title.replace('Alitienda',MARCA);
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+document.querySelectorAll('[data-hasta]').forEach(e=>e.textContent=PROMO_HASTA);
 document.getElementById('yr').textContent=new Date().getFullYear();
 
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
 function setBill(mode){
  document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bill===mode));
  document.querySelectorAll('.plan').forEach(p=>{
-  const b=p.querySelector('[data-m]'),sub=p.querySelector('[data-sub]'),m=+b.dataset.m;
-  if(mode==='a'){b.textContent=fmt(m*10/12);sub.innerHTML='<s>'+fmt(m)+'</s> '+fmt(m*10)+' por año · instalación gratis'}
-  else{b.textContent=fmt(m);sub.textContent='+ instalación $90.000 (gratis en el anual)'}
+  const b=p.querySelector('[data-m]'),sub=p.querySelector('[data-sub]'),old=p.querySelector('[data-old]'),m=+b.dataset.m;
+  const base=mode==='a'?m*10/12:m, promo=base*(1-PROMO_OFF), resto=12-PROMO_MESES;
+  old.textContent=fmt(base)+'/mes';
+  b.textContent=fmt(promo);
+  if(mode==='a'){sub.innerHTML=fmt(promo*PROMO_MESES+base*resto)+' el primer año · luego '+fmt(base*12)+'/año · instalación gratis'}
+  else{sub.textContent='Primeros '+PROMO_MESES+' meses · después '+fmt(base)+'/mes · + instalación $90.000'}
  });
 }
 document.querySelectorAll('[data-bill]').forEach(b=>b.addEventListener('click',()=>setBill(b.dataset.bill)));
 setBill('m');
+
+// nieve
+const snow=document.querySelector('.snow');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<40;i++){const f=document.createElement('i');const z=3+Math.random()*6;
+  f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*18}s;--dx:${(Math.random()*80-40)|0}px;opacity:${.4+Math.random()*.5}`;
+  snow.appendChild(f)}
+}
 
 const hdr=document.querySelector('header');
 addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
