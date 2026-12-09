@@ -38,13 +38,27 @@ node desplegar.mjs                # --dominio solo la primera vez (ya hecho)
 ```
 Si cambia el final de `worker.js` en la maestra, `desplegar.mjs` frena antes de subir (no rompe nada).
 
+## Funciones por comercio
+Núcleo siempre prendido: Vender, Caja, Productos/stock, Resumen, Ajustes. Funciones con interruptor (12): clientes y fiado, puntos y cupones, proveedores y compras, precios, presupuestos, equipo, impresora, reportes, tienda online (+ mayoristas), IA, ARCA, Telegram.
+
+| Plan | Incluye |
+|---|---|
+| Básico | todo menos tienda, puntos e IA |
+| Negocio / Fundador | todo menos IA |
+| Pro y pruebas gratis | todo |
+
+- Lo apagado (por plan o por el dueño) desaparece del menú y sus rutas `/api` quedan bloqueadas (403; las listas `customers`/`suppliers` vuelven vacías para no romper la carga). Tienda apagada → `/tienda` da 404. Telegram apagado → no se manda el resumen nocturno.
+- Se guarda en `comercios.funciones` (JSON con las apagadas) y en el Durable Object del comercio (efecto inmediato al recargar).
+- Panel: `alitienda.com.ar/panel-gestion/comercios` (ver `apps/alitienda-web/`). RPC `Admin`: `listarComercios()`, `funciones(slug)`, `setFunciones(slug, apagadas)`.
+- Terminal: `node alta-comercio.mjs funciones <dir> [--apagar clientes,ia] [--prender-todo]`.
+
 ## Probado (2026-12-09)
 - Local (wrangler): altas, duplicados, direcciones reservadas, aislamiento (el token de un comercio no sirve en otro), tienda pública, pausar/activar, prueba vencida, clave nueva invalida sesiones, borrado con confirmación, cron, 120 comercios.
 - Producción: alta de `prueba-alitienda`, login, carga de producto, tienda, `prueba-alitienda.alitienda.com.ar`, redirección `www`, web y demo sin cambios.
 
 ## Pendiente (orden sugerido)
 1. ~~Alta automática por Mercado Pago~~ ✅ hecho (ver `apps/alitienda-web/`).
-2. **Límites por plan** (Básico sin tienda ni puntos; Negocio sin IA).
+2. ~~**Límites por plan y funciones por comercio**~~ (app en producción desde 2026-12-09, versión 234357b6; panel web pendiente de desplegar). Ver "Funciones por comercio".
 3. ~~**Color y logo por comercio**~~ (en producción desde 2026-12-09, versión 234357b6; volver atrás: 97eafa6b): `node alta-comercio.mjs marca <dir> --color #E4572E --logo logo.png`. El color recolorea app y tienda; el logo reemplaza el ícono (pestaña e inicio del celu). Para el panel: `env.APP.marca(slug, {color, logo})`.
 4. ~~**Certificado ARCA por comercio**~~ (en producción desde 2026-12-09, versión 50176fd6; volver atrás: 234357b6): `alta-comercio.mjs arca <dir> --cuit ...` genera clave + pedido (.csr) dentro del comercio (la clave privada nunca sale); se sube en ARCA, y `--cert archivo.crt` lo instala (verifica que corresponda). `--ambiente produccion` cuando ya probó en homologación. Panel: `env.APP.arca(slug, {pedido|certificado|ambiente})`.
 5. **Plantilla de productos por rubro** al dar el alta.

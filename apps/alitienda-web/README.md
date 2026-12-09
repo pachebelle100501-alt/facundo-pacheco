@@ -21,3 +21,6 @@ Secretos `AVISO_TG_TOKEN` (bot de Telegram) y `AVISO_TG_CHAT` en el worker `alit
 CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node desplegar-web.mjs
 ```
 Conserva código, secretos y archivos estáticos; reemplaza la versión anterior del agregado. Para volver atrás: Cloudflare → Workers → alitienda → Deployments → versión anterior.
+
+## Panel de funciones por comercio
+`funciones-panel.js` (lo sube `desplegar-web.mjs` junto con el alta automática) agrega `alitienda.com.ar/panel-gestion/comercios`: una tarjeta por comercio con interruptores por función; lo que no entra en el plan aparece con 🔒 "requiere plan X". Mismo usuario y contraseña del panel (lo valida contra `/panel-gestion`), guarda vía `env.APP.setFunciones`. Probado en local; **pendiente de desplegar**.
