@@ -9,6 +9,10 @@
 //   node alta-comercio.mjs pausar <direccion>          (impago: datos guardados, acceso cerrado)
 //   node alta-comercio.mjs extender <direccion> <AAAA-MM-DD>
 //   node alta-comercio.mjs marca <direccion> [--color #E4572E] [--logo logo.png | --sin-logo] [--sin-color]
+//   node alta-comercio.mjs arca <direccion>                                   (estado del certificado)
+//   node alta-comercio.mjs arca <direccion> --cuit 20123456789 [--razon "..."]  (genera pedido.csr para subir a ARCA)
+//   node alta-comercio.mjs arca <direccion> --cert archivo.crt                 (instala el certificado que da ARCA)
+//   node alta-comercio.mjs arca <direccion> --ambiente produccion|homologacion
 //   node alta-comercio.mjs clave <direccion>           (genera una contraseña nueva)
 //   node alta-comercio.mjs funciones <direccion> [--apagar clientes,ia] [--prender-todo]
 //   node alta-comercio.mjs borrar <direccion> --confirmar <direccion>   (BORRA TODOS SUS DATOS)
@@ -47,6 +51,17 @@ const acciones = {
     }
     if (resto.includes("--sin-logo")) body.logo = "";
     console.log(Object.keys(body).length > 1 ? await llamar("marca", body) : await llamar(`marca?slug=${slug}`));
+  },
+  arca: async () => {
+    const fs = await import("node:fs");
+    if (opt("cuit")) {
+      const r = await llamar("arca", { slug, cuit: opt("cuit"), razon: opt("razon"), ambiente: opt("ambiente") });
+      const f = `${slug}-arca.csr`; fs.writeFileSync(f, r.csr);
+      return console.log(`Pedido guardado en ${f} (alias ${r.alias}, ${r.ambiente}).\nSubilo en ARCA → Administración de Certificados Digitales, bajá el .crt y corré:\n  node alta-comercio.mjs arca ${slug} --cert archivo.crt`);
+    }
+    if (opt("cert")) return console.log(await llamar("arca", { slug, certificado: fs.readFileSync(opt("cert"), "utf8") }));
+    if (opt("ambiente")) return console.log(await llamar("arca", { slug, ambiente: opt("ambiente") }));
+    console.log(await llamar(`arca?slug=${slug}`));
   },
   clave: async () => console.log("Contraseña nueva:", (await llamar("clave", { slug })).clave),
   funciones: async () => {

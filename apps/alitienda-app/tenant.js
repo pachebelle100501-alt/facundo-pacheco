@@ -116,6 +116,7 @@ export class Comercio extends DurableObject {
       const [, tipo, b64] = /^data:([^;]+);base64,(.+)$/.exec(m.logo);
       return new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { headers: { "content-type": tipo, "cache-control": "public, max-age=3600" } });
     }
+    await this.cargarArca();
     const res = await this.servir(req);
     return m.color ? recolorear(res, this.e.ACCENT, m.color) : res;
   }
@@ -173,6 +174,7 @@ export class Comercio extends DurableObject {
     return out;
   }
   async alarm() {
+    await this.cargarArca();
     try {
       const plan = (await this.ctx.storage.get("ali_plan")) || "pro";
       const tg = PLANES[plan].f.includes("telegram") && !(await this.misApagadas()).includes("telegram");
@@ -214,11 +216,78 @@ export class Comercio extends DurableObject {
       bytes: this.ctx.storage.sql.databaseSize,
     };
   }
+  // ---- Certificado ARCA propio (clave privada solo en este comercio; fuera de settings para que no salga en copias) ----
+  async cargarArca() {
+    if (!this._arca) this._arca = (await this.ctx.storage.get("ali_arca")) || {};
+    const a = this._arca;
+    this.e.ARCA_CERT = a.cert || undefined;
+    this.e.ARCA_KEY = a.cert ? a.key : undefined;
+    this.e.ARCA_ENV = a.ambiente || "homologacion";
+  }
+  async arcaEstado() {
+    const a = (await this.ctx.storage.get("ali_arca")) || {};
+    return { cuit: a.cuit || null, ambiente: a.ambiente || "homologacion", csr_generado: !!a.csr, certificado: !!a.cert, cert_vence: a.vence || null };
+  }
+  async arcaPedido({ cuit, razon, ambiente }) {
+    cuit = String(cuit || "").replace(/\D/g, "");
+    if (cuit.length !== 11) throw new Error("El CUIT tiene que tener 11 números.");
+    const par = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+    const spki = new Uint8Array(await crypto.subtle.exportKey("spki", par.publicKey));
+    const pk8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", par.privateKey));
+    const alias = "alitienda" + cuit.slice(-4);
+    const nombre = SEQd(SET1("2.5.4.6", PRINT("AR")), SET1("2.5.4.10", UTF8(String(razon || "Alitienda").slice(0, 60))), SET1("2.5.4.3", UTF8(alias)), SET1("2.5.4.5", PRINT("CUIT " + cuit)));
+    const info = SEQd(INTd(0), nombre, spki, der(0xa0, new Uint8Array()));
+    const firma = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", par.privateKey, info));
+    const csr = SEQd(info, SEQd(OIDd("1.2.840.113549.1.1.11"), new Uint8Array([5, 0])), der(3, cat(new Uint8Array([0]), firma)));
+    const a = { cuit, razon, ambiente: ambiente === "produccion" ? "produccion" : "homologacion", key: pem(pk8, "PRIVATE KEY"), spki: b64(spki), csr: pem(csr, "CERTIFICATE REQUEST"), alias };
+    await this.ctx.storage.put("ali_arca", a); this._arca = null;
+    return { csr: a.csr, alias, ambiente: a.ambiente };
+  }
+  async arcaCertificado(certPem) {
+    const a = (await this.ctx.storage.get("ali_arca")) || {};
+    if (!a.key) throw new Error("Primero generá el pedido (CSR) para este comercio.");
+    const m = /-----BEGIN CERTIFICATE-----([\s\S]+?)-----END CERTIFICATE-----/.exec(String(certPem || ""));
+    if (!m) throw new Error("Eso no es un certificado .crt de ARCA.");
+    const cert = Uint8Array.from(atob(m[1].replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+    const spki = Uint8Array.from(atob(a.spki), (c) => c.charCodeAt(0));
+    if (indexOfBytes(cert, spki) < 0) throw new Error("Ese certificado no corresponde al pedido generado para este comercio.");
+    a.cert = m[0]; a.vence = venceDe(cert);
+    await this.ctx.storage.put("ali_arca", a); this._arca = null;
+    return this.arcaEstado();
+  }
+  async arcaAmbiente(ambiente) {
+    const a = (await this.ctx.storage.get("ali_arca")) || {};
+    a.ambiente = ambiente === "produccion" ? "produccion" : "homologacion";
+    await this.ctx.storage.put("ali_arca", a); this._arca = null;
+    return this.arcaEstado();
+  }
   async borrarTodo() {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     return true;
   }
+}
+
+// ---------- DER mínimo para el pedido de certificado (CSR) ----------
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const largo = (n) => n < 128 ? [n] : n < 256 ? [0x81, n] : [0x82, n >> 8, n & 255];
+const der = (tag, v) => cat(new Uint8Array([tag, ...largo(v.length)]), v);
+const SEQd = (...a) => der(0x30, cat(...a));
+const INTd = (n) => der(2, new Uint8Array([n]));
+const UTF8 = (s) => der(0x0c, new TextEncoder().encode(s));
+const PRINT = (s) => der(0x13, new TextEncoder().encode(s.replace(/[^A-Za-z0-9 '()+,./:=?-]/g, "")));
+function OIDd(s) {
+  const p = s.split(".").map(Number), b = [40 * p[0] + p[1]];
+  for (const n of p.slice(2)) { const t = []; let x = n; do { t.unshift(x & 127); x >>= 7; } while (x); t.forEach((v, i) => b.push(i < t.length - 1 ? v | 128 : v)); }
+  return der(6, new Uint8Array(b));
+}
+const SET1 = (oid, val) => der(0x31, SEQd(OIDd(oid), val));
+const b64 = (u) => btoa(String.fromCharCode(...u));
+const pem = (u, t) => `-----BEGIN ${t}-----\n${b64(u).match(/.{1,64}/g).join("\n")}\n-----END ${t}-----\n`;
+function indexOfBytes(h, n) { outer: for (let i = 0; i <= h.length - n.length; i++) { for (let j = 0; j < n.length; j++) if (h[i + j] !== n[j]) continue outer; return i; } return -1; }
+function venceDe(cert) { // segunda fecha UTCTime (tag 0x17) del certificado = notAfter
+  const t = new TextDecoder("latin1").decode(cert), r = /\x17\x0d(\d{12})Z/g; r.exec(t); const m = r.exec(t);
+  return m ? `20${m[1].slice(0, 2)}-${m[1].slice(2, 4)}-${m[1].slice(4, 6)}` : null;
 }
 
 // ---------- Marca por comercio ----------
@@ -352,6 +421,14 @@ export class Admin extends WorkerEntrypoint {
     if (r.error) throw new Error(r.error);
     return { ok: true, nuevo: true, slug: r.slug, direccion: r.direccion, clave: r.clave };
   }
+  // Certificado ARCA de un comercio (para el panel)
+  async arca(slug, accion = {}) {
+    const st = stub(this.env, String(slug || "").toLowerCase());
+    if (accion.pedido) return st.arcaPedido(accion.pedido);
+    if (accion.certificado) return st.arcaCertificado(accion.certificado);
+    if (accion.ambiente) return st.arcaAmbiente(accion.ambiente);
+    return st.arcaEstado();
+  }
   // Color y logo de un comercio (para el panel). color "" o logo "" vuelven al de Alitienda.
   async marca(slug, cambios) {
     const st = stub(this.env, String(slug || "").toLowerCase());
@@ -460,6 +537,16 @@ async function admin(req, env, url) {
     await db.prepare("UPDATE comercios SET estado=COALESCE(?,estado), plan=COALESCE(?,plan), prueba_hasta=COALESCE(?,prueba_hasta), suscripcion_id=COALESCE(?,suscripcion_id), notas=COALESCE(?,notas) WHERE slug=?")
       .bind(b.estado || null, b.plan || null, b.prueba_hasta || null, b.suscripcion_id || null, b.notas || null, slug).run();
     return j(await db.prepare("SELECT * FROM comercios WHERE slug=?").bind(slug).first());
+  }
+  if (p === "arca") {
+    if (req.method !== "POST") return j({ slug, ...(await stub(env, slug).arcaEstado()) });
+    try {
+      const st = stub(env, slug);
+      if (b.cuit) return j({ ok: true, ...(await st.arcaPedido({ cuit: b.cuit, razon: b.razon || c.nombre, ambiente: b.ambiente })) });
+      if (b.certificado) return j({ ok: true, ...(await st.arcaCertificado(b.certificado)) });
+      if (b.ambiente) return j({ ok: true, ...(await st.arcaAmbiente(b.ambiente)) });
+      return j({ error: "Mandá cuit (generar pedido), certificado o ambiente." }, 400);
+    } catch (e) { return j({ error: e.message }, 400); }
   }
   if (p === "marca") {
     if (req.method !== "POST") { const m = await stub(env, slug).marca(); return j({ slug, color: m.color, tiene_logo: !!m.logo }); }
