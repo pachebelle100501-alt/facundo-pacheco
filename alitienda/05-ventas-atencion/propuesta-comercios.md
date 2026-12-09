@@ -80,7 +80,7 @@ Reemplazar `[nombre]` por el nombre del local. Si no hay respuesta en 3 días, m
 
 ### Verdulería
 > Hola, ¿cómo va? Soy Facundo, de Rosario. Vi [nombre] en Google, ¡muy buenas reseñas! 🍅
-> Hice **Alitienda**, una app de celu para verdulerías: cobrás por kilo rápido, sabés cuánto ganaste en el día y **qué se te está por echar a perder** antes de tirarlo. Además tenés **tu propia tienda online** para que los clientes te pidan el pedido armado por WhatsApp.
+> Hice **Alitienda**, una app de celu para verdulerías: cobrás por kilo rápido, sabés cuánto ganaste en el día y **qué conviene reponer y qué no** según lo que realmente vendés. Además tenés **tu propia tienda online** para que los clientes te pidan el pedido armado por WhatsApp.
 > Busco 10 comercios fundadores: **$39.900 por mes congelado 12 meses e instalación gratis** (yo te cargo los productos). Probás **14 días gratis**, sin tarjeta.
 > ¿Te muestro en 10 minutos cómo quedaría con tu verdulería?
 
