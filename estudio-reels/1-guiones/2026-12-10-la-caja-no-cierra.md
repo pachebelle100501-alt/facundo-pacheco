@@ -3,6 +3,7 @@
 - Duración: unos 24 s · vertical 1080×1920 · 30 fps · pilar: Dolor → solución
 - Voz: **la graba Facundo** (`voz.wav`). Ritmo de la skill: 3,2–3,8 palabras por segundo, de corrido y casi sin silencios.
 - Sin subtítulos en la versión principal. Cifras discretas arriba del cuadro.
+- Música: **sí**, original y generada con `plantillas/audio/music.py`, tono cálido de barrio (guitarra y percusión suave), 19 dB debajo de la voz. Final a −14 LUFS.
 - Estado: **esperando `voz.wav`**. La imagen se sincroniza con las palabras de tu grabación.
 
 ## Voz en off (85 palabras, unos 24 s)
