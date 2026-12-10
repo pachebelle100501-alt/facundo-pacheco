@@ -8,3 +8,9 @@
 - limite_creditos_por_reel: 120        # por encima, pedir confirmación
 - duracion: 15–30 s
 - idioma: español rioplatense
+
+## Gestión delegada (desde 10/12/2026)
+- Facundo delegó en Claude publicar y gestionar @alitienda.com.ar (Instagram + Facebook vía Metricool, marca 8692512).
+- Lo único que hace Facundo: grabar la voz de cada guion.
+- Video público para Metricool: se sube con `git add -f` en `4-aprobados/` y se usa el link raw de GitHub (Metricool lo copia a su servidor).
+- Programado: «La caja no cierra», viernes 11/12 12:00 (Reel IG + FB), post Metricool 462387793.
