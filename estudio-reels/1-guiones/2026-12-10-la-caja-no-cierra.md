@@ -1,41 +1,48 @@
-# La caja no cierra · guion
-- Duración: 20 s · vertical 1080×1920 · pilar: Dolor → solución
-- Referencia a superar: Ventarioo, «cajero cuenta la caja» (230K, animado, 37 s)
-- Estado: falta grabar las tomas (ver abajo)
+# La caja no cierra · guion v2 (animado 3D)
+- Motor: skill `herramientas/shorts-animados-3d` (caricatura 2D en mundo 3D, Three.js + Remotion), plantilla base `puente/` (pueblo y personajes que caminan).
+- Duración: unos 24 s · vertical 1080×1920 · 30 fps · pilar: Dolor → solución
+- Voz: **la graba Facundo** (`voz.wav`). Ritmo de la skill: 3,2–3,8 palabras por segundo, de corrido y casi sin silencios.
+- Sin subtítulos en la versión principal. Cifras discretas arriba del cuadro.
+- Estado: **esperando `voz.wav`**. La imagen se sincroniza con las palabras de tu grabación.
 
-## Guion
-| Seg | Imagen | Texto en pantalla | Sonido |
+## Voz en off (85 palabras, unos 24 s)
+> Faltan cuarenta mil pesos y nadie sabe dónde están.
+> Once de la noche, kiosco de Ramón.
+> Cuenta una vez: trescientos cuarenta. Cuenta otra: trescientos cincuenta y dos. El cuaderno dice trescientos ochenta.
+> Por suerte, Ramón anota todo.
+> Por desgracia, lo anota en un cuaderno… que se mojó con gaseosa.
+> Fijate: un vuelto mal dado por hora, en un día largo, son cuarenta lucas.
+> Con Alitienda cada venta se anota sola, y la caja te cierra en un minuto.
+> Ramón ahora cierra… y se va a dormir.
+
+(Ramón es un personaje inventado. La cuenta del vuelto es ilustrativa: ~$3.300 por hora × 12 h ≈ $40.000.)
+
+## Plan de tomas (la cámara siempre en movimiento, 0–1 cortes)
+| Frase | Imagen | Cifra arriba | Sonido (−15 dB) |
 |---|---|---|---|
-| 0–2 | **T1** cajón de la caja que se abre de golpe. Encima, filtro «cámara de seguridad» (grano, hora 23:04, punto REC rojo) | **FALTAN $40.000** (rojo, golpe) | *clack* del cajón + beep de alarma |
-| 2–5 | **T2** manos que cuentan billetes rápido. Contador animado que sube | «Contás una vez: $340.000» | billetes + tic de calculadora |
-| 5–8 | **T2b** recuento. El número cambia y no coincide | «Otra vez: $352.000. El cuaderno dice $380.000» | tic tic… silencio corto |
-| 8–10 | **T3** primer plano de la cara cansada o de una mano en la frente | «¿Fue un vuelto mal dado? ¿Un fiado sin anotar? ¿Alguien se lo llevó?» | grave de tensión |
-| 10–11 | corte a negro | — | **1 segundo de silencio** (aire antes del remate) |
-| 11–16 | **T4** mano que escanea un producto → pantalla de Alitienda con venta, vuelto y método de pago. Gráfico verde #0B7A52: cada venta queda registrada | «Con Alitienda cada venta queda anotada sola» | *beep* del escáner + ticket |
-| 16–18 | **T5** pantalla del cierre de caja: «Esperado $380.000 · Contado $380.000 ✔» | «Cerrás en 1 minuto. Y te cierra.» | *ding* de caja + golpe suave |
-| 18–20 | Placa verde con el logo | «Probá la demo gratis · link en bio» | música (libre) que sube |
+| «Faltan cuarenta mil…» | La cámara entra rápido hacia el mostrador de un kiosco de barrio de noche: luz fría del tubo, calle oscura, heladera que brilla. El cajón abierto y casi vacío | **−$40.000** | clack del cajón + golpe grave |
+| «Once de la noche…» | Deslizamiento lateral: Ramón (caricatura, delantal) detrás del mostrador, persiana a medio bajar | 23:04 | zumbido del tubo y la heladera |
+| «Cuenta una vez… otra…» | Primer plano de las manos contando billetes. Acercamiento lento | $340.000 → $352.000 | billetes + tic |
+| «El cuaderno dice…» | La cámara sube al cuaderno sobre el mostrador | $380.000 | página que pasa |
+| «Por suerte… / Por desgracia…» | Corte (el único): la botella de gaseosa se vuelca en cámara lenta sobre el cuaderno y la tinta se corre | — | whoosh lento y grave + chapoteo |
+| «Fijate: un vuelto…» | Toma abierta del día en el kiosco: clientes que entran y salen y moneditas que se caen del mostrador, una por cliente | −$3.300/h | monedas, campanita de la puerta |
+| «Con Alitienda…» | Ramón con el celular. Pantalla con la venta y un *beep*, con brillo verde #0B7A52 | ✔ | beep de escáner + ticket |
+| «…la caja te cierra en un minuto» | En el celular: «Esperado $380.000 · Contado $380.000 ✔» | $380.000 ✔ | ding de caja |
+| «Ramón ahora cierra… y se va a dormir.» | La cámara sale a la calle mientras baja la persiana. Logo verde Alitienda en la persiana. El video termina en la última palabra | — | persiana que baja |
 
-## Voz en off (opcional, rioplatense, 20 s)
-«Once de la noche. Faltan cuarenta mil. Contás de nuevo… y te da otro número. ¿Vuelto mal dado? ¿Fiado sin anotar? … Con Alitienda cada venta queda anotada sola, y el cierre de caja te sale en un minuto. Probá la demo gratis.»
-→ Si es grabada por vos: gratis. Si es voz IA de vidIQ: confirmar el costo antes.
+## Cómo grabar la voz (celular, 5 minutos)
+1. En un lugar chico y con cosas blandas (un placard con ropa es ideal). Sin ventilador ni tele.
+2. Celular a un palmo de la boca, de costado (no de frente, así no explotan las «p»).
+3. App de grabadora en calidad alta (WAV o M4A, los dos sirven).
+4. Leé el texto **de corrido, con energía de contar un chisme del barrio**, en unos 24 s. Hacé 3 tomas seguidas en la misma grabación.
+5. Subila a `estudio-reels/2-crudo/la-caja-no-cierra/` con el nombre `voz` (cualquier extensión).
 
-## Tomas a grabar (celular vertical, 4K o 1080p, 30 fps)
-- **T1** Cajón de la caja que se abre fuerte, con cámara fija desde arriba en diagonal. Grabá 3 veces. *Grabá el sonido real.*
-- **T2** Manos que cuentan billetes sobre el mostrador, en primer plano. 10 s. Billetes de mentira o tapados: no se ven montos reales.
-- **T3** Cara o mano en la frente, con luz baja (solo la luz del local). 5 s. Si no querés salir, alcanza con la mano y el cuaderno de ventas abierto.
-- **T4** Mano que escanea un producto (yerba o alfajor) con el celular mostrando la app. 5 s. Si no hay escáner, un toque en el celular.
-- **T5** Grabación de pantalla del cierre de caja en demo.alitienda.com.ar (o en la app). 10 s.
-- **Extra** 5 s de ambiente del local (heladera, gente) para usar de fondo.
-
-Tips: limpiá la lente, nada de zoom digital y la misma luz en todas las tomas. Dejá las tomas en `estudio-reels/2-crudo/la-caja-no-cierra/`.
+Yo elijo la mejor toma, limpio el ruido, saco los tiempos de cada palabra y sincronizo la animación.
 
 ## Caption
 ¿Te pasó de cerrar la caja y que no te dé? 😩
-Vuelto mal dado, fiado sin anotar, una venta que se te pasó… y a la noche faltan $40.000.
+Vuelto mal dado, fiado sin anotar, el cuaderno que se moja… y a la noche faltan $40.000.
 Con Alitienda cada venta queda registrada sola y el cierre de caja te sale en 1 minuto, desde el celu.
 👉 Probá la demo gratis, link en bio. Hecho en Argentina 🇦🇷
 
 #almacen #kiosco #comerciodebarrio #cierredecaja #emprendedoresargentinos #puntodeventa #alitienda
-
-## Cómo le ganamos a la referencia
-20 s contra 37 · local real contra animación genérica · efectos de sonido sincronizados · un silencio antes del remate · demo real de la app.

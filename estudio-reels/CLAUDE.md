@@ -30,6 +30,9 @@ Claude es el **productor** del estudio: recibe el pedido, reparte el trabajo ent
 ## Publicación automática
 Ver `config.md`. Con `auto_aprobar: no` (por defecto) el usuario aprueba moviendo el reel a `4-aprobados/`. Con `auto_aprobar: si` el editor lo deja directo en `4-aprobados/`.
 
+## Estilo de video
+Los reels se hacen **animados** con la skill `herramientas/shorts-animados-3d/` (Katire: caricatura 3D, Three.js + Remotion). Leer su `SKILL.md` antes de editar. **La voz la graba Facundo**: pedir `voz.wav` antes de armar las escenas. Nunca copiar ni publicar el material de `referencias/` (es solo para estudiar el estilo).
+
 ## Reglas
 - Marca y tono en `marca/`. Leerlo antes de escribir.
 - Nunca subir música con copyright: usar audio libre o generado.

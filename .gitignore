@@ -1,3 +1,7 @@
 __pycache__/
 .pytest_cache/
 alitienda/05-ventas-atencion/prospectos/
+# skill Katire: material de referencia de terceros y ejemplos pesados (solo local)
+estudio-reels/herramientas/shorts-animados-3d/referencias/cuadros/
+estudio-reels/herramientas/shorts-animados-3d/referencias/hojas/
+estudio-reels/herramientas/shorts-animados-3d/ejemplos/*.mp4
