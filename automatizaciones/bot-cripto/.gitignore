@@ -1,0 +1,5 @@
+config.json
+estado.json
+bot.log
+.env
+__pycache__/
