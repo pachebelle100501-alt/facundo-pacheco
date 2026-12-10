@@ -27,7 +27,7 @@ type K = { f: number; pos: V3; look: V3; fov?: number; roll?: number; dur?: numb
 const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const KEYS: Record<number, K[]> = {
   1: [
-    { f: 0, pos: [0.0, 2.1, 5.0], look: [0.0, 1.6, -1.0], fov: 46 },                    // kiosco con guirnaldas
+    { f: 0, pos: [0.0, 1.9, 2.7], look: [0.0, 1.7, -1.5], fov: 52 },                    // kiosco con guirnaldas
     { f: 55, pos: [-0.3, 1.45, 1.1], look: [-0.05, 1.06, 0.12], fov: 36, dur: 30 },     // al celular: pedido
     { f: 95, pos: [-0.2, 1.32, 0.72], look: [-0.05, 1.05, 0.12], fov: 30, dur: 30 },
   ],
@@ -37,8 +37,8 @@ const KEYS: Record<number, K[]> = {
     { f: 182, pos: [-2.2, 1.35, 0.2], look: [-2.55, 1.25, -1.19], fov: 38, dur: 30 },    // fila de sidras vacía
   ],
   3: [
-    { f: 212, pos: [1.4, 1.5, -1.3], look: [-0.5, 1.45, 1.3], fov: 44 },                // cliente en la puerta
-    { f: 222, pos: [1.0, 1.5, -0.9], look: [-0.5, 1.5, 1.3], fov: 38, dur: 35 },
+    { f: 212, pos: [1.7, 1.55, 2.3], look: [-0.5, 1.45, 1.3], fov: 44 },                // cliente en la puerta
+    { f: 222, pos: [1.3, 1.55, 2.1], look: [-0.5, 1.5, 1.3], fov: 36, dur: 35 },
   ],
   4: [
     { f: 262, pos: [-0.35, 1.38, 0.95], look: [-0.05, 1.06, 0.12], fov: 36 },           // celular: Alitienda
@@ -46,8 +46,8 @@ const KEYS: Record<number, K[]> = {
     { f: 380, pos: [-0.15, 1.28, 0.62], look: [-0.05, 1.05, 0.12], fov: 28, dur: 60 },
   ],
   5: [
-    { f: 512, pos: [0.9, 1.65, 2.6], look: [-0.1, 1.35, 0.3], fov: 44 },                // cliente vuelve, sonríen
-    { f: 530, pos: [0.6, 1.6, 2.1], look: [-0.1, 1.4, 0.3], fov: 40, dur: 70 },
+    { f: 512, pos: [0.0, 1.6, 3.1], look: [-0.2, 1.35, 0.0], fov: 46 },                // cliente vuelve, sonríen
+    { f: 530, pos: [-0.1, 1.58, 2.7], look: [-0.2, 1.4, 0.0], fov: 42, dur: 70 },
   ],
   6: [
     { f: 605, pos: [0.0, 1.8, 10.5], look: [0.0, 2.6, 3.0], fov: 60 },                  // afuera: fuegos artificiales

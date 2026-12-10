@@ -71,8 +71,8 @@ const fridgeTex = () => ctex("heladera", 512, 1024, (g, r) => {
     g.beginPath(); g.roundRect(x, y, 52, 130, 14); g.fill(); g.stroke();
     g.fillStyle = "#ffffff"; g.fillRect(x + 6, y + 50, 40, 22);
   }
-  g.fillStyle = "#fff36b"; g.strokeStyle = "#241726"; g.lineWidth = 5; g.fillRect(150, 395, 212, 70); g.strokeRect(150, 395, 212, 70);
-  g.fillStyle = "#c4302b"; g.font = "bold 46px sans-serif"; g.textAlign = "center"; g.fillText("SIDRA", 256, 446); g.textAlign = "left";
+  g.fillStyle = "#fff36b"; g.strokeStyle = "#241726"; g.lineWidth = 5; g.fillRect(150, 325, 212, 70); g.strokeRect(150, 325, 212, 70);
+  g.fillStyle = "#c4302b"; g.font = "bold 46px sans-serif"; g.textAlign = "center"; g.fillText("SIDRA", 256, 376); g.textAlign = "left";
   g.fillStyle = "#d8262d"; g.fillRect(0, 0, 512, 90);
   g.fillStyle = "#ffffff"; g.font = "bold 62px sans-serif"; g.textAlign = "center"; g.fillText("BEBIDAS FRÍAS", 256, 66);
   g.strokeStyle = "#9fb6c2"; g.lineWidth = 18; g.strokeRect(9, 9, 494, 1006);
@@ -323,7 +323,7 @@ export class World {
     this.cli.visible = clienteOn(f);
     if (this.cli.visible) {
       const back = f >= 512, enter = back ? smooth((f - 512) / 25) : 1;
-      this.cli.position.set(back ? -0.25 : -0.5, 0, back ? 1.6 - 0.75 * enter : 1.3);
+      this.cli.position.set(back ? -0.45 : -0.5, 0, back ? 1.7 - 0.9 * enter : 1.3);
       this.cli.rotation.y = Math.atan2(cam.position.x - this.cli.position.x, cam.position.z - this.cli.position.z);
       this.drawCli(f);
     }
