@@ -104,3 +104,39 @@ export const overlayAt = (f: number): { text: string; color: string } | null => 
   if (f >= 615) return { text: "Probá la demo gratis", color: "#ffffff" };
   return null;
 };
+
+// ---- datos para world.ts (genérico entre reels del kiosco) ----
+export const BURSTS = [[620, -3, 9], [640, 3.5, 10], [662, -0.5, 11], [680, 2, 8.5]];
+export const clientePos = (f: number): V3 => {
+  if (f < 512) return [-0.5, 0, 1.3];
+  return [-0.45, 0, 1.7 - 0.9 * smooth((f - 512) / 25)];
+};
+export const priceCard = (_f: number) => "$4.200";
+const header = (g: CanvasRenderingContext2D, col = "#0B7A52", title = "Alitienda", logo = true) => {
+  g.fillStyle = col; g.beginPath(); g.roundRect(18, 30, 324, 120, [30, 30, 0, 0]); g.fill();
+  if (logo) {
+    g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(40, 58, 64, 64, 14); g.fill();
+    g.fillStyle = col; g.font = "bold 50px sans-serif"; g.textAlign = "center"; g.fillText("A", 72, 108);
+  }
+  g.fillStyle = "#ffffff"; g.font = "bold 34px sans-serif"; g.textAlign = "left"; g.fillText(title, logo ? 120 : 40, 102);
+};
+export { header };
+export const drawPhone = (g: CanvasRenderingContext2D, scr: number) => {
+  if (scr === 0) {
+    header(g, "#2f7fd6", "Pedido online", false);
+    g.fillStyle = "#1f2a33"; g.font = "bold 40px sans-serif"; g.fillText("Sidra x 6", 40, 240);
+    g.font = "30px sans-serif"; g.fillText("Total  $33.000", 40, 300); g.fillText("Pago: aprobado", 40, 350);
+    g.fillStyle = "#2f7fd6"; g.beginPath(); g.roundRect(40, 430, 280, 90, 20); g.fill();
+    g.fillStyle = "#ffffff"; g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.fillText("Nuevo pedido", 180, 488);
+    return;
+  }
+  header(g);
+  g.fillStyle = "#1f2a33"; g.font = "bold 30px sans-serif"; g.fillText("Stock", 40, 210);
+  const rows: [string, string, boolean][] = [["Fernet", "12", false], ["Pan dulce", "8", false], ["Sidra", scr === 2 ? "0" : "1", scr === 2]];
+  rows.forEach(([n, q, bad], i) => {
+    const y = 270 + i * 70; g.font = "30px sans-serif"; g.fillStyle = bad ? "#c4302b" : "#1f2a33"; g.textAlign = "left"; g.fillText(n, 40, y); g.textAlign = "right"; g.fillText(q, 320, y);
+  });
+  g.textAlign = "center";
+  if (scr === 2) { g.fillStyle = "#c4302b"; g.beginPath(); g.roundRect(40, 500, 280, 90, 20); g.fill(); g.fillStyle = "#ffffff"; g.font = "bold 36px sans-serif"; g.fillText("AGOTADA", 180, 558); }
+  else { g.fillStyle = "#0B7A52"; g.font = "bold 26px sans-serif"; g.fillText("Mostrador + Online", 180, 540); }
+};

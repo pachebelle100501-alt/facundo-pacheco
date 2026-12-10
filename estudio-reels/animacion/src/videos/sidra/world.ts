@@ -5,7 +5,7 @@ import { ctex, rng } from "../kiosco/paint";
 import { twoTone, TONE } from "../kiosco/shade";
 import { NOINK } from "../kiosco/ink";
 import { Pen, bodyFront, Outfit } from "../kiosco/toon";
-import { V3, camAt, shotAt, drawerOpen, persiana, phoneOn, phoneScreen, clienteOn, clienteExpr, ramonExpr, smooth } from "./story";
+import { V3, camAt, shotAt, drawerOpen, persiana, phoneOn, phoneScreen, clienteOn, clienteExpr, ramonExpr, smooth, BURSTS, clientePos, drawPhone, priceCard } from "./story";
 
 const RAMON: Outfit = { jacket: "#c4553f", pants: "#3b3f52", boots: "#4a3528", hat: "hair", hair: "#3a2a20", moustache: "#3a2a20", skin: "#f1c9a2", build: "stout" };
 const CLIENTE: Outfit = { jacket: "#2f7fd6", pants: "#2b2f3a", boots: "#222222", hat: "hair", hair: "#1c1410", skin: "#e0b088" };
@@ -96,29 +96,7 @@ const phoneTex = (on: number, scr: number) => ctex(`cel_${on.toFixed(2)}_${scr}`
   g.fillStyle = on > 0 ? "#ffffff" : "#0d0d12"; g.beginPath(); g.roundRect(18, 30, 324, 660, 30); g.fill();
   if (on <= 0) return;
   g.globalAlpha = on;
-  const head = scr === 0 ? "#2f7fd6" : "#0B7A52";
-  g.fillStyle = head; g.beginPath(); g.roundRect(18, 30, 324, 120, [30, 30, 0, 0]); g.fill();
-  g.fillStyle = "#ffffff"; g.font = "bold 36px sans-serif"; g.textAlign = "left";
-  g.fillStyle = "#1f2a33";
-  if (scr === 0) {
-    g.fillStyle = "#ffffff"; g.fillText("Pedido online", 40, 102);
-    g.fillStyle = "#1f2a33"; g.font = "bold 40px sans-serif"; g.fillText("Sidra x 6", 40, 240);
-    g.font = "30px sans-serif"; g.fillText("Total  $33.000", 40, 300); g.fillText("Pago: aprobado", 40, 350);
-    g.fillStyle = "#2f7fd6"; g.beginPath(); g.roundRect(40, 430, 280, 90, 20); g.fill();
-    g.fillStyle = "#ffffff"; g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.fillText("Nuevo pedido", 180, 488);
-    return;
-  }
-  g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(40, 58, 64, 64, 14); g.fill();
-  g.fillStyle = "#0B7A52"; g.font = "bold 50px sans-serif"; g.textAlign = "center"; g.fillText("A", 72, 108);
-  g.fillStyle = "#ffffff"; g.font = "bold 34px sans-serif"; g.textAlign = "left"; g.fillText("Alitienda", 120, 102);
-  g.fillStyle = "#1f2a33"; g.font = "bold 30px sans-serif"; g.fillText("Stock", 40, 210);
-  const rows: [string, string, boolean][] = [["Fernet", "12", false], ["Pan dulce", "8", false], ["Sidra", scr === 2 ? "0" : "1", scr === 2]];
-  rows.forEach(([n, q, bad], i) => {
-    const y = 270 + i * 70; g.font = "30px sans-serif"; g.fillStyle = bad ? "#c4302b" : "#1f2a33"; g.textAlign = "left"; g.fillText(n, 40, y); g.textAlign = "right"; g.fillText(q, 320, y);
-  });
-  g.textAlign = "center";
-  if (scr === 2) { g.fillStyle = "#c4302b"; g.beginPath(); g.roundRect(40, 500, 280, 90, 20); g.fill(); g.fillStyle = "#ffffff"; g.font = "bold 36px sans-serif"; g.fillText("AGOTADA", 180, 558); }
-  else { g.fillStyle = "#0B7A52"; g.font = "bold 26px sans-serif"; g.fillText("Mostrador + Online", 180, 540); }
+  drawPhone(g, scr);
 });
 const shutterTex = () => ctex("persiana", 1024, 1024, (g) => {
   g.fillStyle = "#9aa2ab"; g.fillRect(0, 0, 1024, 1024);
@@ -151,6 +129,7 @@ export class World {
   private bills: THREE.Group;
   private fan!: THREE.Group;
   private bulbs: THREE.Mesh[] = [];
+  private yerba!: THREE.Mesh; private priceTex!: (t: string, p: string, c: string) => THREE.Texture;
   private sparks!: THREE.Points; private sparkSeed: { o: THREE.Vector3; v: THREE.Vector3; t0: number; c: THREE.Color }[] = [];
   private cli!: THREE.Mesh; private cliCv!: HTMLCanvasElement; private cliTex!: THREE.CanvasTexture; private cliKey = "";
 
@@ -222,12 +201,14 @@ export class World {
     R.add(box(0.12, 4.2, 0.12, lam({ color: "#2a2f38" }), 3.6, 0, 6.2));
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.2, 1.6) })); lamp.position.set(3.6, 4.25, 6.2); lamp.layers.set(NOINK); R.add(lamp);
     // detalles de barrio: carteles de precios a mano, frascos de golosinas, ventilador de techo
-    const priceTex = (t: string, p: string, c: string) => ctex(`precio_${t}`, 256, 200, (g) => {
+    const priceTex = (t: string, p: string, c: string) => ctex(`precio_${t}_${p}`, 256, 200, (g) => {
       g.fillStyle = c; g.fillRect(0, 0, 256, 200); g.strokeStyle = "#241726"; g.lineWidth = 8; g.strokeRect(4, 4, 248, 192);
       g.fillStyle = "#241726"; g.textAlign = "center"; g.font = "bold 44px sans-serif"; g.fillText(t, 128, 70);
       g.fillStyle = "#c4302b"; g.font = "bold 64px sans-serif"; g.fillText(p, 128, 160);
     });
-    ([["YERBA", "$4.200", "#fff36b", -1.6, 2.55], ["ALFAJOR", "$900", "#ffffff", -0.85, 2.6], ["GASEOSA", "$2.900", "#9ef0c0", 1.9, 2.55]] as const)
+    this.yerba = card(priceTex("YERBA", priceCard(0), "#fff36b"), 0.5, 0.39, false); this.yerba.position.set(-1.6, 2.55, -1.9); this.yerba.rotation.z = -0.06; R.add(this.yerba);
+    this.priceTex = priceTex;
+    ([ ["ALFAJOR", "$900", "#ffffff", -0.85, 2.6], ["GASEOSA", "$2.900", "#9ef0c0", 1.9, 2.55]] as const)
       .forEach(([t, p, c, x, y], i) => { const s = card(priceTex(t, p, c), 0.5, 0.39, false); s.position.set(x, y, -1.9); s.rotation.z = (i - 1) * 0.06; R.add(s); });
     const jarM = new THREE.MeshPhongMaterial({ color: "#dff3ff", transparent: true, opacity: 0.55, shininess: 80 });
     (["#e94b3c", "#f2c230", "#6cbf4a"]).forEach((c, i) => {
@@ -254,7 +235,7 @@ export class World {
     // fuegos artificiales (puntos aditivos que estallan en el cielo; se ven sólo afuera)
     const N = 600, rs = rng(31);
     const pal = [new THREE.Color(3, 1, 0.6), new THREE.Color(1, 3, 1.4), new THREE.Color(3, 2.6, 0.8), new THREE.Color(1.2, 1.6, 3.4)];
-    const bursts = [[620, -3, 9], [640, 3.5, 10], [662, -0.5, 11], [680, 2, 8.5]];
+    const bursts = BURSTS;
     for (let i = 0; i < N; i++) {
       const b = bursts[i % 4]; const th = rs() * 6.28, ph = Math.acos(2 * rs() - 1), sp = 2.2 + rs() * 0.6;
       this.sparkSeed.push({ o: new THREE.Vector3(b[1], b[2], -6), v: new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)).multiplyScalar(sp), t0: b[0], c: pal[(i >> 2) % 4] });
@@ -320,10 +301,10 @@ export class World {
     this.ramon.rotation.y = Math.atan2(cam.position.x - this.ramon.position.x, cam.position.z - this.ramon.position.z);
     this.drawRamon(f);
     for (const b of this.bulbs) { const on2 = (Math.floor(f / 9) + b.userData.k) % 3 !== 0; (b.material as THREE.MeshBasicMaterial).color.copy(b.userData.c).multiplyScalar(on2 ? 1 : 0.25); }
+    { const m = this.yerba.material as THREE.MeshLambertMaterial; const t = this.priceTex("YERBA", priceCard(f), "#fff36b"); if (m.map !== t) { m.map = t; m.needsUpdate = true; } }
     this.cli.visible = clienteOn(f);
     if (this.cli.visible) {
-      const back = f >= 512, enter = back ? smooth((f - 512) / 25) : 1;
-      this.cli.position.set(back ? -0.45 : -0.5, 0, back ? 1.7 - 0.9 * enter : 1.3);
+      this.cli.position.set(...clientePos(f));
       this.cli.rotation.y = Math.atan2(cam.position.x - this.cli.position.x, cam.position.z - this.cli.position.z);
       this.drawCli(f);
     }
