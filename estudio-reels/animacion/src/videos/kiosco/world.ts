@@ -101,7 +101,7 @@ const phoneTex = (on: number, ok: boolean) => ctex(`cel_${on.toFixed(2)}_${ok}`,
   if (!ok) {
     ["Yerba 1 kg   $4.200", "Alfajor x2   $1.800", "Gaseosa      $2.900"].forEach((s, i) => g.fillText(s, 40, 220 + i * 60));
     g.fillStyle = "#0B7A52"; g.beginPath(); g.roundRect(40, 420, 280, 90, 20); g.fill();
-    g.fillStyle = "#ffffff"; g.font = "bold 36px sans-serif"; g.fillText("✔ Venta registrada", 52, 478);
+    g.fillStyle = "#ffffff"; g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.fillText("✔ Registrada", 180, 478);
   } else {
     g.fillText("Cierre de caja", 40, 220);
     g.font = "28px sans-serif"; g.fillText("Esperado  $380.000", 40, 290); g.fillText("Contado   $380.000", 40, 340);
@@ -138,6 +138,7 @@ export class World {
   private ramon: THREE.Mesh; private ramonMat: THREE.MeshBasicMaterial; private ramonCv: HTMLCanvasElement; private ramonTex: THREE.CanvasTexture;
   private ramonKey = "";
   private bills: THREE.Group;
+  private fan!: THREE.Group;
 
   constructor() {
     const R = this.root;
@@ -206,6 +207,25 @@ export class World {
     // farol de la calle
     R.add(box(0.12, 4.2, 0.12, lam({ color: "#2a2f38" }), 3.6, 0, 6.2));
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.2, 1.6) })); lamp.position.set(3.6, 4.25, 6.2); lamp.layers.set(NOINK); R.add(lamp);
+    // detalles de barrio: carteles de precios a mano, frascos de golosinas, ventilador de techo
+    const priceTex = (t: string, p: string, c: string) => ctex(`precio_${t}`, 256, 200, (g) => {
+      g.fillStyle = c; g.fillRect(0, 0, 256, 200); g.strokeStyle = "#241726"; g.lineWidth = 8; g.strokeRect(4, 4, 248, 192);
+      g.fillStyle = "#241726"; g.textAlign = "center"; g.font = "bold 44px sans-serif"; g.fillText(t, 128, 70);
+      g.fillStyle = "#c4302b"; g.font = "bold 64px sans-serif"; g.fillText(p, 128, 160);
+    });
+    ([["YERBA", "$4.200", "#fff36b", -1.6, 2.55], ["ALFAJOR", "$900", "#ffffff", -0.85, 2.6], ["GASEOSA", "$2.900", "#9ef0c0", 1.9, 2.55]] as const)
+      .forEach(([t, p, c, x, y], i) => { const s = card(priceTex(t, p, c), 0.5, 0.39, false); s.position.set(x, y, -1.9); s.rotation.z = (i - 1) * 0.06; R.add(s); });
+    const jarM = new THREE.MeshPhongMaterial({ color: "#dff3ff", transparent: true, opacity: 0.55, shininess: 80 });
+    (["#e94b3c", "#f2c230", "#6cbf4a"]).forEach((c, i) => {
+      const x = -1.35 + i * 0.28;
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 20), jarM); jar.position.set(x, 1.1, 0.05); R.add(jar);
+      const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.16, 16), lam({ color: c })); fill.position.set(x, 1.06, 0.05); R.add(fill);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 20), lam({ color: "#d14a3a" })); lid.position.set(x, 1.25, 0.05); R.add(lid);
+    });
+    this.fan = new THREE.Group(); this.fan.position.set(-1.2, 2.7, 1.2);
+    this.fan.add(box(0.05, 0.3, 0.05, lam({ color: "#e8e2d2" }), 0, 0, 0));
+    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.015, 0.14), lam({ color: "#8a5634" })); b.position.set(0.35 * Math.cos(i * Math.PI / 2), 0, 0.35 * Math.sin(i * Math.PI / 2)); b.rotation.y = -i * Math.PI / 2; this.fan.add(b); }
+    R.add(this.fan);
     // Ramón (tarjeta plana detrás del mostrador)
     this.ramonCv = document.createElement("canvas"); this.ramonCv.width = 1200; this.ramonCv.height = 2000;
     this.ramonTex = new THREE.CanvasTexture(this.ramonCv); this.ramonTex.colorSpace = THREE.SRGBColorSpace; this.ramonTex.anisotropy = 8;
@@ -235,9 +255,11 @@ export class World {
     cam.layers.enable(NOINK);
     this.drawer.position.z = -0.05 + (drawerOpen(f) ? 0.32 : 0);
     this.bills.visible = shotAt(f).id <= 2;
+    this.phone.visible = this.glow.visible = shotAt(f).id >= 3;
     const on = phoneOn(f), ok = closeOk(f);
     this.phoneMat.map = phoneTex(Math.round(on * 4) / 4, ok); this.phoneMat.needsUpdate = true;
     (this.glow.material as THREE.MeshBasicMaterial).opacity = on * (0.55 + 0.15 * Math.sin(f * 0.3));
+    this.fan.rotation.y = f * 0.35;
     const p = persiana(f);
     this.shutter.position.y = 3.85 - p * 2.55; // 0 = arriba (oculta tras el frente), 1 = cerrada
     this.shutter.scale.y = 1;

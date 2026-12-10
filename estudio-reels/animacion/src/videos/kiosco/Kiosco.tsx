@@ -72,12 +72,13 @@ export const Kiosco: React.FC = () => {
       <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 40, near: 0.05, far: 200 }}>
         <Inner />
       </ThreeCanvas>
+      {secCam && <AbsoluteFill style={{ background: "rgba(60,150,90,.55)", mixBlendMode: "multiply" }} />}
+      {secCam && <AbsoluteFill style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 6px)" }} />}
       {secCam && (
-        <AbsoluteFill style={{ background: "rgba(60,150,90,.55)", mixBlendMode: "multiply" }}>
-          <AbsoluteFill style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 2px, transparent 2px 6px)" }} />
-          <div style={{ position: "absolute", top: 150, left: 70, color: "#ff3b30", fontFamily: FONT, fontSize: 54 }}>● REC</div>
-          <div style={{ position: "absolute", top: 150, right: 70, color: "#e8ffe8", fontFamily: "monospace", fontSize: 50 }}>23:04:{String(12 + Math.floor((f - 250) / 30)).padStart(2, "0")}</div>
-          <div style={{ position: "absolute", bottom: 260, left: 70, color: "#e8ffe8", fontFamily: "monospace", fontSize: 40 }}>CAM 01 · MOSTRADOR</div>
+        <AbsoluteFill>
+          <div style={{ position: "absolute", top: 150, left: 70, color: "#ff3b30", fontFamily: FONT, fontWeight: 900, fontSize: 54 }}>● REC</div>
+          <div style={{ position: "absolute", top: 150, right: 70, color: "#e8ffe8", fontFamily: "monospace", fontWeight: 700, fontSize: 50 }}>23:04:{String(12 + Math.floor((f - 250) / 30)).padStart(2, "0")}</div>
+          <div style={{ position: "absolute", bottom: 260, left: 70, color: "#ffffff", fontFamily: "monospace", fontWeight: 700, fontSize: 46, textShadow: "0 0 6px #000" }}>CAM 01 · MOSTRADOR</div>
         </AbsoluteFill>
       )}
       {ov && (
