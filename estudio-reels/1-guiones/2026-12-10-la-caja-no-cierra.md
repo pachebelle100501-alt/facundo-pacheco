@@ -4,7 +4,7 @@
 - Voz: **la graba Facundo** (`voz.wav`). Ritmo de la skill: 3,2–3,8 palabras por segundo, de corrido y casi sin silencios.
 - Sin subtítulos en la versión principal. Cifras discretas arriba del cuadro.
 - Música: **sí**, original y generada con `plantillas/audio/music.py`, tono cálido de barrio (guitarra y percusión suave), 19 dB debajo de la voz. Final a −14 LUFS.
-- Estado: **esperando `voz.wav`**. La imagen se sincroniza con las palabras de tu grabación.
+- Estado: **voz recibida** (`2-crudo/la-caja-no-cierra/voz.m4a`, 19,1 s, −19,5 LUFS, limpia). Tiempos por palabra en `palabras.json`. **Manda el plan v3 de abajo**: Facundo grabó su propio texto, más corto.
 
 ## Voz en off (85 palabras, unos 24 s)
 > Faltan cuarenta mil pesos y nadie sabe dónde están.
@@ -47,3 +47,20 @@ Con Alitienda cada venta queda registrada sola y el cierre de caja te sale en 1 
 👉 Probá la demo gratis, link en bio. Hecho en Argentina 🇦🇷
 
 #almacen #kiosco #comerciodebarrio #cierredecaja #emprendedoresargentinos #puntodeventa #alitienda
+
+## Plan v3 · sincronizado con la voz grabada (19,1 s · 30 fps)
+Texto grabado: «Faltan cuarenta mil pesos. ¿Será un vuelto mal dado, o un fiado sin anotar? ¿Alguien se lo llevó? Con Alitienda eso no pasa: queda todo registrado. Y podés probar la demo ya mismo.»
+
+Ritmo: unas 1,8 palabras por segundo (la skill sugiere 3,2–3,8). Las pausas se llenan con movimiento de cámara y sonido. No se acelera la voz.
+
+| Cuadros | Palabras | Imagen | Cifra arriba | Sonido |
+|---|---|---|---|---|
+| 0–70 | «Faltan cuarenta mil pesos» | La cámara entra hacia el mostrador del kiosco de noche. Cajón abierto, Ramón con cara de susto | **−$40.000** (en «cuarenta», cuadro 30) | clack del cajón en el cuadro 0 + golpe grave en el 30 |
+| 70–115 | «será…» (pausa larga) | Ramón cuenta billetes con un acercamiento lento a las manos | $340.000 → $352.000 | billetes + tic |
+| 115–145 | «un vuelto mal dado» | Recuerdo con tono cálido: un vuelto de más que se va en la mano de un cliente | — | monedas |
+| 145–225 | «o un fiado sin anotar» | El cuaderno de fiado con una página en blanco que pasa sola | — | página |
+| 250–300 | «¿Alguien se lo llevó?» | Toma tipo cámara de seguridad del local vacío. Sombra sospechosa | REC 23:04 | grave de tensión |
+| 300–330 | «Con…» (pausa) | 1 s de casi silencio. La cámara gira hacia el celular sobre el mostrador | — | música que corta |
+| 330–385 | «Alitienda eso no pasa» | El celular se ilumina con brillo verde #0B7A52 y aparece la venta registrada | ✔ | beep de escáner |
+| 385–470 | «queda todo registrado» | La pantalla del cierre de caja: «Esperado $380.000 · Contado $380.000 ✔». Ramón sonríe | $380.000 ✔ | ding de caja |
+| 470–573 | «y podés probar la demo ya mismo» | La cámara sale a la calle, baja la persiana con el logo verde Alitienda y aparece «Probá la demo gratis · link en bio». Termina en «mismo» | demo gratis | persiana + la música cierra |
