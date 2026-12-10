@@ -18,3 +18,7 @@
 - Historias: 11/12 12:30 (caja, 462532065) y 14/12 12:30 (sidra, 462532033). Reel de prueba sidra con gancho: jue 17/12 19:00 (462532000).
 - «Precio viejo»: mié 16/12 12:00 reel (462653767) + historia 12:30 (462653785).
 - 2026-12-18 12:00 El fiado (Reel IG+FB) → Metricool 462735074 · Story 12:30 → 462735103
+- 2026-12-10 19:00 Teaser sidra (Story IG+FB) → 462769522
+- 2026-12-11 19:00 Carrusel "3 errores" (IG+FB) → 462769555
+- 2026-12-12 12:00 Precio viejo (Reel, movido del 16/12) → 462769734 · Story 12:30 → 462769745
+- 2026-12-12 19:00 Story "¿Cuánto aumentó tu proveedor?" → 462769572
