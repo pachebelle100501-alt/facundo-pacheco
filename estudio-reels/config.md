@@ -16,3 +16,4 @@
 - Programado: «La caja no cierra», viernes 11/12 12:00 (Reel IG + FB), post Metricool 462387793.
 - «Vendí sidra que no tenía»: lunes 14/12 12:00, IG+FB Reel, Metricool post 462522744.
 - Historias: 11/12 12:30 (caja, 462532065) y 14/12 12:30 (sidra, 462532033). Reel de prueba sidra con gancho: jue 17/12 19:00 (462532000).
+- «Precio viejo»: mié 16/12 12:00 reel (462653767) + historia 12:30 (462653785).
