@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --verde: #0B7A52; --ink: #ffffff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; }
+      #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #subs { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+      .grp { position: absolute; left: 0; bottom: 400px; width: 100%; padding: 0 110px; text-align: center; opacity: 0; visibility: hidden; overflow: visible; }
+      .w { position: relative; display: inline-block; margin: 6px 4px; padding: 6px 14px 10px; font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 68px; line-height: 1; color: var(--ink); letter-spacing: 0.01em;
+        text-shadow: 0 0 2px #241726, 3px 3px 0 #241726, -3px 3px 0 #241726, 3px -3px 0 #241726, -3px -3px 0 #241726, 0 8px 20px rgba(0,0,0,.45); transform-origin: 50% 60%; }
+      .bg { position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--verde); box-shadow: 0 10px 26px rgba(11,122,82,.45); opacity: 0; transform: scaleX(0); transform-origin: 0% 50%; }
+      .tx { position: relative; z-index: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23.3" data-width="1080" data-height="1920">
+      <video id="video" class="clip" data-start="0" data-duration="23.3" data-track-index="0" src="assets/video.mp4" muted playsinline></video>
+      <audio id="mezcla" class="clip" data-start="0" data-duration="23.3" data-track-index="1" src="assets/mezcla.wav"></audio>
+      <div id="subs" class="clip" data-start="0" data-duration="23.3" data-track-index="2" data-track-kind="captions">
+        <div class="grp" id="g0"><span class="w" id="w0"><span class="bg" id="b0"></span><span class="tx">LA</span></span> <span class="w" id="w1"><span class="bg" id="b1"></span><span class="tx">HISTORIA</span></span> <span class="w" id="w2"><span class="bg" id="b2"></span><span class="tx">DE</span></span></div>
+        <div class="grp" id="g1"><span class="w" id="w3"><span class="bg" id="b3"></span><span class="tx">TODOS</span></span> <span class="w" id="w4"><span class="bg" id="b4"></span><span class="tx">LOS</span></span> <span class="w" id="w5"><span class="bg" id="b5"></span><span class="tx">DÍAS.</span></span></div>
+        <div class="grp" id="g2"><span class="w" id="w6"><span class="bg" id="b6"></span><span class="tx">TE</span></span> <span class="w" id="w7"><span class="bg" id="b7"></span><span class="tx">AUMENTÓ</span></span> <span class="w" id="w8"><span class="bg" id="b8"></span><span class="tx">EL</span></span></div>
+        <div class="grp" id="g3"><span class="w" id="w9"><span class="bg" id="b9"></span><span class="tx">PROVEEDOR</span></span> <span class="w" id="w10"><span class="bg" id="b10"></span><span class="tx">EL</span></span> <span class="w" id="w11"><span class="bg" id="b11"></span><span class="tx">LUNES.</span></span></div>
+        <div class="grp" id="g4"><span class="w" id="w12"><span class="bg" id="b12"></span><span class="tx">VOS</span></span> <span class="w" id="w13"><span class="bg" id="b13"></span><span class="tx">SEGUÍS</span></span> <span class="w" id="w14"><span class="bg" id="b14"></span><span class="tx">COBRANDO</span></span></div>
+        <div class="grp" id="g5"><span class="w" id="w15"><span class="bg" id="b15"></span><span class="tx">CON</span></span> <span class="w" id="w16"><span class="bg" id="b16"></span><span class="tx">EL</span></span> <span class="w" id="w17"><span class="bg" id="b17"></span><span class="tx">PRECIO</span></span></div>
+        <div class="grp" id="g6"><span class="w" id="w18"><span class="bg" id="b18"></span><span class="tx">VIEJO,</span></span></div>
+        <div class="grp" id="g7"><span class="w" id="w19"><span class="bg" id="b19"></span><span class="tx">PERO</span></span> <span class="w" id="w20"><span class="bg" id="b20"></span><span class="tx">CADA</span></span> <span class="w" id="w21"><span class="bg" id="b21"></span><span class="tx">VENTA</span></span></div>
+        <div class="grp" id="g8"><span class="w" id="w22"><span class="bg" id="b22"></span><span class="tx">PERDÉS</span></span> <span class="w" id="w23"><span class="bg" id="b23"></span><span class="tx">PLATA</span></span> <span class="w" id="w24"><span class="bg" id="b24"></span><span class="tx">Y</span></span></div>
+        <div class="grp" id="g9"><span class="w" id="w25"><span class="bg" id="b25"></span><span class="tx">NI</span></span> <span class="w" id="w26"><span class="bg" id="b26"></span><span class="tx">TE</span></span> <span class="w" id="w27"><span class="bg" id="b27"></span><span class="tx">ENTERÁS.</span></span></div>
+        <div class="grp" id="g10"><span class="w" id="w28"><span class="bg" id="b28"></span><span class="tx">CON</span></span> <span class="w" id="w29"><span class="bg" id="b29"></span><span class="tx">ALITIENDA</span></span> <span class="w" id="w30"><span class="bg" id="b30"></span><span class="tx">CARGÁS</span></span></div>
+        <div class="grp" id="g11"><span class="w" id="w31"><span class="bg" id="b31"></span><span class="tx">EL</span></span> <span class="w" id="w32"><span class="bg" id="b32"></span><span class="tx">AUMENTO.</span></span></div>
+        <div class="grp" id="g12"><span class="w" id="w33"><span class="bg" id="b33"></span><span class="tx">UNA</span></span> <span class="w" id="w34"><span class="bg" id="b34"></span><span class="tx">VEZ</span></span> <span class="w" id="w35"><span class="bg" id="b35"></span><span class="tx">SELECCIONÁS</span></span></div>
+        <div class="grp" id="g13"><span class="w" id="w36"><span class="bg" id="b36"></span><span class="tx">EL</span></span> <span class="w" id="w37"><span class="bg" id="b37"></span><span class="tx">AUMENTO,</span></span></div>
+        <div class="grp" id="g14"><span class="w" id="w38"><span class="bg" id="b38"></span><span class="tx">SI</span></span> <span class="w" id="w39"><span class="bg" id="b39"></span><span class="tx">QUERÉS</span></span> <span class="w" id="w40"><span class="bg" id="b40"></span><span class="tx">UN</span></span></div>
+        <div class="grp" id="g15"><span class="w" id="w41"><span class="bg" id="b41"></span><span class="tx">4,</span></span></div>
+        <div class="grp" id="g16"><span class="w" id="w42"><span class="bg" id="b42"></span><span class="tx">UN</span></span> <span class="w" id="w43"><span class="bg" id="b43"></span><span class="tx">20</span></span> <span class="w" id="w44"><span class="bg" id="b44"></span><span class="tx">O</span></span></div>
+        <div class="grp" id="g17"><span class="w" id="w45"><span class="bg" id="b45"></span><span class="tx">UN</span></span> <span class="w" id="w46"><span class="bg" id="b46"></span><span class="tx">5</span></span> <span class="w" id="w47"><span class="bg" id="b47"></span><span class="tx">POR CIENTO</span></span></div>
+        <div class="grp" id="g18"><span class="w" id="w48"><span class="bg" id="b48"></span><span class="tx">Y</span></span> <span class="w" id="w49"><span class="bg" id="b49"></span><span class="tx">SE</span></span> <span class="w" id="w50"><span class="bg" id="b50"></span><span class="tx">ACTUALIZAN</span></span></div>
+        <div class="grp" id="g19"><span class="w" id="w51"><span class="bg" id="b51"></span><span class="tx">AUTOMÁTICAMENTE</span></span> <span class="w" id="w52"><span class="bg" id="b52"></span><span class="tx">LOS</span></span> <span class="w" id="w53"><span class="bg" id="b53"></span><span class="tx">PRECIOS</span></span></div>
+        <div class="grp" id="g20"><span class="w" id="w54"><span class="bg" id="b54"></span><span class="tx">DEL</span></span> <span class="w" id="w55"><span class="bg" id="b55"></span><span class="tx">MOSTRADOR</span></span> <span class="w" id="w56"><span class="bg" id="b56"></span><span class="tx">Y</span></span></div>
+        <div class="grp" id="g21"><span class="w" id="w57"><span class="bg" id="b57"></span><span class="tx">DE</span></span> <span class="w" id="w58"><span class="bg" id="b58"></span><span class="tx">LA</span></span> <span class="w" id="w59"><span class="bg" id="b59"></span><span class="tx">TIENDA</span></span></div>
+        <div class="grp" id="g22"><span class="w" id="w60"><span class="bg" id="b60"></span><span class="tx">ONLINE.</span></span></div>
+        <div class="grp" id="g23"><span class="w" id="w61"><span class="bg" id="b61"></span><span class="tx">PROBÁ</span></span> <span class="w" id="w62"><span class="bg" id="b62"></span><span class="tx">LA</span></span> <span class="w" id="w63"><span class="bg" id="b63"></span><span class="tx">DEMO</span></span></div>
+        <div class="grp" id="g24"><span class="w" id="w64"><span class="bg" id="b64"></span><span class="tx">GRATIS.</span></span></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      function group(sel, a, b) {
+        tl.set(sel, { visibility: "visible" }, a);
+        tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, a);
+        tl.to(sel, { opacity: 0, duration: 0.1, ease: "power2.in" }, b - 0.1);
+        tl.set(sel, { opacity: 0, visibility: "hidden" }, b);
+      }
+      function word(w, bg, a, b) {
+        tl.to(bg, { opacity: 1, scaleX: 1, duration: Math.min(0.14, b - a), ease: "power2.out" }, a);
+        tl.fromTo(w, { scale: 1 }, { scale: 1.1, duration: 0.08, ease: "power2.out" }, a);
+        tl.to(w, { scale: 1, duration: 0.14, ease: "power2.out" }, a + 0.08);
+        tl.to(bg, { opacity: 0, duration: 0.1, ease: "power2.in" }, b);
+        tl.set(bg, { scaleX: 0 }, b + 0.1);
+      }
+      word("#w0","#b0",0.54,1.0);
+      word("#w1","#b1",1.0,1.34);
+      word("#w2","#b2",1.34,1.78);
+      word("#w0","#b0",0.0,0.62);
+      word("#w1","#b1",0.62,0.94);
+      word("#w2","#b2",0.94,1.12);
+      group("#g0",0.15,1.07);
+      word("#w3","#b3",1.12,1.26);
+      word("#w4","#b4",1.26,1.42);
+      word("#w5","#b5",1.42,1.62);
+      group("#g1",1.07,1.93);
+      word("#w6","#b6",1.98,2.16);
+      word("#w7","#b7",2.16,2.52);
+      word("#w8","#b8",2.52,2.62);
+      group("#g2",1.93,2.57);
+      word("#w9","#b9",2.62,3.0);
+      word("#w10","#b10",3.0,3.66);
+      word("#w11","#b11",3.66,4.0);
+      group("#g3",2.57,4.19);
+      word("#w12","#b12",4.24,4.34);
+      word("#w13","#b13",4.34,4.54);
+      word("#w14","#b14",4.54,4.98);
+      group("#g4",4.19,4.93);
+      word("#w15","#b15",4.98,5.16);
+      word("#w16","#b16",5.16,5.28);
+      word("#w17","#b17",5.28,5.42);
+      group("#g5",4.93,5.37);
+      word("#w18","#b18",5.42,5.82);
+      group("#g6",5.37,6.03);
+      word("#w19","#b19",6.08,6.46);
+      word("#w20","#b20",6.46,6.7);
+      word("#w21","#b21",6.7,7.08);
+      group("#g7",6.03,7.03);
+      word("#w22","#b22",7.08,7.34);
+      word("#w23","#b23",7.34,7.62);
+      word("#w24","#b24",7.62,8.16);
+      group("#g8",7.03,8.11);
+      word("#w25","#b25",8.16,8.26);
+      word("#w26","#b26",8.26,8.38);
+      word("#w27","#b27",8.38,8.76);
+      group("#g9",8.11,9.11);
+      word("#w28","#b28",9.2,9.36);
+      word("#w29","#b29",9.36,9.9);
+      word("#w30","#b30",9.9,10.74);
+      group("#g10",9.15,10.69);
+      word("#w31","#b31",10.74,10.86);
+      word("#w32","#b32",10.86,11.06);
+      group("#g11",10.69,11.41);
+      word("#w33","#b33",11.46,11.62);
+      word("#w34","#b34",11.62,11.88);
+      word("#w35","#b35",11.88,13.48);
+      group("#g12",11.41,13.43);
+      word("#w36","#b36",13.48,13.78);
+      word("#w37","#b37",13.78,14.2);
+      group("#g13",13.43,14.41);
+      word("#w38","#b38",14.46,14.5);
+      word("#w39","#b39",14.5,14.66);
+      word("#w40","#b40",14.66,14.84);
+      group("#g14",14.41,14.79);
+      word("#w41","#b41",14.84,15.18);
+      group("#g15",14.79,15.25);
+      word("#w42","#b42",15.3,15.44);
+      word("#w43","#b43",15.44,15.66);
+      word("#w44","#b44",15.66,15.88);
+      group("#g16",15.25,15.83);
+      word("#w45","#b45",15.88,16.02);
+      word("#w46","#b46",16.02,16.26);
+      word("#w47","#b47",16.26,16.86);
+      group("#g17",15.83,16.81);
+      word("#w48","#b48",16.86,17.38);
+      word("#w49","#b49",17.38,17.44);
+      word("#w50","#b50",17.44,18.0);
+      group("#g18",16.81,17.95);
+      word("#w51","#b51",18.0,18.9);
+      word("#w52","#b52",18.9,19.06);
+      word("#w53","#b53",19.06,19.34);
+      group("#g19",17.95,19.29);
+      word("#w54","#b54",19.34,19.5);
+      word("#w55","#b55",19.5,20.02);
+      word("#w56","#b56",20.02,20.24);
+      group("#g20",19.29,20.19);
+      word("#w57","#b57",20.24,20.32);
+      word("#w58","#b58",20.32,20.42);
+      word("#w59","#b59",20.42,20.62);
+      group("#g21",20.19,20.57);
+      word("#w60","#b60",20.62,21.16);
+      group("#g22",20.57,21.51);
+      word("#w61","#b61",21.6,21.9);
+      word("#w62","#b62",21.9,21.98);
+      word("#w63","#b63",21.98,22.2);
+      group("#g23",21.55,22.15);
+      word("#w64","#b64",22.2,22.82);
+      group("#g24",22.15,23.17);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
