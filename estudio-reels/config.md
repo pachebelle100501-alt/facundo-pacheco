@@ -14,3 +14,4 @@
 - Lo único que hace Facundo: grabar la voz de cada guion.
 - Video público para Metricool: se sube con `git add -f` en `4-aprobados/` y se usa el link raw de GitHub (Metricool lo copia a su servidor).
 - Programado: «La caja no cierra», viernes 11/12 12:00 (Reel IG + FB), post Metricool 462387793.
+- «Vendí sidra que no tenía»: lunes 14/12 12:00, IG+FB Reel, Metricool post 462522744.
