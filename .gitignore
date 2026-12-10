@@ -12,3 +12,4 @@ estudio-reels/subtitulos/*/assets/*.wav
 estudio-reels/subtitulos/*/assets/*.mp4
 estudio-reels/subtitulos/*/node_modules/
 estudio-reels/subtitulos/*/renders/
+estudio-reels/subtitulos/*/.hyperframes/
