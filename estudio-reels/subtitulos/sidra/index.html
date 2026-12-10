@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --verde: #0B7A52; --ink: #ffffff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; }
+      #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #subs { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+      .grp { position: absolute; left: 0; bottom: 700px; width: 100%; padding: 0 110px; text-align: center; opacity: 0; visibility: hidden; overflow: visible; }
+      .w { position: relative; display: inline-block; margin: 6px 4px; padding: 6px 14px 10px; font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 68px; line-height: 1; color: var(--ink); letter-spacing: 0.01em;
+        text-shadow: 0 0 2px #241726, 3px 3px 0 #241726, -3px 3px 0 #241726, 3px -3px 0 #241726, -3px -3px 0 #241726, 0 8px 20px rgba(0,0,0,.45); transform-origin: 50% 60%; }
+      .bg { position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--verde); box-shadow: 0 10px 26px rgba(11,122,82,.45); opacity: 0; transform: scaleX(0); transform-origin: 0% 50%; }
+      .tx { position: relative; z-index: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23.3" data-width="1080" data-height="1920">
+      <video id="video" class="clip" data-start="0" data-duration="23.3" data-track-index="0" src="assets/video.mp4" muted playsinline></video>
+      <audio id="mezcla" class="clip" data-start="0" data-duration="23.3" data-track-index="1" src="assets/mezcla.wav"></audio>
+      <div id="subs" class="clip" data-start="0" data-duration="23.3" data-track-index="2" data-track-kind="captions">
+      <div class="grp" id="g0"><span class="w" id="w0"><span class="bg" id="b0"></span><span class="tx">31</span></span> <span class="w" id="w1"><span class="bg" id="b1"></span><span class="tx">DE</span></span> <span class="w" id="w2"><span class="bg" id="b2"></span><span class="tx">DICIEMBRE.</span></span></div>
+      <div class="grp" id="g1"><span class="w" id="w3"><span class="bg" id="b3"></span><span class="tx">ENTRA</span></span> <span class="w" id="w4"><span class="bg" id="b4"></span><span class="tx">UN</span></span> <span class="w" id="w5"><span class="bg" id="b5"></span><span class="tx">PEDIDO</span></span></div>
+      <div class="grp" id="g2"><span class="w" id="w6"><span class="bg" id="b6"></span><span class="tx">ONLINE,</span></span></div>
+      <div class="grp" id="g3"><span class="w" id="w7"><span class="bg" id="b7"></span><span class="tx">6</span></span> <span class="w" id="w8"><span class="bg" id="b8"></span><span class="tx">SIDRAS,</span></span></div>
+      <div class="grp" id="g4"><span class="w" id="w9"><span class="bg" id="b9"></span><span class="tx">LAS</span></span> <span class="w" id="w10"><span class="bg" id="b10"></span><span class="tx">COBRÁS</span></span> <span class="w" id="w11"><span class="bg" id="b11"></span><span class="tx">Y</span></span></div>
+      <div class="grp" id="g5"><span class="w" id="w12"><span class="bg" id="b12"></span><span class="tx">EN</span></span> <span class="w" id="w13"><span class="bg" id="b13"></span><span class="tx">LA</span></span> <span class="w" id="w14"><span class="bg" id="b14"></span><span class="tx">HELADERA</span></span></div>
+      <div class="grp" id="g6"><span class="w" id="w15"><span class="bg" id="b15"></span><span class="tx">NO</span></span> <span class="w" id="w16"><span class="bg" id="b16"></span><span class="tx">QUEDA</span></span> <span class="w" id="w17"><span class="bg" id="b17"></span><span class="tx">NINGUNA.</span></span></div>
+      <div class="grp" id="g7"><span class="w" id="w18"><span class="bg" id="b18"></span><span class="tx">EL</span></span> <span class="w" id="w19"><span class="bg" id="b19"></span><span class="tx">CLIENTE</span></span> <span class="w" id="w20"><span class="bg" id="b20"></span><span class="tx">FURIOSO.</span></span></div>
+      <div class="grp" id="g8"><span class="w" id="w21"><span class="bg" id="b21"></span><span class="tx">CON</span></span> <span class="w" id="w22"><span class="bg" id="b22"></span><span class="tx">ALITIENDA,</span></span></div>
+      <div class="grp" id="g9"><span class="w" id="w23"><span class="bg" id="b23"></span><span class="tx">VENDÉS</span></span> <span class="w" id="w24"><span class="bg" id="b24"></span><span class="tx">EN</span></span> <span class="w" id="w25"><span class="bg" id="b25"></span><span class="tx">EL</span></span></div>
+      <div class="grp" id="g10"><span class="w" id="w26"><span class="bg" id="b26"></span><span class="tx">MOSTRADOR</span></span> <span class="w" id="w27"><span class="bg" id="b27"></span><span class="tx">O</span></span> <span class="w" id="w28"><span class="bg" id="b28"></span><span class="tx">DESDE</span></span></div>
+      <div class="grp" id="g11"><span class="w" id="w29"><span class="bg" id="b29"></span><span class="tx">LA</span></span> <span class="w" id="w30"><span class="bg" id="b30"></span><span class="tx">TIENDA</span></span> <span class="w" id="w31"><span class="bg" id="b31"></span><span class="tx">ONLINE</span></span></div>
+      <div class="grp" id="g12"><span class="w" id="w32"><span class="bg" id="b32"></span><span class="tx">CON</span></span> <span class="w" id="w33"><span class="bg" id="b33"></span><span class="tx">EL</span></span> <span class="w" id="w34"><span class="bg" id="b34"></span><span class="tx">MISMO</span></span></div>
+      <div class="grp" id="g13"><span class="w" id="w35"><span class="bg" id="b35"></span><span class="tx">STOCK.</span></span></div>
+      <div class="grp" id="g14"><span class="w" id="w36"><span class="bg" id="b36"></span><span class="tx">SI</span></span> <span class="w" id="w37"><span class="bg" id="b37"></span><span class="tx">NO</span></span> <span class="w" id="w38"><span class="bg" id="b38"></span><span class="tx">HAY,</span></span></div>
+      <div class="grp" id="g15"><span class="w" id="w39"><span class="bg" id="b39"></span><span class="tx">NO</span></span> <span class="w" id="w40"><span class="bg" id="b40"></span><span class="tx">SE</span></span> <span class="w" id="w41"><span class="bg" id="b41"></span><span class="tx">VENDE.</span></span></div>
+      <div class="grp" id="g16"><span class="w" id="w42"><span class="bg" id="b42"></span><span class="tx">PERO</span></span> <span class="w" id="w43"><span class="bg" id="b43"></span><span class="tx">APARTE,</span></span></div>
+      <div class="grp" id="g17"><span class="w" id="w44"><span class="bg" id="b44"></span><span class="tx">EL</span></span> <span class="w" id="w45"><span class="bg" id="b45"></span><span class="tx">CLIENTE</span></span> <span class="w" id="w46"><span class="bg" id="b46"></span><span class="tx">VUELVE.</span></span></div>
+      <div class="grp" id="g18"><span class="w" id="w47"><span class="bg" id="b47"></span><span class="tx">PROBÁ</span></span> <span class="w" id="w48"><span class="bg" id="b48"></span><span class="tx">LA</span></span> <span class="w" id="w49"><span class="bg" id="b49"></span><span class="tx">DEMO</span></span></div>
+      <div class="grp" id="g19"><span class="w" id="w50"><span class="bg" id="b50"></span><span class="tx">GRATIS.</span></span></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      function group(sel, a, b) {
+        tl.set(sel, { visibility: "visible" }, a);
+        tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, a);
+        tl.to(sel, { opacity: 0, duration: 0.1, ease: "power2.in" }, b - 0.1);
+        tl.set(sel, { opacity: 0, visibility: "hidden" }, b);
+      }
+      function word(w, bg, a, b) {
+        tl.to(bg, { opacity: 1, scaleX: 1, duration: Math.min(0.14, b - a), ease: "power2.out" }, a);
+        tl.fromTo(w, { scale: 1 }, { scale: 1.1, duration: 0.08, ease: "power2.out" }, a);
+        tl.to(w, { scale: 1, duration: 0.14, ease: "power2.out" }, a + 0.08);
+        tl.to(bg, { opacity: 0, duration: 0.1, ease: "power2.in" }, b);
+        tl.set(bg, { scaleX: 0 }, b + 0.1);
+      }
+      word("#w0","#b0",0.54,1.0);
+      word("#w1","#b1",1.0,1.34);
+      word("#w2","#b2",1.34,1.78);
+      group("#g0",0.49,1.93);
+      word("#w3","#b3",1.98,2.06);
+      word("#w4","#b4",2.06,2.18);
+      word("#w5","#b5",2.18,2.44);
+      group("#g1",1.93,2.39);
+      word("#w6","#b6",2.44,2.78);
+      group("#g2",2.39,3.13);
+      word("#w7","#b7",3.4,3.72);
+      word("#w8","#b8",3.72,4.3);
+      group("#g3",3.35,4.45);
+      word("#w9","#b9",4.5,4.62);
+      word("#w10","#b10",4.62,5.08);
+      word("#w11","#b11",5.08,5.56);
+      group("#g4",4.45,5.51);
+      word("#w12","#b12",5.56,5.66);
+      word("#w13","#b13",5.66,5.74);
+      word("#w14","#b14",5.74,6.14);
+      group("#g5",5.51,6.09);
+      word("#w15","#b15",6.14,6.4);
+      word("#w16","#b16",6.4,6.64);
+      word("#w17","#b17",6.64,7.08);
+      group("#g6",6.09,7.11);
+      word("#w18","#b18",7.16,7.26);
+      word("#w19","#b19",7.26,7.82);
+      word("#w20","#b20",7.82,8.48);
+      group("#g7",7.11,8.79);
+      word("#w21","#b21",8.84,9.06);
+      word("#w22","#b22",9.06,9.62);
+      group("#g8",8.79,9.97);
+      word("#w23","#b23",10.04,10.58);
+      word("#w24","#b24",10.58,10.9);
+      word("#w25","#b25",10.9,11.02);
+      group("#g9",9.99,10.97);
+      word("#w26","#b26",11.02,11.58);
+      word("#w27","#b27",11.58,12.28);
+      word("#w28","#b28",12.28,12.42);
+      group("#g10",10.97,12.37);
+      word("#w29","#b29",12.42,12.62);
+      word("#w30","#b30",12.62,12.82);
+      word("#w31","#b31",12.82,13.1);
+      group("#g11",12.37,13.05);
+      word("#w32","#b32",13.1,13.5);
+      word("#w33","#b33",13.5,13.7);
+      word("#w34","#b34",13.7,13.96);
+      group("#g12",13.05,13.91);
+      word("#w35","#b35",13.96,14.24);
+      group("#g13",13.91,14.59);
+      word("#w36","#b36",14.76,15.04);
+      word("#w37","#b37",15.04,15.16);
+      word("#w38","#b38",15.16,15.36);
+      group("#g14",14.71,15.61);
+      word("#w39","#b39",15.66,15.78);
+      word("#w40","#b40",15.78,15.96);
+      word("#w41","#b41",15.96,16.32);
+      group("#g15",15.61,16.67);
+      word("#w42","#b42",17.3,17.9);
+      word("#w43","#b43",17.9,18.5);
+      group("#g16",17.25,18.75);
+      word("#w44","#b44",18.8,19.04);
+      word("#w45","#b45",19.04,19.42);
+      word("#w46","#b46",19.42,19.76);
+      group("#g17",18.75,20.11);
+      word("#w47","#b47",20.56,20.98);
+      word("#w48","#b48",20.98,21.08);
+      word("#w49","#b49",21.08,21.32);
+      group("#g18",20.51,21.27);
+      word("#w50","#b50",21.32,22.2);
+      group("#g19",21.27,22.55);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
