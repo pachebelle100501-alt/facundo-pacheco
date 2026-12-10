@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "historyId": "541281a9-9900-49c9-af95-4efb13dd9328",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "41f39587f3f57f27b0752585b841600d7536c80ec39fe29d3c5bd2c051fe8d00",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/41/41f39587f3f57f27b0752585b841600d7536c80ec39fe29d3c5bd2c051fe8d00"
+    },
+    "CLAUDE.md": {
+      "hash": "a51de3a9cf393a2a2b9b1912982cca014ca8f01a6e957fdb073ef1c2a9ade812",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/a5/a51de3a9cf393a2a2b9b1912982cca014ca8f01a6e957fdb073ef1c2a9ade812"
+    },
+    "assets/transcript.json": {
+      "hash": "b187df633a5464818206448a7899cf81d57281e1b5e4b247a3e897e345752e6e",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/b1/b187df633a5464818206448a7899cf81d57281e1b5e4b247a3e897e345752e6e"
+    },
+    "hyperframes.json": {
+      "hash": "3ce7be09e36d2a48a8b8133e3248689f452a1e06eb2bb9afb0dc1d333e53ad18",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/3c/3ce7be09e36d2a48a8b8133e3248689f452a1e06eb2bb9afb0dc1d333e53ad18"
+    },
+    "hyperframes.lock.json": {
+      "hash": "f50df170945aa2e46a07de3e4e8517f94be532f3f1bfc6ea205eda1ea799ac21",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/f5/f50df170945aa2e46a07de3e4e8517f94be532f3f1bfc6ea205eda1ea799ac21"
+    },
+    "index.html": {
+      "hash": "2bf62f0396a778b8819b94fbe6a47076e187836d2a91c977953cfc71eb777ea5",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/2b/2bf62f0396a778b8819b94fbe6a47076e187836d2a91c977953cfc71eb777ea5"
+    },
+    "meta.json": {
+      "hash": "da53eb3b7a7b36c61dcfbd58567690daaf0193cee7a1e76e952dbfdcc0ece0d7",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/da/da53eb3b7a7b36c61dcfbd58567690daaf0193cee7a1e76e952dbfdcc0ece0d7"
+    },
+    "package.json": {
+      "hash": "73d26063d2a2f652829a192bb4a82a82723a71f3ce6a38b91dc79384f4713a1d",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/73/73d26063d2a2f652829a192bb4a82a82723a71f3ce6a38b91dc79384f4713a1d"
+    },
+    "assets/mezcla.wav": {
+      "hash": "cc856683ed2abc94c1f80964dcb21c003a83957d0fe9b00313507395790fe80c",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/cc/cc856683ed2abc94c1f80964dcb21c003a83957d0fe9b00313507395790fe80c"
+    },
+    "assets/video.mp4": {
+      "hash": "40b50f7b79abfe16e91aaa3cc49a326e7bafec7c80d12da9324fe392969e2029",
+      "content": "/root/.cache/hyperframes/history/541281a9-9900-49c9-af95-4efb13dd9328/blobs/40/40b50f7b79abfe16e91aaa3cc49a326e7bafec7c80d12da9324fe392969e2029"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "edf9fec4-c84c-47b9-bcb2-f2f1a072c4c4-2"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "edf9fec4-c84c-47b9-bcb2-f2f1a072c4c4-0",
+        "image": "/home/user/facundo-pacheco/estudio-reels/subtitulos/sidra-prueba/.hyperframes/artifacts/snapshots/dcea035b-b0f9-4f55-8de7-abf07a5b8f07/frame-00-at-0.6s.png",
+        "time": 0.6,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796914066129,
+        "contentHash": "87ccd027c1e14bcea81c89894bbaa08e5cc3cd5518f55fbe8800e817af18fffa",
+        "revision": null,
+        "inputFingerprint": "c7dad7767b9fcae3344c8e64ff3daacb4716ee73547b1afdb3b227994e9dbc9a",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "edf9fec4-c84c-47b9-bcb2-f2f1a072c4c4-1",
+        "image": "/home/user/facundo-pacheco/estudio-reels/subtitulos/sidra-prueba/.hyperframes/artifacts/snapshots/dcea035b-b0f9-4f55-8de7-abf07a5b8f07/frame-01-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796914066129,
+        "contentHash": "758ab8dece35bbb0e1d525c67a2e0e19affe9196f750e8fb80128128d2460299",
+        "revision": null,
+        "inputFingerprint": "c7dad7767b9fcae3344c8e64ff3daacb4716ee73547b1afdb3b227994e9dbc9a",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "edf9fec4-c84c-47b9-bcb2-f2f1a072c4c4-2",
+        "image": "/home/user/facundo-pacheco/estudio-reels/subtitulos/sidra-prueba/.hyperframes/artifacts/snapshots/dcea035b-b0f9-4f55-8de7-abf07a5b8f07/frame-02-at-23.05s.png",
+        "time": 23.05,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796914066129,
+        "contentHash": "6fd0bb31318b17f26fa8f3d325292c2ba3476887d47e269fa7de5a710783a241",
+        "revision": null,
+        "inputFingerprint": "c7dad7767b9fcae3344c8e64ff3daacb4716ee73547b1afdb3b227994e9dbc9a",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "36f0d0da-1312-4634-8218-ba5d86981b45",
+      "completedAt": 1796914178671,
+      "output": "/home/user/facundo-pacheco/estudio-reels/subtitulos/sidra-prueba/renders/prueba.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
