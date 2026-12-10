@@ -39,3 +39,6 @@ Los reels se hacen **animados** con la skill `herramientas/shorts-animados-3d/` 
 - Confirmar antes de gastar créditos de IA (video/voz) por encima del límite de `config.md`.
 - Nada de contraseñas ni tokens en el repo: las cuentas se conectan como conectores en claude.ai.
 - Videos pesados (>50 MB) no se commitean (ver `.gitignore`).
+
+## HyperFrames (HTML → video, Apache-2.0)
+Skills en `.claude/skills/hyperframes*` y `media-use` (CLI: `npx hyperframes`). Uso: subtítulos animados, textos en pantalla, placas de cierre/CTA y gráficos sobre los reels 3D. Render local, gratis. Las funciones de HeyGen (voz IA, avatares, video generado) gastan créditos: confirmar antes. No se instalaron `reverse-any-video` ni `style-sampling` (sirven para copiar videos ajenos).
