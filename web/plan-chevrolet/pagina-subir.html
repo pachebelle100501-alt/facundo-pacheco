@@ -568,7 +568,7 @@ footer::before{content:"🎄 Felices Fiestas · Chevromax Rosario 🎁";display:
       <div>
 <section class="card" id="arma">
     <h2>Armá tu plan en 30 segundos</h2>
-    <p class="sub">Completá estos 4 datos y te mostramos el plan recomendado para vos.</p>
+    <p class="sub">Elegí tu 0km y cuándo retirarlo, y te mostramos tu plan. Los pasos 3 y 4 son opcionales.</p>
 
     <div class="step" id="s1"><i>1</i>¿Qué 0km querés retirar?</div>
     <div class="models" id="models" role="group" aria-labelledby="s1"></div>
@@ -584,10 +584,10 @@ footer::before{content:"🎄 Felices Fiestas · Chevromax Rosario 🎁";display:
     </div>
     <p class="hint">Con cuota pactada sabés en qué mes retirás. "Sin apuro" participa todos los meses del sorteo y podés licitar para adelantarlo.</p>
 
-    <label class="step" for="bud"><i>3</i>¿Cuánto podés pagar por mes?</label>
+    <label class="step" for="bud"><i>3</i>¿Cuánto podés pagar por mes? <small style="font-weight:500;opacity:.6">(opcional)</small></label>
     <div class="money"><span>$</span><input id="bud" inputmode="numeric" placeholder="Ej: 450.000" autocomplete="off"></div>
 
-    <div class="step" id="s4"><i>4</i>¿Qué tenés para entregar?</div>
+    <div class="step" id="s4"><i>4</i>¿Qué tenés para entregar? <small style="font-weight:500;opacity:.6">(opcional)</small></div>
     <div class="chips c3" id="tipo" role="group" aria-labelledby="s4">
       <button type="button" class="chip" data-v="Efectivo"><svg class="ic" aria-hidden="true"><use href="#i-cash"></use></svg>Efectivo</button>
       <button type="button" class="chip" data-v="Auto usado"><svg class="ic" aria-hidden="true"><use href="#i-car"></use></svg>Usado</button>
@@ -620,7 +620,7 @@ footer::before{content:"🎄 Felices Fiestas · Chevromax Rosario 🎁";display:
       <p class="hint">Si no sabés, dejalo vacío: te lo tasamos sin cargo con el valor de mercado.</p>
     </div>
 
-    <div class="err" id="err1" role="alert">Completá los 4 pasos para ver tu plan.</div>
+    <div class="err" id="err1" role="alert">Elegí tu 0km, la versión y cuándo retirarlo.</div>
     <button class="cta navy" id="calc" type="button">Ver mi plan recomendado</button>
   </section>
 <section class="card" id="res" aria-live="polite">
@@ -890,16 +890,17 @@ window.CFG = /*__CFG__*/null;
     var vi = $("ver").value, bud = num($("bud"));
     var hasEf = /Efectivo/.test(st.tipo), hasUs = /usado/.test(st.tipo);
     var ef = hasEf ? num($("cap")) : 0, uv = hasUs ? num($("uVal")) : 0, cap = ef + uv;
-    var bad = !st.m || vi === "" || st.k === null || !bud || !st.tipo ||
+    var bad = !st.m || vi === "" || st.k === null ||
       (hasEf && !$("cap").value) ||
       (hasUs && (!$("uMod").value.trim() || !$("uAnio").value || !$("uKm").value || !st.uEst));
-    if(bad){ $("err1").textContent = hasUs ? "Completá los 4 pasos y los datos de tu usado (marca y modelo, año, km y estado)." : "Completá los 4 pasos para ver tu plan."; $("err1").style.display = "block"; return; }
+    if(bad){ $("err1").textContent = hasUs ? "Completá los datos de tu usado (marca y modelo, año, km y estado)." : "Elegí tu 0km, la versión y cuándo retirarlo."; $("err1").style.display = "block"; return; }
     st.us = hasUs ? { mod:$("uMod").value.trim(), ver:$("uVer").value.trim(), anio:$("uAnio").value, km:num($("uKm")), est:st.uEst, val:uv } : null;
     st.ef = ef;
     $("err1").style.display = "none";
     var W = { model:st.m.id, name:st.m.v[+vi][0], price:st.m.v[+vi][1], img:st.m.img };
     var k = st.k;
     var r = recommend(W, k, bud);
+    if(r && !bud) r.fits = true;
     var p = r.p;
     st.rec = { W:W, r:r, k:k, bud:bud, cap:cap };
 
@@ -924,7 +925,10 @@ window.CFG = /*__CFG__*/null;
     $("rRows").innerHTML = rows.map(function(x){ return '<div class="row'+(x[2]?' '+x[2]:'')+'"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'; }).join("");
 
     var s = $("rStatus");
-    if(st.us && !st.us.val){
+    if(!st.tipo){
+      s.className = "status ok";
+      s.innerHTML = "Para retirarlo necesitás <b>" + fmt(r.need) + "</b> de entrega. Reservá tu voucher y lo vemos juntos por WhatsApp: también tomamos tu usado.";
+    } else if(st.us && !st.us.val){
       s.className = "status no";
       s.innerHTML = "Para retirarlo necesitás <b>" + fmt(r.need) + "</b> de entrega. Tasamos tu usado sin cargo para ver cuánto cubre" + (st.ef ? ", más tus " + fmt(st.ef) + " en efectivo." : ".");
     } else if(cap >= r.need){
@@ -1011,7 +1015,7 @@ window.CFG = /*__CFG__*/null;
       "👤 " + nom + "\n📱 " + tel + "\n" +
       "🚗 Quiero retirar: " + R.W.name + (R.k ? " en la cuota " + R.k : " (sin apuro)") + "\n" +
       "📋 Plan recomendado: " + p.label + "\n" + (R.alt ? "➖ " + R.alt + "\n" : "") +
-      "💳 Puedo pagar por mes: " + fmt(R.bud) + "\n" +
+      "💳 Puedo pagar por mes: " + (R.bud ? fmt(R.bud) : "a definir") + "\n" +
       (st.ef ? "💵 Efectivo: " + fmt(st.ef) + "\n" : "") +
       (st.us ? "🚙 Usado: " + st.us.mod + (st.us.ver ? " " + st.us.ver : "") + " " + st.us.anio + " · " + st.us.km.toLocaleString("es-AR") + " km · estado " + st.us.est + " · valor estimado " + (st.us.val ? fmt(st.us.val) : "a tasar") + "\n" : "") +
       "📌 Entrega necesaria: " + fmt(R.r.need) + (st.us && !st.us.val ? "" : falta > 0 ? " – me faltan " + fmt(falta) : " ✅") + "\n\n" +
@@ -1025,7 +1029,7 @@ window.CFG = /*__CFG__*/null;
       btn.disabled = false; btn.textContent = "Quiero este plan + voucher";
     };
     fetch("/api/consulta", { method:"POST", headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({ nombre:nom + " · WA " + tel, localidad:"-", modelo:R.W.name, plan:p.label + " · cuota " + (R.k || "sin apuro") + " · paga " + fmt(R.bud) + "/mes", codigo:code }) })
+      body: JSON.stringify({ nombre:nom + " · WA " + tel, localidad:"-", modelo:R.W.name, plan:p.label + " · cuota " + (R.k || "sin apuro") + " · paga " + (R.bud ? fmt(R.bud) : "a definir") + "/mes", codigo:code }) })
       .then(function(r){ return r.json(); })
       .then(function(d){ done(d.numero || CFG.wa[0]); })
       .catch(function(){ done(CFG.wa[0]); });
@@ -1321,6 +1325,22 @@ function openFor(id){var el=id&&document.getElementById(id);if(!el)return;var f=
 document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)openFor(a.getAttribute('href').slice(1));},true);
 document.addEventListener('click',function(e){if(e.target.closest('#pactada button[data-k]')){setTimeout(function(){var t=document.getElementById('arma');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},150);}});
 if(location.hash)openFor(location.hash.slice(1));
+})();
+</script>
+<style>
+#vbar{position:fixed;left:12px;right:84px;bottom:14px;z-index:60;display:flex;align-items:center;justify-content:center;gap:8px;background:#16a34a;color:#fff;font-weight:800;font-size:15px;white-space:nowrap;padding:14px 10px;border-radius:14px;box-shadow:0 6px 0 #0e6b31,0 10px 24px rgba(0,0,0,.25);text-decoration:none;animation:vbp 2s infinite}
+@keyframes vbp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+#vbar.hide{display:none}
+@media(min-width:700px){#vbar{left:auto;right:96px;width:360px}}
+</style>
+<a id="vbar" href="#arma">🎟️ Reservá tu voucher $1.000.000</a>
+<script>
+(function(){var b=document.getElementById('vbar');if(!b)return;
+b.addEventListener('click',function(e){e.preventDefault();var now=document.getElementById('now'),done=document.getElementById('nowDone');
+ var t=(done&&done.style.display!=='none')?done:(now&&now.style.display!=='none')?now:document.getElementById('arma');
+ t.scrollIntoView({behavior:'smooth',block:'start'});if(t===now){var n=document.getElementById('nNom');if(n)setTimeout(function(){n.focus({preventScroll:true})},600);}});
+var watch=['now','nowDone','arma'].map(function(i){return document.getElementById(i)}).filter(Boolean);
+if('IntersectionObserver'in window){var vis=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(x){x.isIntersecting?vis.add(x.target):vis.delete(x.target)});var f=document.getElementById('now'),d=document.getElementById('nowDone');var formOn=[f,d].some(function(el){return el&&vis.has(el)&&el.style.display!=='none'});b.classList.toggle('hide',formOn);});watch.forEach(function(el){io.observe(el)});}
 })();
 </script>
 </body>
