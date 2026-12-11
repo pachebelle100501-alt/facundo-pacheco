@@ -68,6 +68,11 @@ h2{font-size:22px;margin:0 0 10px}
   </div>
 </header>
 <main>
+  <section class="band">
+    <h2>RSI 14 diario · top 100</h2>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="rsiOn" style="width:22px;height:22px">Avisarme cuando una del top 100 baje de 20 o suba de 70</label>
+    <ul class="al" id="rsiList"><li><span>Cargando…</span></li></ul>
+  </section>
   <section class="band"><div class="grid" id="coins"></div></section>
   <section class="band">
     <h2>Nueva alerta</h2>
@@ -88,13 +93,13 @@ h2{font-size:22px;margin:0 0 10px}
     </form>
     <p class="note">El id está en la dirección de la moneda en coingecko.com (por ejemplo coingecko.com/es/monedas/<b>ethereum</b>).</p>
   </section>
-  <section class="band"><div class="warn">Las zonas cargadas al inicio son las más recientes que nombró EmprendedoresXXI en sus vivos del 13/10 al 08/12/2026; cada alerta dice de qué vivo es. Son opiniones del video, no asesoramiento financiero. Los avisos funcionan mientras la app está abierta.</div></section>
+  <section class="band"><div class="warn">Las zonas cargadas al inicio son las más recientes que nombró EmprendedoresXXI en sus vivos del 13/10 al 08/12/2026; cada alerta dice de qué vivo es. Son opiniones del video, no asesoramiento financiero. Con "Activar avisos" te llegan aunque la app esté cerrada (en iPhone, agregala antes a la pantalla de inicio).</div></section>
 </main>
 <div id="toast" role="alert"></div>
 <script>
 {
 const KEY='alertasCripto.v1';
-const API='https://<REF>.supabase.co/functions/v1/alertas';
+const API='https://dfselxjnkhcgaaoyosrt.supabase.co/functions/v1/alertas';
 const OLD=[['BTC',83730,'Zona de venta'],['BTC',77000,'Objetivo 77.000–78.000'],['BTC',54500,'Compra futuros'],['BTC',40000,'Acumulación spot'],
  ['BTC',30000,'Zona de impacto'],['BTC',28000,'Futuros'],['BTC',18000,'Futuros'],
  ['XRP',0.52,'Futuros'],['LINK',6.20,'Futuros'],['LINK',5.20,'Futuros'],['QNT',100,'Acumulación 99–100']];
@@ -153,7 +158,7 @@ async function pushSub(ask){
 let srv=false;
 async function sync(){
  try{const s=await pushSub(false);if(!s){srv=false;return}
-  const r=await api({action:'sync',sub:s.toJSON(),coins:S.coins,alerts:S.al});srv=true;
+  const r=await api({action:'sync',sub:s.toJSON(),coins:S.coins,alerts:S.al,rsi:!!S.rsi});srv=true;
   let ch=false;for(const a of S.al)if(r.fired&&r.fired[a.id]===(a.v||0)&&!a.f){a.f=true;ch=true}
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};render()}
  }catch(e){srv=false}
@@ -273,6 +278,13 @@ $('coins').onclick=e=>{
  S.al.forEach(setDir);save();render();
 };
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+$('rsiOn').checked=!!S.rsi;
+$('rsiOn').onchange=e=>{S.rsi=e.target.checked;save();if(S.rsi&&!srv)toast('Para recibir avisos de RSI, tocá "Activar avisos".')};
+async function rsiLoad(){try{const {list}=await api({action:'rsi'});
+ $('rsiList').innerHTML=list.length?list.map(x=>`<li><span><b>${esc(x.sym)}</b> #${x.rank} · RSI ${x.rsi.toFixed(1)} · ${x.zone==='baja'?'<b style="color:var(--hot)">sobreventa (&lt;20)</b>':'<b>sobrecompra (&gt;70)</b>'} · ${esc(fmt(x.price))}</span></li>`).join('')
+  :'<li><span>Ninguna del top 100 está ahora con RSI menor a 20 o mayor a 70.</span></li>'}catch(e){$('rsiList').innerHTML='<li><span>No se pudo cargar el RSI.</span></li>'}
+ setTimeout(rsiLoad,300000)}
+rsiLoad();
 render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
 }
 </script>
