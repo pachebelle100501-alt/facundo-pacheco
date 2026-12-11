@@ -753,7 +753,7 @@ footer::before{content:"🎄 Felices Fiestas · Chevromax Rosario 🎁";display:
   </div>
 </footer>
 
-<a class="fwa js-wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></a>
+<a class="fwa js-wa" href="#" target="_blank" rel="noopener" aria-label="Más información por WhatsApp"><span class="fwat">Más información</span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></a>
 
 <script>
 
@@ -1331,9 +1331,15 @@ if(location.hash)openFor(location.hash.slice(1));
 #vbar{position:fixed;left:12px;right:84px;bottom:14px;z-index:60;display:flex;align-items:center;justify-content:center;gap:8px;background:#16a34a;color:#fff;font-weight:800;font-size:15px;white-space:nowrap;padding:14px 10px;border-radius:14px;box-shadow:0 6px 0 #0e6b31,0 10px 24px rgba(0,0,0,.25);text-decoration:none;animation:vbp 2s infinite}
 @keyframes vbp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 #vbar.hide{display:none}
+#vbar{background:linear-gradient(180deg,#22c55e,#16a34a);border:1px solid rgba(255,255,255,.35);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;letter-spacing:.2px;will-change:transform;backface-visibility:hidden}
+#vbar svg{flex:none;width:24px;height:24px}
+#vbar b{color:#fff7c2;font-weight:900}
+.fwa{z-index:61!important}
+.fwat{position:absolute;bottom:62px;right:-4px;white-space:nowrap;background:#fff;color:#0b1d4f;font-weight:800;font-size:12px;padding:5px 9px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.2);border:2px solid #25d366}
+.fwat:after{content:"";position:absolute;right:22px;bottom:-7px;border:6px solid transparent;border-top-color:#25d366;border-bottom:0}
 @media(min-width:700px){#vbar{left:auto;right:96px;width:360px}}
 </style>
-<a id="vbar" href="#arma">🎟️ Reservá tu voucher $1.000.000</a>
+<a id="vbar" href="#arma"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg><span>Reservá tu voucher <b>$1.000.000</b></span></a>
 <script>
 (function(){var b=document.getElementById('vbar');if(!b)return;
 b.addEventListener('click',function(e){e.preventDefault();var now=document.getElementById('now'),done=document.getElementById('nowDone');
