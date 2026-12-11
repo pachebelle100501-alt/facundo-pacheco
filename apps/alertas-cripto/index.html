@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertas cripto</title>
+<meta name="claude:search" content="App de alertas de precios cripto con precios en vivo de Binance y CoinGecko. Muestra cada moneda con su precio, la variación del día y una escalera de zonas de precio; avisa con notificación, sonido y vibración cuando el precio cruza una zona. Parecido a un monitor de precios o a las alertas de un exchange.">
+<meta name="theme-color" content="#0f1714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tablero de guardia, calmo y exacto; avisa fuerte solo cuando hace falta.
+   IDEA: la pizarra de precios de una casa de cambio, cada moneda con su escalera de niveles.
+   PICTURE: por moneda, una regla vertical con las zonas y el precio actual como marcador.
+   COLOUR and TYPE: verde noche #0f1714, tiza #eef3ef, verde suba #4fd18b, rojo baja #ff6b6b, alerta ámbar suave #ffd479. Inter Tight + Inter.
+   LAYOUT: barra de estado arriba, tarjetas de monedas en grilla, formulario de alertas abajo; una columna en el celular. */
+:root{color-scheme:dark;--bg:#0f1714;--card:#16211c;--line:#26342d;--ink:#eef3ef;--mut:#9db0a5;--up:#4fd18b;--dn:#ff6b6b;--hot:#ffd479}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.px{font-family:"Inter Tight",Inter,sans-serif}
+.band{padding:18px max(4vw,14px);max-width:1240px;margin:0 auto}
+header.band{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0}
+.st{color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
+.dot.ok{background:var(--up)}.dot.bad{background:var(--dn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--up);color:#062615;border-color:var(--up)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px}
+.c.hit{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.tk{font-size:15px;color:var(--mut);font-weight:600}
+.px{font-size:clamp(28px,7vw,36px);font-weight:700;line-height:1.1;white-space:nowrap}
+.ch{font-size:14px;font-weight:600}.ch.u{color:var(--up)}.ch.d{color:var(--dn)}
+.src{font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.lad{position:relative;border-left:2px solid var(--line);margin-left:10px;min-height:170px}
+.lv{position:absolute;left:-6px;right:0;display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;transform:translateY(-50%)}
+.lv i{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.lv.ab i{background:var(--dn)}.lv.ar i{background:var(--up)}.lv.f{opacity:.45}
+.now{position:absolute;left:-8px;right:0;height:0;border-top:2px dashed var(--hot);transition:top .6s}
+.now b{position:absolute;right:0;top:-20px;font-size:12px;color:var(--hot)}
+ul.al{list-style:none;margin:8px 0 0;padding:0;grid-column:1/-1;display:grid;gap:6px}
+ul.al li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+ul.al li span{flex:1}ul.al button{min-height:36px;padding:4px 10px;font-size:14px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+h2{font-size:22px;margin:0 0 10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hot);color:#2a1d00;font-weight:600;padding:14px 18px;border-radius:12px;max-width:92vw;display:none;z-index:9}
+.warn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.now{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div><h1>Alertas cripto</h1><div class="st" id="st"><span class="dot" id="dot"></span>Conectando…</div></div>
+  <div class="bar">
+    <button class="pri" id="perm">Activar avisos</button>
+    <button id="wake" aria-pressed="false">Pantalla siempre encendida</button>
+    <button id="test">Probar aviso</button>
+  </div>
+</header>
+<main>
+  <section class="band"><div class="grid" id="coins"></div></section>
+  <section class="band">
+    <h2>Nueva alerta</h2>
+    <form id="f">
+      <label>Moneda<select id="fc"></select></label>
+      <label>Precio (USD)<input id="fp" inputmode="decimal" required placeholder="54500"></label>
+      <label>Nota<input id="fn" placeholder="Zona de compra"></label>
+      <button class="pri" type="submit">Agregar alerta</button>
+    </form>
+    <p class="note">La alerta avisa cuando el precio llega al nivel desde donde está ahora: si el nivel está abajo, avisa al bajar; si está arriba, al subir.</p>
+  </section>
+  <section class="band">
+    <h2>Agregar moneda</h2>
+    <form id="fm">
+      <label>Ticker<input id="mt" placeholder="ETH" required autocapitalize="characters"></label>
+      <label>Id en CoinGecko<input id="mg" placeholder="ethereum" required></label>
+      <button type="submit">Agregar moneda</button>
+    </form>
+    <p class="note">El id está en la dirección de la moneda en coingecko.com (por ejemplo coingecko.com/es/monedas/<b>ethereum</b>).</p>
+  </section>
+  <section class="band"><div class="warn">Las zonas cargadas al inicio son las más recientes que nombró EmprendedoresXXI en sus vivos del 13/10 al 08/12/2026; cada alerta dice de qué vivo es. Son opiniones del video, no asesoramiento financiero. Los avisos funcionan mientras la app está abierta.</div></section>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+{
+const KEY='alertasCripto.v1';
+const API='https://<REF>.supabase.co/functions/v1/alertas';
+const OLD=[['BTC',83730,'Zona de venta'],['BTC',77000,'Objetivo 77.000–78.000'],['BTC',54500,'Compra futuros'],['BTC',40000,'Acumulación spot'],
+ ['BTC',30000,'Zona de impacto'],['BTC',28000,'Futuros'],['BTC',18000,'Futuros'],
+ ['XRP',0.52,'Futuros'],['LINK',6.20,'Futuros'],['LINK',5.20,'Futuros'],['QNT',100,'Acumulación 99–100']];
+const VER=2;
+const DEF={coins:[
+ {t:'BTC',g:'bitcoin',b:'BTCUSDT',z:''},
+ {t:'ETH',g:'ethereum',b:'ETHUSDT',z:''},
+ {t:'XRP',g:'ripple',b:'XRPUSDT',z:''},
+ {t:'LINK',g:'chainlink',b:'LINKUSDT',z:''},
+ {t:'SOL',g:'solana',b:'SOLUSDT',z:'Ya llegó a su zona de acumulación según el video; no dio precio.'},
+ {t:'PUMP',g:'pump-fun',b:'',z:''},
+ {t:'QNT',g:'quant-network',b:'QNTUSDT',z:''},
+ {t:'XLM',g:'stellar',b:'XLMUSDT',z:''},
+ {t:'DOGE',g:'dogecoin',b:'DOGEUSDT',z:''},
+ {t:'TAO',g:'bittensor',b:'TAOUSDT',z:''},
+ {t:'INJ',g:'injective-protocol',b:'INJUSDT',z:''},
+ {t:'FET',g:'fetch-ai',b:'FETUSDT',z:''},
+ {t:'THETA',g:'theta-token',b:'THETAUSDT',z:''}],
+ al:[
+ ['BTC',83730,'Venta (vivo 06/12)'],['BTC',40000,'Compra futuros y acumulación (vivo 08/12)'],['BTC',30000,'Zona de impacto (vivo 06/12)'],
+ ['BTC',26518,'Futuros (vivo 08/12)'],['BTC',17308,'Futuros (vivo 08/12)'],
+ ['ETH',1231,'Futuros y acumulación (vivo 08/12)'],['ETH',380,'Zona más baja (vivo 08/12)'],
+ ['XRP',0.52,'Futuros (vivo 08/12)'],['XRP',0.29,'Zona de impacto (vivo 08/12)'],
+ ['LINK',6.10,'Futuros (vivo 29/11)'],['LINK',5.20,'Futuros (vivo 29/11)'],
+ ['PUMP',0.001263,'Futuros (vivo 08/12)'],['QNT',100,'Acumulación 99–100 (vivo 22/11)'],
+ ['XLM',0.09,'Futuros (vivo 03/12)'],['DOGE',0.032,'Futuros (vivo 03/12)'],['TAO',52.5,'Futuros (vivo 03/12)'],
+ ['INJ',1.80,'Futuros (vivo 08/12)'],['FET',0.077,'Futuros (vivo 08/12)'],['THETA',0.078,'Futuros (vivo 08/12)']
+ ].map(a=>({id:'z2-'+a[0]+'-'+a[1],c:a[0],p:a[1],n:a[2],dir:'',on:true,f:false}))};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.coins){S=JSON.parse(JSON.stringify(DEF));S.v=VER;S.seen=DEF.al.map(a=>a.id)}
+else if((S.v||1)<VER){
+ // Quita solo las alertas precargadas de antes que siguen tal cual (sin editar ni pausar); lo demás queda.
+ S.al=S.al.filter(a=>{const m=/^d(\d+)$/.exec(a.id);if(!m)return true;const o=OLD[+m[1]];
+  return !(o&&a.c===o[0]&&a.p===o[1]&&(a.n||'')===o[2]&&a.on!==false)});
+ // OKB entró por error (era PUMP); se quita solo si sigue como estaba y sin alertas.
+ S.coins=S.coins.filter(c=>!(c.t==='OKB'&&c.g==='okb'&&!S.al.some(a=>a.c==='OKB')));
+ const q=S.coins.find(c=>c.t==='QNT');if(q&&q.z==='Acumulación desde 99–100 según el video.')q.z='';
+ const s=S.coins.find(c=>c.t==='SOL');if(s&&s.z==='En acumulación según el video, sin precio dado.')s.z=DEF.coins.find(c=>c.t==='SOL').z;
+ S.seen=S.seen||[];
+ for(const c of DEF.coins)if(!S.coins.some(x=>x.t===c.t))S.coins.push({...c});
+ for(const a of DEF.al){if(S.seen.includes(a.id))continue;S.seen.push(a.id);
+  if(!S.al.some(x=>x.c===a.c&&x.p===a.p))S.al.push({...a})}
+ S.v=VER;
+}
+const P={},CH={},SRC={};let last=0,ok=false,wl=null,ac=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};clearTimeout(save.h);save.h=setTimeout(sync,800)};
+const api=(b)=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSub(ask){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window))return null;
+ if(Notification.permission!=='granted')return null;
+ const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+ if(!s&&ask){const {key}=await api({action:'vapid'});s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)})}
+ return s;
+}
+let srv=false;
+async function sync(){
+ try{const s=await pushSub(false);if(!s){srv=false;return}
+  const r=await api({action:'sync',sub:s.toJSON(),coins:S.coins,alerts:S.al});srv=true;
+  let ch=false;for(const a of S.al)if(r.fired&&r.fired[a.id]===(a.v||0)&&!a.f){a.f=true;ch=true}
+  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};render()}
+ }catch(e){srv=false}
+ status();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v==null?'—':'$'+(v>=1000?v.toLocaleString('es-AR',{maximumFractionDigits:0}):v>=1?v.toLocaleString('es-AR',{maximumFractionDigits:2}):v.toLocaleString('es-AR',{maximumFractionDigits:4}));
+const $=id=>document.getElementById(id);
+
+function render(){
+ $('coins').innerHTML=S.coins.map(c=>{
+  const p=P[c.t],ch=CH[c.t],as=S.al.filter(a=>a.c===c.t).sort((a,b)=>b.p-a.p);
+  const vals=as.map(a=>a.p).concat(p!=null?[p]:[]);
+  const hi=Math.max(...vals),lo=Math.min(...vals),pos=v=>hi===lo?50:6+88*(hi-v)/(hi-lo);
+  const hit=as.some(a=>a.f&&a.hot);
+  const lad=as.length?`<div class="lad">${as.map(a=>`<div class="lv ${a.dir==='abajo'?'ab':a.dir==='arriba'?'ar':''} ${a.f||!a.on?'f':''}" style="top:${pos(a.p)}%"><i></i>${esc(fmt(a.p))}</div>`).join('')}${p!=null?`<div class="now" style="top:${pos(p)}%"><b>ahora</b></div>`:''}</div>`:'<div></div>';
+  return `<article class="c ${hit?'hit':''}"><div><div class="tk">${esc(c.t)}</div><div class="px">${esc(fmt(p))}</div>
+   <div class="ch ${ch>=0?'u':'d'}">${ch==null?'':(ch>=0?'+':'')+ch.toFixed(2)+'% en 24 h'}</div>
+   <div class="src">${SRC[c.t]?'Fuente: '+esc(SRC[c.t]):''}</div>${c.z?`<div class="note">${esc(c.z)}</div>`:''}
+   <button style="margin-top:8px;min-height:36px;font-size:14px" data-rm="${esc(c.t)}">Quitar moneda</button></div>${lad}
+   <ul class="al">${as.map(a=>`<li><span>${esc(fmt(a.p))} · ${esc(a.n||'Alerta')}${a.dir?' · avisa al '+(a.dir==='abajo'?'bajar':'subir'):''}${a.f?' · <b style="color:var(--hot)">avisó</b>':''}${!a.on?' · pausada':''}</span>
+   <button data-ed="${a.id}">Editar</button><button data-tg="${a.id}">${a.f?'Rearmar':a.on?'Pausar':'Activar'}</button><button data-del="${a.id}">Borrar</button></li>`).join('')||'<li><span>Sin alertas.</span></li>'}</ul></article>`}).join('');
+ $('fc').innerHTML=S.coins.map(c=>`<option>${esc(c.t)}</option>`).join('');
+}
+
+function setDir(a){const p=P[a.c];if(p!=null&&!a.dir)a.dir=a.p<p?'abajo':'arriba'}
+function check(){
+ let changed=false;
+ for(const a of S.al){
+  const p=P[a.c];if(p==null)continue;
+  if(!a.dir){setDir(a);changed=true;continue}
+  if(!a.on||a.f)continue;
+  if((a.dir==='abajo'&&p<=a.p)||(a.dir==='arriba'&&p>=a.p)){a.f=true;a.hot=true;changed=true;fire(a,p)}
+ }
+ if(changed)save();
+}
+function beep(){try{ac=ac||new AudioContext();const t=ac.currentTime;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.2);o.start(t+d);o.stop(t+d+.22)})}catch(e){}}
+async function notify(title,body){
+ try{if(Notification.permission!=='granted')return;
+  const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r)r.showNotification(title,{body,icon:'icon-192.png',vibrate:[300,120,300],tag:title+body,requireInteraction:true});
+  else new Notification(title,{body});}catch(e){}
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',9000)}
+function fire(a,p){
+ const msg=`${a.c} llegó a ${fmt(a.p)} (${a.n||'alerta'}). Ahora ${fmt(p)}.`;
+ toast(msg);beep();try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}
+ notify('Alerta '+a.c,msg);
+}
+
+async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function binance(){
+ const cs=S.coins.filter(c=>c.b);if(!cs.length)return;
+ const q='symbols='+encodeURIComponent(JSON.stringify(cs.map(c=>c.b)));
+ let d;for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{d=await getJ(h+'/api/v3/ticker/24hr?'+q);break}catch(e){}}
+ if(!d){// si un par no existe, Binance rechaza todo el pedido: se piden de a uno
+  const r=await Promise.allSettled(cs.map(c=>getJ('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+c.b)));
+  d=r.filter(x=>x.status==='fulfilled').map(x=>x.value);if(!d.length)throw new Error('binance')}
+ for(const x of d){const c=cs.find(c=>c.b===x.symbol);if(c){P[c.t]=+x.lastPrice;CH[c.t]=+x.priceChangePercent;SRC[c.t]='Binance'}}
+}
+async function gecko(all){
+ const cs=S.coins.filter(c=>c.g&&(all||!c.b||SRC[c.t]!=='Binance'));if(!cs.length)return;
+ const d=await getJ('https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_24hr_change=true&ids='+cs.map(c=>encodeURIComponent(c.g)).join(','));
+ for(const c of cs){const x=d[c.g];if(x&&x.usd!=null){P[c.t]=x.usd;CH[c.t]=x.usd_24h_change;SRC[c.t]='CoinGecko'}}
+}
+let tick=0;
+async function poll(){
+ let good=false;
+ try{await binance();good=true}catch(e){S.coins.forEach(c=>{if(SRC[c.t]==='Binance')SRC[c.t]=''})}
+ if(tick%6===0||!good){try{await gecko(!good);good=true}catch(e){}}
+ tick++;ok=good;if(good)last=Date.now();check();render();status();
+ setTimeout(poll,document.hidden?30000:10000);
+}
+function status(){
+ $('dot').className='dot '+(ok?'ok':'bad');
+ const t=last?new Date(last).toLocaleTimeString('es-AR'):'';
+ $('st').lastChild.textContent=ok?`En vivo · actualizado ${t}${srv?' · avisos 24/7 activos':''}`:(last?`Sin conexión · último dato ${t}`:'Sin conexión con Binance ni CoinGecko');
+}
+
+$('perm').onclick=async()=>{
+ try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ if(!('Notification'in window)){toast('Este navegador no muestra notificaciones. Igual vas a tener sonido y vibración con la app abierta.');return}
+ const r=await Notification.requestPermission();
+ if(r==='granted'){try{await pushSub(true);await sync();toast(srv?'Listo: te avisa aunque la app esté cerrada.':'Avisos activados, pero no se pudo conectar con el servidor. Probá de nuevo.')}
+  catch(e){toast(/iPhone|iPad/.test(navigator.userAgent)?'En iPhone, primero agregá la app a la pantalla de inicio (Compartir → Agregar a inicio) y activá los avisos desde ahí.':'Avisos activados solo con la app abierta: este navegador no permite avisos en segundo plano.')}}
+ else toast('No se dieron permisos de notificación. Podés activarlos en los ajustes del navegador.');
+ $('perm').textContent=r==='granted'&&srv?'Avisos activados (app cerrada también)':'Activar avisos';
+};
+$('test').onclick=()=>fire({c:'BTC',p:P.BTC||0,n:'prueba'},P.BTC||0);
+$('wake').onclick=async()=>{
+ try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;$('wake').setAttribute('aria-pressed','false')})}
+  $('wake').setAttribute('aria-pressed',String(!!wl));$('wake').textContent=wl?'Pantalla encendida: sí':'Pantalla siempre encendida'}
+ catch(e){toast('Este celular no permite mantener la pantalla encendida desde la página.')}
+};
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&$('wake').getAttribute('aria-pressed')==='true'&&!wl){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}});
+
+let edit=null;
+$('f').onsubmit=e=>{
+ e.preventDefault();const v=$('fp').value.trim(),p=parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v);
+ if(!(p>0)){toast('Escribí un precio válido.');return}
+ if(edit){const a=S.al.find(a=>a.id===edit);Object.assign(a,{c:$('fc').value,p,n:$('fn').value.trim(),dir:'',f:false,hot:false,on:true,v:(a.v||0)+1});edit=null}
+ else S.al.push({id:'a'+Date.now(),c:$('fc').value,p,n:$('fn').value.trim(),dir:'',on:true,f:false});
+ S.al.forEach(setDir);save();render();e.target.reset();$('f').querySelector('[type=submit]').textContent='Agregar alerta';
+};
+$('fm').onsubmit=e=>{
+ e.preventDefault();const t=$('mt').value.trim().toUpperCase(),g=$('mg').value.trim().toLowerCase();
+ if(S.coins.some(c=>c.t===t)){toast('Esa moneda ya está.');return}
+ S.coins.push({t,g,b:t+'USDT',z:''});save();e.target.reset();render();
+};
+$('coins').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.del){S.al=S.al.filter(a=>a.id!==d.del)}
+ if(d.tg){const a=S.al.find(a=>a.id===d.tg);if(a.f){a.f=false;a.hot=false;a.dir='';a.v=(a.v||0)+1}else a.on=!a.on}
+ if(d.ed){const a=S.al.find(a=>a.id===d.ed);edit=a.id;$('fc').value=a.c;$('fp').value=a.p;$('fn').value=a.n||'';
+  $('f').querySelector('[type=submit]').textContent='Guardar cambios';$('f').scrollIntoView({behavior:'smooth'});return}
+ if(d.rm){if(b.dataset.sure){S.coins=S.coins.filter(c=>c.t!==d.rm);S.al=S.al.filter(a=>a.c!==d.rm)}else{b.dataset.sure=1;b.textContent='Tocá de nuevo para quitar';return}}
+ S.al.forEach(setDir);save();render();
+};
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
+}
+</script>
+</body>
+</html>
