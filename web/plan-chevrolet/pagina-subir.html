@@ -1306,7 +1306,7 @@ show(Object.keys(D)[0]);
 
 <script>
 (function(){
-var secs=[document.getElementById('comparador'),document.getElementById('videos'),document.querySelector('main.sec')];
+var secs=[document.getElementById('comparador'),document.getElementById('videos')];
 secs.forEach(function(sec){if(!sec)return;var w=sec.querySelector('.wrap');if(!w)return;
  var eb=w.querySelector(':scope>.eyebrow'),h=w.querySelector(':scope>.h2');if(!h)return;
  var hd=document.createElement('div');hd.className='foldhd';hd.setAttribute('role','button');hd.tabIndex=0;
@@ -1319,6 +1319,7 @@ secs.forEach(function(sec){if(!sec)return;var w=sec.querySelector('.wrap');if(!w
 });
 function openFor(id){var el=id&&document.getElementById(id);if(!el)return;var f=el.closest('.fold');if(f&&!f.classList.contains('open')){f.classList.add('open');setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'});},30);}}
 document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)openFor(a.getAttribute('href').slice(1));},true);
+document.addEventListener('click',function(e){if(e.target.closest('#pactada button[data-k]')){setTimeout(function(){var t=document.getElementById('arma');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},150);}});
 if(location.hash)openFor(location.hash.slice(1));
 })();
 </script>
