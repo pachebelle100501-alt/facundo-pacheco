@@ -1,6 +1,6 @@
 # ¿Me pasás el catálogo?
 
-**Estado:** programado y verificado en Metricool para @alitienda.com.ar el jueves 10/12/2026 a las 23:30 de Buenos Aires. ID `463322821`. Un MP4 en una única entrada para Instagram, con publicación automática. La ejecución empezó a las 23:07, después del horario habitual. Se utilizó la franja futura restante del día. Pendiente de confirmar enlace público de Instagram. [Planificador](https://app.metricool.com/planner/calendar?blogId=8692512&openWithPostUuid=-5531197744192863789) · [Video](https://static.metricool.com/planner/202612/8692512-file-3411558083726489458.mp4).
+**Estado:** publicado en Instagram. Programado originalmente en Metricool para @alitienda.com.ar el jueves 10/12/2026 a las 23:30 de Buenos Aires. ID `463322821`. Un MP4 en una única entrada para Instagram, con publicación automática. La ejecución empezó a las 23:07, después del horario habitual. Se utilizó la franja futura restante del día. Publicación confirmada por el planificador y las estadísticas de Reels. [Ver en Instagram](https://www.instagram.com/reel/DgyqRRrB1mb/). [Planificador](https://app.metricool.com/planner/calendar?blogId=8692512&openWithPostUuid=-5531197744192863789) · [Video](https://static.metricool.com/planner/202612/8692512-file-3411558083726489458.mp4).
 
 ## Pie de publicación
 
