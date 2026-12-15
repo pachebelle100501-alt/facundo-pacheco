@@ -24,6 +24,8 @@ Respuestas breves y precisas. Ahorrar tokens.
 - `media/<proyecto>/{crudo,editado,final}/`
 - `redes/calendario/` · `dropshipping/productos.md`
 - `docs/` — guías y plugins recomendados
+- `estudio-reels/` — estudio de Reels de @alitienda.com.ar (proyecto propio: abrir Claude Code ahí)
+- `alitienda/` — empresa alitienda.com.ar por áreas, Claude como director (proyecto propio)
 
 ## Reglas comunes
 - Confirmar antes de publicar, enviar, pagar, borrar o gastar créditos.
