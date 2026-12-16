@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
 export type Escena = {
-  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; barras?: boolean; entra?: boolean;
+  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; contener?: boolean; barras?: boolean; entra?: boolean;
   clip?: string; desde?: number; vel?: number; zoom?: [number, number];
   titulo?: string; sub?: string; kicker?: string; cta?: string; pos?: 'arriba' | 'centro' | 'abajo'; flash?: number; entraTexto?: number; cine?: boolean;
   cx?: number; cy?: number; explota?: number; modelo?: string; precio?: string; etiqueta?: string; color?: string; grande?: boolean; auto?: string; fondo?: string;
@@ -279,8 +279,13 @@ const Foto: React.FC<{e: Escena}> = ({e}) => {
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
       <Entrada>
-        <AbsoluteFill style={{transform: `scale(${z})`}}>
-          <Img src={staticFile(e.img!)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.12) saturate(1.15) brightness(0.95)'}} />
+        {e.contener ? (
+          <AbsoluteFill>
+            <Img src={staticFile(e.img!)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(40px) brightness(0.55) saturate(1.3)', transform: 'scale(1.2)'}} />
+          </AbsoluteFill>
+        ) : null}
+        <AbsoluteFill style={{transform: `scale(${z})`, alignItems: 'center', justifyContent: 'center'}}>
+          <Img src={staticFile(e.img!)} style={e.contener ? {height: 1720, borderRadius: 18, boxShadow: '0 30px 80px #000c'} : {width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.12) saturate(1.15) brightness(0.95)'}} />
         </AbsoluteFill>
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, #0008 100%)'}} />
       </Entrada>
