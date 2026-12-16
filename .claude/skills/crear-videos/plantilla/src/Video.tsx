@@ -1,12 +1,12 @@
-import {AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 export type Escena = {segundos: number; fondo: string; acento: string; icono: string; texto: string; locucion?: string; emocion?: string};
 export type Palabra = {p: string; i: number; f: number; escena: number};
-export type Guion = {fps: number; ancho: number; alto: number; audio: string | null; escenas: Escena[]; palabras?: Palabra[]; usuario?: string};
+export type Guion = {fps: number; ancho: number; alto: number; audio: string | null; escenas: Escena[]; palabras?: Palabra[]; usuario?: string; fondo3d?: string};
 
 const FUENTE = 'Montserrat, "Arial Black", sans-serif';
 
-const EscenaView = ({e, conSubtitulos}: {e: Escena; conSubtitulos: boolean}) => {
+const EscenaView = ({e, conSubtitulos, con3d}: {e: Escena; conSubtitulos: boolean; con3d: boolean}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const entra = spring({frame: f, fps, config: {damping: 12}});
@@ -15,14 +15,14 @@ const EscenaView = ({e, conSubtitulos}: {e: Escena; conSubtitulos: boolean}) => 
   const palabras = e.texto.split(' ');
   const porPalabra = Math.max(2, Math.floor((durationInFrames * 0.5) / palabras.length));
   return (
-    <AbsoluteFill style={{background: `radial-gradient(circle at 50% 35%, ${e.acento}33, ${e.fondo} 60%)`, alignItems: 'center', opacity: sale}}>
-      <div style={{position: 'absolute', top: '12%', width: '86%', textAlign: 'center', fontFamily: FUENTE, fontWeight: 900, fontSize: conSubtitulos ? 64 : 84, lineHeight: 1.15, color: 'white'}}>
+    <AbsoluteFill style={{background: con3d ? 'transparent' : `radial-gradient(circle at 50% 35%, ${e.acento}33, ${e.fondo} 60%)`, alignItems: 'center', opacity: con3d ? 1 : sale}}>
+      <div style={{position: 'absolute', top: '12%', width: '86%', textAlign: 'center', fontFamily: FUENTE, fontWeight: 900, fontSize: conSubtitulos ? 64 : 84, lineHeight: 1.15, color: 'white', textShadow: '0 6px 18px #000a'}}>
         {palabras.map((p, i) => {
           const t = spring({frame: f - i * porPalabra, fps, config: {damping: 14}});
           return <span key={i} style={{display: 'inline-block', margin: '0 10px', opacity: t, transform: `translateY(${(1 - t) * 40}px)`, color: i === palabras.length - 1 ? e.acento : 'white'}}>{p}</span>;
         })}
       </div>
-      <div style={{position: 'absolute', top: '36%', fontSize: 340, transform: `translateY(${flota}px) scale(${entra}) rotate(${(1 - entra) * -20}deg)`}}>{e.icono}</div>
+      {con3d ? null : <div style={{position: 'absolute', top: '36%', fontSize: 340, transform: `translateY(${flota}px) scale(${entra}) rotate(${(1 - entra) * -20}deg)`}}>{e.icono}</div>}
     </AbsoluteFill>
   );
 };
@@ -40,10 +40,10 @@ const Subtitulos = ({palabras, acentoDe}: {palabras: Palabra[]; acentoDe: (escen
   return (
     <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: '22%'}}>
       <div style={{fontFamily: FUENTE, fontWeight: 900, fontSize: 92, textTransform: 'uppercase', textAlign: 'center', width: '90%',
-        WebkitTextStroke: '10px black', paintOrder: 'stroke fill'}}>
-        {grupo.map((p) => {
+        WebkitTextStroke: '6px black', paintOrder: 'stroke fill'}}>
+        {grupo.map((p, k) => {
           const activa = p === palabras[idx];
-          return <span key={p.i} style={{display: 'inline-block', margin: '0 14px', color: activa ? acentoDe(p.escena) : 'white',
+          return <span key={p.i} style={{display: 'inline-block', marginRight: k < grupo.length - 1 ? '0.55em' : 0, color: activa ? acentoDe(p.escena) : 'white',
             transform: activa ? `scale(${0.9 + 0.2 * pop})` : 'none'}}>{p.p}</span>;
         })}
       </div>
@@ -56,10 +56,11 @@ export const Video = (g: Guion) => {
   const hay = !!g.palabras?.length;
   return (
     <AbsoluteFill style={{background: '#000'}}>
+      {g.fondo3d ? <OffthreadVideo src={staticFile(g.fondo3d)} muted /> : null}
       {g.audio ? <Audio src={staticFile(g.audio)} /> : null}
       {g.escenas.map((e, i) => {
         const dur = Math.max(1, Math.round(e.segundos * g.fps));
-        const s = <Sequence key={i} from={desde} durationInFrames={dur}><EscenaView e={e} conSubtitulos={hay} /></Sequence>;
+        const s = <Sequence key={i} from={desde} durationInFrames={dur}><EscenaView e={e} conSubtitulos={hay} con3d={!!g.fondo3d} /></Sequence>;
         desde += dur;
         return s;
       })}

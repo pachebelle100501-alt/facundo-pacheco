@@ -47,6 +47,9 @@ Voz predeterminada: **Tomás** (`edge:es-AR-TomasNeural`), con base enérgica es
 - Voz grabada por la persona: `public/escena_01.wav`, `escena_02.wav`… y `python3 voz.py grabada guion.json`.
 - Sin internet: `python3 voz.py <modelo>.onnx guion.json` (Piper, más robótica). Detalles en [voz](references/voz.md).
 
+### 5b. Personaje 3D (opcional, más profesional)
+Para un presentador 3D que habla sincronizado con la voz, después del paso 5 corré `blender/personaje3d.py` y agregá `"fondo3d": "fondo3d.mp4"` al guion. Remotion pone encima títulos, subtítulos y voz. Color y forma del personaje en `"personaje"` del guion o de `marca.json`. Tiempos, instalación y motor en [3D](references/blender3d.md). Siempre primero `--borrador` de una sola escena; el render final corre solo y no gasta tokens.
+
 ### 6. Animar y revisar
 `npx remotion still src/index.ts Video prueba.png --frame=60 --props=guion.json` para revisar un cuadro. Antes de entregar comprobá: texto dentro de los márgenes, subtítulos legibles, voz sincronizada, nada cortado.
 
