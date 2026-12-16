@@ -1,0 +1,11 @@
+{
+  "fps": 30,
+  "ancho": 1080,
+  "alto": 1920,
+  "audio": null,
+  "escenas": [
+    {"segundos": 3, "fondo": "#1b1f3b", "acento": "#ffd166", "icono": "📱", "texto": "¿Por qué tu celular no te hace caso con guantes?"},
+    {"segundos": 3, "fondo": "#0f3d3e", "acento": "#06d6a0", "icono": "⚡", "texto": "Tu pantalla no siente presión: siente electricidad"},
+    {"segundos": 3, "fondo": "#3d0f2e", "acento": "#ef476f", "icono": "🧤", "texto": "El guante aísla, y la señal nunca cambia"}
+  ]
+}
