@@ -6,18 +6,20 @@
    "tipo": "clip",
    "seg": 4.6,
    "clip": "c161252.mp4",
-   "desde": 1.6,
-   "vel": 0.8,
+   "desde": 1.4,
+   "vel": 0.7,
    "zoom": [
     1.0,
     1.15
    ],
-   "titulo": "PAPÁ NOEL DEJÓ ALGO EN ESTE BAÚL…",
-   "sub": "🎁 y no es lo que pensás",
-   "pos": "arriba",
+   "titulo": "Papá Noel dejó algo en este baúl…",
+   "sub": "y no es lo que pensás",
+   "pos": "abajo",
    "voz": "16-12-2026_16.54.m4a",
    "recorte": 0.289,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "CHEVROMAX PRESENTA",
+   "cine": true
   },
   {
    "tipo": "cuenta",
@@ -29,29 +31,32 @@
     1.1,
     1.35
    ],
-   "titulo": "¿LO ABRIMOS?",
+   "titulo": "¿Lo abrimos?",
    "voz": "16-12-2026_16.542.m4a",
    "recorte": 0.37,
-   "vozEn": 0.15
+   "vozEn": 0.15,
+   "cine": true
   },
   {
    "tipo": "clip",
    "seg": 4.3,
    "clip": "c161252.mp4",
-   "desde": 5.3,
-   "vel": 1.0,
+   "desde": 5.0,
+   "vel": 0.75,
    "zoom": [
     1.0,
     1.08
    ],
    "flash": 0.6,
-   "titulo": "3 REGALOS 🎄",
+   "titulo": "3 regalos",
    "sub": "y uno puede ser tuyo",
    "pos": "arriba",
    "entraTexto": 0.7,
    "voz": "16-12-2026_16.543.m4a",
    "recorte": 0.257,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "EDICIÓN NAVIDAD",
+   "cine": true
   },
   {
    "tipo": "regalo",
@@ -61,11 +66,13 @@
    "explota": 1.27,
    "modelo": "ONIX",
    "precio": "$6.855.900",
-   "etiqueta": "REGALO 1",
+   "etiqueta": "Primer regalo",
    "color": "#e63946",
    "voz": "16-12-2026_16.55.m4a",
    "recorte": 0.331,
-   "vozEn": 0.6
+   "vozEn": 0.6,
+   "auto": "autos/onix.png",
+   "fondo": "autos/chevrolet-ar-bloque-retail-onix-desktop.jpg"
   },
   {
    "tipo": "clip",
@@ -77,12 +84,13 @@
     1.05,
     1.2
    ],
-   "titulo": "RETIRALO SÍ O SÍ",
-   "sub": "✅ sí, leíste bien",
+   "titulo": "Retiralo sí o sí",
+   "sub": "sí, leíste bien",
    "pos": "abajo",
    "voz": "16-12-2026_16.56.m4a",
    "recorte": 0.306,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "0KM"
   },
   {
    "tipo": "regalo",
@@ -92,11 +100,13 @@
    "explota": 2.21,
    "modelo": "TRACKER",
    "precio": "$8.436.580",
-   "etiqueta": "REGALO 2",
+   "etiqueta": "Segundo regalo",
    "color": "#f4a261",
    "voz": "16-12-2026_16.562.m4a",
    "recorte": 0.267,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "auto": "autos/tracker.png",
+   "fondo": "autos/chevrolet-ar-bloque-retail-tracker-desktop.jpg"
   },
   {
    "tipo": "regalo",
@@ -106,15 +116,17 @@
    "explota": 1.77,
    "modelo": "S10",
    "precio": "$18.238.893",
-   "etiqueta": "EL MÁS GRANDE",
+   "etiqueta": "El más grande",
    "color": "#ffd60a",
    "grande": true,
    "voz": "16-12-2026_16.563.m4a",
    "recorte": 0.246,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "auto": "autos/s10.png",
+   "fondo": "autos/mh-carrusel-s10-my27-mobile.jpeg"
   },
   {
-   "tipo": "clip",
+   "tipo": "familia",
    "seg": 7.1,
    "clip": "c160632.mp4",
    "desde": 0.5,
@@ -123,15 +135,17 @@
     1.0,
     1.12
    ],
-   "titulo": "LIBRE CAMBIO",
-   "sub": "a toda la familia Chevrolet 🔄",
+   "titulo": "Libre cambio de modelo",
+   "sub": "a toda la familia Chevrolet",
    "pos": "centro",
    "voz": "16-12-2026_16.564.m4a",
    "recorte": 0.312,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "Y LO MEJOR",
+   "fondo": "autos/mh-captiva-mob.jpg"
   },
   {
-   "tipo": "clip",
+   "tipo": "fecha",
    "seg": 4.25,
    "clip": "c162200.mp4",
    "desde": 3.0,
@@ -140,12 +154,13 @@
     1.05,
     1.15
    ],
-   "titulo": "⏰ HASTA EL 24/12",
-   "sub": "después no hay más regalos",
+   "titulo": "Hasta el",
+   "sub": "de diciembre",
    "pos": "centro",
    "voz": "16-12-2026_16.565.m4a",
    "recorte": 0.348,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "ÚLTIMOS DÍAS"
   },
   {
    "tipo": "clip",
@@ -157,13 +172,14 @@
     1.0,
     1.1
    ],
-   "titulo": "VENÍ A CHEVROMAX 🎄",
-   "sub": "elegí el que más te guste",
-   "cta": "COMENTÁ «NAVIDAD» 👇",
+   "titulo": "Vení a Chevromax",
+   "sub": "y elegí el que más te guste",
+   "cta": "Comentá «NAVIDAD» 👇",
    "pos": "centro",
    "voz": "16-12-2026_16.57.m4a",
    "recorte": 0.371,
-   "vozEn": 0.1
+   "vozEn": 0.1,
+   "kicker": "TE ESPERAMOS"
   }
  ]
 }
