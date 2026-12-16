@@ -4,8 +4,30 @@
   "alto": 1920,
   "audio": null,
   "escenas": [
-    {"segundos": 3, "fondo": "#1b1f3b", "acento": "#ffd166", "icono": "📱", "texto": "¿Por qué tu celular no te hace caso con guantes?"},
-    {"segundos": 3, "fondo": "#0f3d3e", "acento": "#06d6a0", "icono": "⚡", "texto": "Tu pantalla no siente presión: siente electricidad"},
-    {"segundos": 3, "fondo": "#3d0f2e", "acento": "#ef476f", "icono": "🧤", "texto": "El guante aísla, y la señal nunca cambia"}
-  ]
+    {
+      "fondo": "#1b1f3b",
+      "acento": "#ffd166",
+      "icono": "📱",
+      "texto": "¿Por qué tu celular no te hace caso con guantes?",
+      "locucion": "[complice] ¿Te pasó esto? [sorpresa] ¡Tu celular no te hace caso cuando usás guantes!",
+      "segundos": 3
+    },
+    {
+      "fondo": "#0f3d3e",
+      "acento": "#06d6a0",
+      "icono": "⚡",
+      "texto": "Tu pantalla no siente presión: siente electricidad",
+      "locucion": "[misterio] Y es que tu pantalla no siente presión... [entusiasmo] ¡Siente electricidad!",
+      "segundos": 3
+    },
+    {
+      "fondo": "#3d0f2e",
+      "acento": "#ef476f",
+      "icono": "🧤",
+      "texto": "El guante aísla, y la señal nunca cambia",
+      "locucion": "[serio] El guante aísla tu dedo. [urgente] Mandáselo a ese amigo que se pelea con el celular en invierno.",
+      "segundos": 3
+    }
+  ],
+  "usuario": "@mi_cuenta"
 }

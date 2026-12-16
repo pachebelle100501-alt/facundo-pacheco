@@ -1,6 +1,22 @@
 # Voz gratis
 
-Orden recomendado: edge-tts (natural) → voz grabada por la persona → Piper (sin internet).
+Orden recomendado: edge-tts con Tomás (natural, predeterminada) → voz grabada por la persona → Piper (sin internet).
+
+## Emoción
+edge-tts gratis no acepta estilos de emoción directos, así que `voz.py` los arma frase por frase cambiando ritmo, tono y volumen:
+
+| Etiqueta | Ritmo | Tono | Volumen | Para |
+|---|---|---|---|---|
+| normal (base) | +8% | +2Hz | 0 | narración enérgica |
+| entusiasmo | +15% | +10Hz | +10% | revelaciones, remates |
+| sorpresa | +10% | +16Hz | +12% | ganchos, datos increíbles |
+| misterio | -8% | -6Hz | -8% | antes de revelar |
+| calma | -4% | -2Hz | -4% | explicaciones |
+| urgente | +22% | +6Hz | +12% | llamado a la acción |
+| complice | +2% | -2Hz | -6% | hablarle de vos a vos |
+| serio | 0 | -8Hz | 0 | datos duros |
+
+Ajustá los valores en `EMOCIONES` dentro de `voz.py` si una marca necesita otra personalidad. El audio final se ecualiza (presencia, compresión) y se normaliza a -14 LUFS, el volumen de Instagram y YouTube.
 
 ## edge-tts (voces neuronales de Microsoft Edge, gratis, sin cuenta)
 `pip install edge-tts`. Necesita internet. Es un servicio no oficial: si deja de funcionar, pasá a la voz grabada o a Piper.

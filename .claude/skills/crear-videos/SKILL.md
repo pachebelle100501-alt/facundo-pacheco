@@ -1,6 +1,6 @@
 ---
 name: crear-videos
-description: "Crea videos animados verticales (Reels, TikTok, Shorts) o horizontales de punta a punta con herramientas gratuitas: idea, guion, guion visual, voz, animación con código (Remotion) y render final. Úsala cuando la persona pida hacer un video animado, explicativo, de curiosidades o en un estilo copiado de videos de referencia, o una tanda de reels. No la uses para editar grabaciones reales con cara (usá equipo-video-foto) ni para generar video con IA paga."
+description: "Crea y automatiza videos animados verticales (Reels, TikTok, Shorts) de punta a punta con herramientas gratuitas: idea, guion, voz con emoción (Tomás por defecto), subtítulos karaoke, animación con código (Remotion), control de calidad y preparación para publicar, para la cuenta propia o de clientes. Úsala cuando la persona pida hacer un video animado o explicativo, una tanda de reels, copiar un estilo de referencia o automatizar contenido diario. No la uses para editar grabaciones reales con cara (usá equipo-video-foto) ni para generar video con IA paga."
 ---
 
 # Crear videos animados gratis
@@ -41,20 +41,23 @@ Pedí tema y público. Proponé 3–5 ideas con gancho. Con la elegida escribí 
 Completá `guion.json`: por escena `texto` (lo que se lee en pantalla), `locucion` (opcional, lo que se dice), `icono`, `fondo`, `acento`. Si el estilo necesita otro tipo de escena, agregá un componente nuevo en `src/` y un campo `tipo`. Mostralo y esperá aprobación.
 
 ### 5. Voz
-Usá la voz guardada en `estilo.md`; si no hay, la predeterminada `edge:es-AR-TomasNeural`. Las tres opciones generan `public/voz.wav` y ajustan la duración de cada escena a lo hablado:
-- **Natural (predeterminada):** `python3 voz.py edge:es-AR-TomasNeural guion.json --velocidad +5%`. Necesita internet.
-- **Grabada por la persona:** que grabe una toma por escena como `public/escena_01.wav`, `escena_02.wav`… y corré `python3 voz.py grabada guion.json` (recorta silencios solo).
-- **Sin internet:** `python3 voz.py <modelo>.onnx guion.json` con Piper (suena más robótica).
-Escribí la `locucion` como se habla: números en palabras, signos de pregunta y comas donde va la pausa.
+Voz predeterminada: **Tomás** (`edge:es-AR-TomasNeural`), con base enérgica estilo reel. Si `marca.json` indica otra, usá esa.
+- Escribí la `locucion` con emoción: cada frase puede empezar con `[entusiasmo]`, `[sorpresa]`, `[misterio]`, `[calma]`, `[urgente]`, `[complice]` o `[serio]`. Alterná emociones: un tono parejo suena robótico. Números en palabras, comas donde va la pausa, `...` para suspenso.
+- `python3 voz.py guion.json` genera `public/voz.wav` con calidad de locutor (-14 LUFS), los tiempos de cada palabra para los subtítulos karaoke y la duración de cada escena.
+- Voz grabada por la persona: `public/escena_01.wav`, `escena_02.wav`… y `python3 voz.py grabada guion.json`.
+- Sin internet: `python3 voz.py <modelo>.onnx guion.json` (Piper, más robótica). Detalles en [voz](references/voz.md).
 
 ### 6. Animar y revisar
 `npx remotion still src/index.ts Video prueba.png --frame=60 --props=guion.json` para revisar un cuadro. Antes de entregar comprobá: texto dentro de los márgenes, subtítulos legibles, voz sincronizada, nada cortado.
 
 ### 7. Render
-`npx remotion render src/index.ts Video out/<nombre>.mp4 --props=guion.json`. Verificá con `ffprobe` que tenga video y audio y la duración esperada. Puede tardar; no importa.
+`npx remotion render src/index.ts Video out/<nombre>.mp4 --props=guion.json`. Después corré `python3 qa.py out/<nombre>.mp4 guion.json`: si dice NO PASA, corregí antes de entregar. Puede tardar; no importa.
 
 ### 8. Tanda de reels
 Para muchos videos cortos: una tabla CSV con gancho, revelación, descripción y hashtags (una fila por reel), un `guion.json` por fila y renders en serie. Las descripciones van a un `descripciones.txt`. Fondos de video: Pexels (gratis, sin atribución obligatoria). La música en tendencia la agrega la persona en Edits o CapCut gratis al publicar.
 
+### 9. Automatizar y clientes
+Para producir todos los días, para varias cuentas o para clientes, seguí [automatización](references/automatizacion.md). Cada cuenta tiene su `marca.json` (copiá `plantilla/marcas/ejemplo/`): nicho, tono, voz, colores, horarios y temas prohibidos. Leelo antes de escribir cualquier guion.
+
 ## Entrega
-El `.mp4` en `media/<proyecto>/final/`, el guion usado y las correcciones nuevas en `estilo.md`. Publicar en redes solo si la persona lo pide y confirma.
+El `.mp4` en `media/<proyecto>/final/`, el guion usado y las correcciones nuevas en `estilo.md`. Publicar en redes solo si la persona lo pide y confirma; los scripts de publicación corren en modo ensayo por defecto.
