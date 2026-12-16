@@ -28,6 +28,8 @@ Todo el proceso usa herramientas gratuitas: **Remotion** (animación con React; 
 ### 0. Preparar (una vez por computadora)
 Comprobá `node`, `ffmpeg` y `python3`. Instalá `pip install edge-tts` (y opcionalmente Piper; ver [voz](references/voz.md)). En Linux sin Chrome, Remotion usa el navegador que descarga solo; si hay Playwright, pasá `--browser-executable` con su `chrome-headless-shell`.
 
+**En la nube (Claude Code web):** las herramientas no quedan instaladas entre sesiones. Al empezar: `pip install edge-tts` (y `pip install bpy` solo si vas a usar 3D), y `npm install` en la carpeta del proyecto. Si hay un proxy con certificado propio, definí `CA_BUNDLE` con la ruta del certificado (por ejemplo `/root/.ccr/ca-bundle.crt`). Remotion: si no puede descargar su navegador, pasá `--browser-executable` con un `chrome-headless-shell` ya instalado (Playwright suele tener uno en `/opt/pw-browsers`). Los videos terminados se entregan como archivo; lo que quede en la nube sin guardar se pierde.
+
 ### 1. Proyecto
 Copiá `plantilla/` de esta skill a `media/<proyecto>/` y corré `npm install`. Guardá ahí todo: referencias, guion, voz, salidas.
 
