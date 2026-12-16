@@ -1,0 +1,169 @@
+{
+ "fps": 30,
+ "voz": "voz.wav",
+ "escenas": [
+  {
+   "tipo": "clip",
+   "seg": 4.6,
+   "clip": "c161252.mp4",
+   "desde": 1.6,
+   "vel": 0.8,
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "titulo": "PAPÁ NOEL DEJÓ ALGO EN ESTE BAÚL…",
+   "sub": "🎁 y no es lo que pensás",
+   "pos": "arriba",
+   "voz": "16-12-2026_16.54.m4a",
+   "recorte": 0.289,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "cuenta",
+   "seg": 2.4,
+   "clip": "c161224.mp4",
+   "desde": 4.0,
+   "vel": 0.6,
+   "zoom": [
+    1.1,
+    1.35
+   ],
+   "titulo": "¿LO ABRIMOS?",
+   "voz": "16-12-2026_16.542.m4a",
+   "recorte": 0.37,
+   "vozEn": 0.15
+  },
+  {
+   "tipo": "clip",
+   "seg": 4.3,
+   "clip": "c161252.mp4",
+   "desde": 5.3,
+   "vel": 1.0,
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "flash": 0.6,
+   "titulo": "3 REGALOS 🎄",
+   "sub": "y uno puede ser tuyo",
+   "pos": "arriba",
+   "entraTexto": 0.7,
+   "voz": "16-12-2026_16.543.m4a",
+   "recorte": 0.257,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "regalo",
+   "seg": 5.6,
+   "cx": 240,
+   "cy": 1080,
+   "explota": 1.27,
+   "modelo": "ONIX",
+   "precio": "$6.855.900",
+   "etiqueta": "REGALO 1",
+   "color": "#e63946",
+   "voz": "16-12-2026_16.55.m4a",
+   "recorte": 0.331,
+   "vozEn": 0.6
+  },
+  {
+   "tipo": "clip",
+   "seg": 3.9,
+   "clip": "c160606.mp4",
+   "desde": 0.3,
+   "vel": 1.0,
+   "zoom": [
+    1.05,
+    1.2
+   ],
+   "titulo": "RETIRALO SÍ O SÍ",
+   "sub": "✅ sí, leíste bien",
+   "pos": "abajo",
+   "voz": "16-12-2026_16.56.m4a",
+   "recorte": 0.306,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "regalo",
+   "seg": 6.95,
+   "cx": 768,
+   "cy": 1100,
+   "explota": 2.21,
+   "modelo": "TRACKER",
+   "precio": "$8.436.580",
+   "etiqueta": "REGALO 2",
+   "color": "#f4a261",
+   "voz": "16-12-2026_16.562.m4a",
+   "recorte": 0.267,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "regalo",
+   "seg": 7.05,
+   "cx": 568,
+   "cy": 720,
+   "explota": 1.77,
+   "modelo": "S10",
+   "precio": "$18.238.893",
+   "etiqueta": "EL MÁS GRANDE",
+   "color": "#ffd60a",
+   "grande": true,
+   "voz": "16-12-2026_16.563.m4a",
+   "recorte": 0.246,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "clip",
+   "seg": 7.1,
+   "clip": "c160632.mp4",
+   "desde": 0.5,
+   "vel": 1.0,
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "titulo": "LIBRE CAMBIO",
+   "sub": "a toda la familia Chevrolet 🔄",
+   "pos": "centro",
+   "voz": "16-12-2026_16.564.m4a",
+   "recorte": 0.312,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "clip",
+   "seg": 4.25,
+   "clip": "c162200.mp4",
+   "desde": 3.0,
+   "vel": 1.0,
+   "zoom": [
+    1.05,
+    1.15
+   ],
+   "titulo": "⏰ HASTA EL 24/12",
+   "sub": "después no hay más regalos",
+   "pos": "centro",
+   "voz": "16-12-2026_16.565.m4a",
+   "recorte": 0.348,
+   "vozEn": 0.1
+  },
+  {
+   "tipo": "clip",
+   "seg": 5.3,
+   "clip": "c160504.mp4",
+   "desde": 0.2,
+   "vel": 1.0,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "titulo": "VENÍ A CHEVROMAX 🎄",
+   "sub": "elegí el que más te guste",
+   "cta": "COMENTÁ «NAVIDAD» 👇",
+   "pos": "centro",
+   "voz": "16-12-2026_16.57.m4a",
+   "recorte": 0.371,
+   "vozEn": 0.1
+  }
+ ]
+}
