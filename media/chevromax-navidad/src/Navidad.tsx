@@ -2,12 +2,12 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
 export type Escena = {
-  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha'; seg: number;
+  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; barras?: boolean; entra?: boolean;
   clip?: string; desde?: number; vel?: number; zoom?: [number, number];
   titulo?: string; sub?: string; kicker?: string; cta?: string; pos?: 'arriba' | 'centro' | 'abajo'; flash?: number; entraTexto?: number; cine?: boolean;
   cx?: number; cy?: number; explota?: number; modelo?: string; precio?: string; etiqueta?: string; color?: string; grande?: boolean; auto?: string; fondo?: string;
 };
-export type Props = {fps: number; voz: string | null; escenas: Escena[]};
+export type Props = {fps: number; voz: string | null; apertura?: string; escenas: Escena[]};
 
 const F = '"Inter Display", Inter, "Noto Color Emoji", sans-serif';
 const ORO = '#f5c542';
@@ -184,10 +184,10 @@ const Regalo: React.FC<{e: Escena}> = ({e}) => {
   const bf = Math.round(e.explota! * fps);
   const cx = e.cx!, cy = e.cy!;
   const Z = e.grande ? 2.1 : 2.3;
-  const acerca = interpolate(f, [0, bf], [1.15, Z], {...clamp, easing: Easing.in(Easing.quad)});
+  const acerca = interpolate(f, [0, bf], [1.0, Z], {...clamp, easing: Easing.inOut(Easing.cubic)});
   const tiembla = f < bf ? interpolate(f, [bf - 18, bf], [0, 16], clamp) : 0;
   const sx = Math.sin(f * 2.3) * tiembla, sy = Math.cos(f * 3.1) * tiembla * 0.6;
-  const prog = (acerca - 1.15) / (Z - 1.15);
+  const prog = (acerca - 1) / (Z - 1);
   const tx = (540 - cx) * prog / acerca, ty = (900 - cy) * prog / acerca;
   const post = f - bf;
   const resto = Math.max(1, durationInFrames - bf);
@@ -200,8 +200,9 @@ const Regalo: React.FC<{e: Escena}> = ({e}) => {
   const tn = interpolate(post - 12, [0, 16], [0, 1], {...clamp, easing: ease});
   const tp = spring({frame: post - 22, fps, config: {damping: 11, stiffness: 150}});
   const fondoZ = interpolate(post, [0, resto], [1.25, 1.1], clamp);
-  return (
-    <AbsoluteFill style={{background: '#000', overflow: 'hidden', fontFamily: F}}>
+  const sale = interpolate(f, [durationInFrames - 8, durationInFrames], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
+  const cuerpo = (
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden', fontFamily: F, transform: `scale(${1 + sale * 0.35})`, filter: `blur(${sale * 18}px) brightness(${1 + sale * 0.6})`}}>
       {post < 0 ? (
         <>
           <AbsoluteFill style={{transform: `scale(${acerca}) translate(${tx + sx}px, ${ty + sy}px)`, transformOrigin: `${cx}px ${cy}px`}}>
@@ -241,6 +242,49 @@ const Regalo: React.FC<{e: Escena}> = ({e}) => {
         </>
       )}
       <AbsoluteFill style={{background: `radial-gradient(circle at 50% 50%, #fffbe6, ${ORO} 30%, transparent 70%)`, opacity: flash}} />
+      {e.barras ? <Barras on={false} /> : null}
+    </AbsoluteFill>
+  );
+  return e.entra ? <Entrada>{cuerpo}</Entrada> : cuerpo;
+};
+
+/* textos sobre la toma continua de la apertura */
+const Texto: React.FC<{e: Escena}> = ({e}) => {
+  const {fps} = useVideoConfig();
+  return (
+    <AbsoluteFill>
+      {e.flash !== undefined ? <Destello en={Math.round(e.flash * fps)} dur={26} /> : null}
+      <Titulo e={e} />
+      <Barras on />
+    </AbsoluteFill>
+  );
+};
+const Apertura: React.FC<{src: string}> = ({src}) => {
+  const f = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const z = interpolate(f, [0, durationInFrames], [1.07, 1.0], {...clamp, easing: Easing.out(Easing.quad)});
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <AbsoluteFill style={{transform: `scale(${z})`}}>
+        <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.15) saturate(1.2) brightness(0.9)'}} />
+      </AbsoluteFill>
+      <Grade />
+    </AbsoluteFill>
+  );
+};
+const Foto: React.FC<{e: Escena}> = ({e}) => {
+  const f = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const z = interpolate(f, [0, durationInFrames], [1.0, 1.08]);
+  return (
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+      <Entrada>
+        <AbsoluteFill style={{transform: `scale(${z})`}}>
+          <Img src={staticFile(e.img!)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.12) saturate(1.15) brightness(0.95)'}} />
+        </AbsoluteFill>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, #0008 100%)'}} />
+      </Entrada>
+      <Destello dur={12} />
     </AbsoluteFill>
   );
 };
@@ -332,10 +376,11 @@ export const Navidad: React.FC<Props> = (p) => {
   const finSello = fr.slice(0, 8).reduce((a, b) => a + b, 0);
   return (
     <AbsoluteFill style={{background: '#000'}}>
+      {p.apertura ? <Sequence from={0} durationInFrames={inicioSello}><Apertura src={p.apertura} /></Sequence> : null}
       {p.escenas.map((e, i) => {
         const el = (
           <Sequence key={i} from={desde} durationInFrames={fr[i]}>
-            {e.tipo === 'regalo' ? <Regalo e={e} /> : e.tipo === 'familia' ? <Familia e={e} /> : e.tipo === 'fecha' ? <Fecha e={e} /> : <Clip e={e} />}
+            {e.tipo === 'regalo' ? <Regalo e={e} /> : e.tipo === 'familia' ? <Familia e={e} /> : e.tipo === 'fecha' ? <Fecha e={e} /> : e.tipo === 'texto' ? <Texto e={e} /> : e.tipo === 'foto' ? <Foto e={e} /> : <Clip e={e} />}
           </Sequence>
         );
         desde += fr[i];

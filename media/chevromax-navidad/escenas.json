@@ -3,15 +3,8 @@
  "voz": "voz.wav",
  "escenas": [
   {
-   "tipo": "clip",
+   "tipo": "texto",
    "seg": 4.6,
-   "clip": "c161252.mp4",
-   "desde": 1.4,
-   "vel": 0.7,
-   "zoom": [
-    1.0,
-    1.15
-   ],
    "titulo": "Papá Noel dejó algo en este baúl…",
    "sub": "y no es lo que pensás",
    "pos": "abajo",
@@ -22,15 +15,8 @@
    "cine": true
   },
   {
-   "tipo": "cuenta",
+   "tipo": "texto",
    "seg": 2.4,
-   "clip": "c161224.mp4",
-   "desde": 4.0,
-   "vel": 0.6,
-   "zoom": [
-    1.1,
-    1.35
-   ],
    "titulo": "¿Lo abrimos?",
    "voz": "16-12-2026_16.542.m4a",
    "recorte": 0.37,
@@ -38,16 +24,9 @@
    "cine": true
   },
   {
-   "tipo": "clip",
+   "tipo": "texto",
    "seg": 4.3,
-   "clip": "c161252.mp4",
-   "desde": 5.0,
-   "vel": 0.75,
-   "zoom": [
-    1.0,
-    1.08
-   ],
-   "flash": 0.6,
+   "flash": 1.3,
    "titulo": "3 regalos",
    "sub": "y uno puede ser tuyo",
    "pos": "arriba",
@@ -72,25 +51,16 @@
    "recorte": 0.331,
    "vozEn": 0.6,
    "auto": "autos/onix.png",
-   "fondo": "autos/chevrolet-ar-bloque-retail-onix-desktop.jpg"
+   "fondo": "autos/chevrolet-ar-bloque-retail-onix-desktop.jpg",
+   "barras": true
   },
   {
-   "tipo": "clip",
    "seg": 3.9,
-   "clip": "c160606.mp4",
-   "desde": 0.3,
-   "vel": 1.0,
-   "zoom": [
-    1.05,
-    1.2
-   ],
-   "titulo": "Retiralo sí o sí",
-   "sub": "sí, leíste bien",
-   "pos": "abajo",
    "voz": "16-12-2026_16.56.m4a",
    "recorte": 0.306,
    "vozEn": 0.1,
-   "kicker": "0KM"
+   "tipo": "foto",
+   "img": "cartel.jpg"
   },
   {
    "tipo": "regalo",
@@ -106,7 +76,8 @@
    "recorte": 0.267,
    "vozEn": 0.1,
    "auto": "autos/tracker.png",
-   "fondo": "autos/chevrolet-ar-bloque-retail-tracker-desktop.jpg"
+   "fondo": "autos/chevrolet-ar-bloque-retail-tracker-desktop.jpg",
+   "entra": true
   },
   {
    "tipo": "regalo",
@@ -123,7 +94,8 @@
    "recorte": 0.246,
    "vozEn": 0.1,
    "auto": "autos/s10.png",
-   "fondo": "autos/mh-carrusel-s10-my27-mobile.jpeg"
+   "fondo": "autos/mh-carrusel-s10-my27-mobile.jpeg",
+   "entra": true
   },
   {
    "tipo": "familia",
@@ -181,5 +153,6 @@
    "vozEn": 0.1,
    "kicker": "TE ESPERAMOS"
   }
- ]
+ ],
+ "apertura": "apertura.mp4"
 }
