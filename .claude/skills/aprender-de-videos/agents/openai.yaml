@@ -1,0 +1,4 @@
+interface:
+  display_name: "Aprender de videos"
+  short_description: "Extrae datos y convierte métodos de videos en skills"
+  default_prompt: "Usá $aprender-de-videos para reconstruir este método, citar los minutos y probarlo con ejemplos posteriores."
