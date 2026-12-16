@@ -1,0 +1,25 @@
+{
+  "cliente": "alitienda",
+  "usuario": "@alitienda",
+  "nicho": "software de gestión, tienda online y fidelización para comercios",
+  "publico": "dueños de comercios y pymes en Argentina",
+  "tono": "cercano, práctico, de vos; resuelve dolores concretos del comerciante",
+  "voz": "edge:es-AR-TomasNeural",
+  "emocion_base": "normal",
+  "paleta": {"fondos": ["#16191F", "#0B7A52", "#1f2a24"], "acentos": ["#F2B33D", "#6fe3b4", "#ffffff"]},
+  "personaje": {"color": "#0B7A52"},
+  "duracion_objetivo_s": [20, 40],
+  "cierre": "Probá Alitienda: link en la bio",
+  "promo_vigente": "Navidad: 20% off durante 6 meses en todos los planes",
+  "mensajes_clave": [
+    "Todo lo que necesita un comercio, conectado",
+    "Dejá de pagar dos sistemas que no se hablan",
+    "Empezás a usarlo en días, no en meses"
+  ],
+  "temas_prohibidos": ["precios sin confirmar", "promesas de ventas garantizadas", "competidores por nombre"],
+  "plataformas": ["instagram", "youtube"],
+  "frecuencia": "A CONFIRMAR",
+  "horarios": ["A CONFIRMAR"],
+  "aprobacion": "manual",
+  "fuente": "web/sitio-empresa/index.html (borrador, falta confirmar usuario y frecuencia)"
+}
