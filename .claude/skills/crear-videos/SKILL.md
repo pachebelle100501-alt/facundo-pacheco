@@ -5,7 +5,7 @@ description: "Crea videos animados verticales (Reels, TikTok, Shorts) o horizont
 
 # Crear videos animados gratis
 
-Todo el proceso corre en la computadora con herramientas gratuitas: **Remotion** (animación con React; gratis para personas y empresas de hasta 3 personas), **ffmpeg**, **Piper** (voz local, sin cuenta) y fondos libres de **Pexels**. No uses servicios pagos ni gastes créditos sin que la persona lo apruebe.
+Todo el proceso usa herramientas gratuitas: **Remotion** (animación con React; gratis para personas y empresas de hasta 3 personas), **ffmpeg**, **edge-tts** (voces neuronales naturales, sin cuenta), **Piper** (voz local de respaldo) y fondos libres de **Pexels**. No uses servicios pagos ni gastes créditos sin que la persona lo apruebe.
 
 ## Reglas que vienen de los videos estudiados
 
@@ -26,7 +26,7 @@ Todo el proceso corre en la computadora con herramientas gratuitas: **Remotion**
 ## Flujo
 
 ### 0. Preparar (una vez por computadora)
-Comprobá `node`, `ffmpeg` y `python3`. Instalá Piper con `pip install piper-tts` y descargá una voz en español (ver [voz](references/voz.md)). En Linux sin Chrome, Remotion usa el navegador que descarga solo; si hay Playwright, pasá `--browser-executable` con su `chrome-headless-shell`.
+Comprobá `node`, `ffmpeg` y `python3`. Instalá `pip install edge-tts` (y opcionalmente Piper; ver [voz](references/voz.md)). En Linux sin Chrome, Remotion usa el navegador que descarga solo; si hay Playwright, pasá `--browser-executable` con su `chrome-headless-shell`.
 
 ### 1. Proyecto
 Copiá `plantilla/` de esta skill a `media/<proyecto>/` y corré `npm install`. Guardá ahí todo: referencias, guion, voz, salidas.
@@ -41,9 +41,11 @@ Pedí tema y público. Proponé 3–5 ideas con gancho. Con la elegida escribí 
 Completá `guion.json`: por escena `texto` (lo que se lee en pantalla), `locucion` (opcional, lo que se dice), `icono`, `fondo`, `acento`. Si el estilo necesita otro tipo de escena, agregá un componente nuevo en `src/` y un campo `tipo`. Mostralo y esperá aprobación.
 
 ### 5. Voz
-- Gratis y local: `python3 voz.py <voz>.onnx guion.json` genera `public/voz.wav` y ajusta la duración de cada escena a lo hablado.
-- Voz propia: la persona graba, se guarda en `public/` y se ajustan los `segundos` a mano o midiendo con ffprobe.
-- ElevenLabs solo si la persona ya tiene cuenta y lo pide; su plan gratuito alcanza para pruebas.
+Usá la voz guardada en `estilo.md`; si no hay, la predeterminada `edge:es-AR-TomasNeural`. Las tres opciones generan `public/voz.wav` y ajustan la duración de cada escena a lo hablado:
+- **Natural (predeterminada):** `python3 voz.py edge:es-AR-TomasNeural guion.json --velocidad +5%`. Necesita internet.
+- **Grabada por la persona:** que grabe una toma por escena como `public/escena_01.wav`, `escena_02.wav`… y corré `python3 voz.py grabada guion.json` (recorta silencios solo).
+- **Sin internet:** `python3 voz.py <modelo>.onnx guion.json` con Piper (suena más robótica).
+Escribí la `locucion` como se habla: números en palabras, signos de pregunta y comas donde va la pausa.
 
 ### 6. Animar y revisar
 `npx remotion still src/index.ts Video prueba.png --frame=60 --props=guion.json` para revisar un cuadro. Antes de entregar comprobá: texto dentro de los márgenes, subtítulos legibles, voz sincronizada, nada cortado.
