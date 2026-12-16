@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
 export type Escena = {
-  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; contener?: boolean; barras?: boolean; entra?: boolean;
+  tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; cta2?: string; contener?: boolean; barras?: boolean; entra?: boolean;
   clip?: string; desde?: number; vel?: number; zoom?: [number, number];
   titulo?: string; sub?: string; kicker?: string; cta?: string; pos?: 'arriba' | 'centro' | 'abajo'; flash?: number; entraTexto?: number; cine?: boolean;
   cx?: number; cy?: number; explota?: number; modelo?: string; precio?: string; etiqueta?: string; color?: string; grande?: boolean; auto?: string; fondo?: string;
@@ -97,8 +97,12 @@ const Titulo: React.FC<{e: Escena}> = ({e}) => {
         {e.titulo ? <div style={{marginTop: 18, color: '#fff', fontWeight: 900, fontSize: 92, lineHeight: 1.02, letterSpacing: -2, opacity: p,
           transform: `translateY(${(1 - p) * 50}px)`, filter: `blur(${(1 - p) * 10}px)`, textShadow: '0 8px 30px #000c'}}>{e.titulo}</div> : null}
         {e.sub ? <div style={{marginTop: 18, color: '#ffffffdd', fontWeight: 600, fontSize: 50, fontStyle: 'italic', opacity: p2, transform: `translateY(${(1 - p2) * 30}px)`, textShadow: '0 4px 18px #000'}}>{e.sub}</div> : null}
-        {e.cta ? <div style={{marginTop: 54, display: 'inline-block', background: ORO_GRAD, color: '#1a1200', fontWeight: 900, fontSize: 60, padding: '20px 44px', borderRadius: 999,
-          transform: `scale(${p3 * (1 + Math.sin(f / 5) * 0.03)})`, boxShadow: '0 0 60px #f5c54299, 0 12px 30px #000a'}}>{e.cta}</div> : null}
+        {e.cta ? <div style={{marginTop: 54, display: 'inline-block', background: ORO_GRAD, color: '#1a1200', padding: '22px 46px', borderRadius: 36,
+          transform: `scale(${p3 * (1 + Math.sin(f / 5) * 0.03)})`, boxShadow: '0 0 60px #f5c54299, 0 12px 30px #000a'}}>
+          {e.cta.split('|').map((l, i) => <div key={i} style={{fontWeight: i ? 700 : 900, fontSize: i ? 44 : 64, letterSpacing: i ? 1 : -1, lineHeight: 1.15}}>{l}</div>)}
+        </div> : null}
+        {e.cta2 ? <div style={{marginTop: 34, color: '#fff', fontWeight: 900, fontSize: 56, letterSpacing: 3, textShadow: '0 4px 20px #000',
+          opacity: spring({frame: f - d - 34, fps, config: {damping: 14}}), transform: `translateY(${Math.sin(f / 4) * 6}px)`}}>{e.cta2}</div> : null}
       </div>
     </AbsoluteFill>
   );

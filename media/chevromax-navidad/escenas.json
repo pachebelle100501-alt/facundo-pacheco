@@ -137,7 +137,7 @@
   },
   {
    "tipo": "clip",
-   "seg": 3.9,
+   "seg": 4.5,
    "clip": "c160504.mp4",
    "desde": 0.2,
    "vel": 1.0,
@@ -147,12 +147,13 @@
    ],
    "titulo": "Vení a Chevromax",
    "sub": "y elegí el que más te guste",
-   "cta": "Comentá «NAVIDAD» 👇",
+   "cta": "RESERVÁ CON $1.000.000|desde nuestra web",
    "pos": "centro",
    "voz": "57.wav",
    "recorte": 0,
    "vozEn": 0.1,
-   "kicker": "TE ESPERAMOS"
+   "kicker": "TE ESPERAMOS",
+   "cta2": "👉 LINK EN LA BIO"
   }
  ],
  "apertura": "apertura.mp4"
