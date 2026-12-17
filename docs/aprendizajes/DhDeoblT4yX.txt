@@ -1,0 +1,12 @@
+[0:00] Cloud acaba de revolucionar las webs con IA, pero si solo dices, hazme una web, probablemente te salga una cosa como esta.
+[0:05] Así que para que no te pase esto, este es el setup que yo uso para mi cloud.
+[0:08] Primero ponle taste.
+[0:09] Así Cloud tendrá referencias reales de diseños y sabrán cómo se ven webs de verdad.
+[0:13] Luego vas a instalar la skill de Milko Walski e Impecable, para que sea experto en espaciados,
+[0:18] barrafos, tipografías y jerarquías web.
+[0:20] Luego conecta Bigma a través del mcp de cloud para que pueda tener acceso a tus diseños actuales,
+[0:25] pasados y tener referencias de verdad.
+[0:27] Y final y más importante, metele playwright.
+[0:29] Este le da a Cloud la capacidad de poder probar en tiempo real tu web y mirarla constantemente
+[0:34] para asegurarse que todos los botones, formularios y cosas interactivas de la web funcionen de verdad.
+[0:38] Y si comentas web, te mando paso a paso cómo instarlas al DM más quince de regalo.

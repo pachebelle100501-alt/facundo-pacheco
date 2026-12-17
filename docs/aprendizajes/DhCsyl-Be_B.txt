@@ -1,0 +1,21 @@
+[0:00] Este es el cuatricombo definitivo del vibe coding si estás construyendo con
+[0:03] cloud chat GPT o cualquier inteligencia artificial, necesitas estas cuatro
+[0:07] herramientas. Y la primera es GSTAC, del famosísimo Gary Tan, que hace que tu
+[0:11] agente se cuestione las ideas que le das, que cuando él termine, audite su propio
+[0:15] trabajo, haga pruebas en la aplicación que tú estás construyendo y que no te
+[0:18] deje publicar nada sin antes revisarlo. La segunda es PISTAG, de Loren Tan, una
+[0:23] herramienta creada para luchar contra el código basura de la inteligencia
+[0:26] artificial. Ayudándole a tu agente a escribir mejor código con menos
+[0:29] código, porque menos código es igual a menos problemas. El tercero son las
+[0:33] skills de Mac Podog, que la famosísima es GRILLME, que antes de construir
+[0:37] cualquier cosa, tu agente te va a hacer tantas preguntas que no le va a quedar
+[0:40] duda que estás construyendo con él, porque el error número uno es que tu
+[0:43] agente no entienda qué estás haciendo. Y el cuarto mi favorito, LLM WIKI, de
+[0:47] Andrey Karpathy, que le pega un archivo o un proyecto a tu agente y él va
+[0:51] haciendo toda una librería wiki de todo lo que le vas dando en tu
+[0:54] proyecto para nunca olvidar que estás construyendo con tu agente. Así
+[0:57] creando un combo para que tu agente revise, no escriba de más, entienda lo que
+[1:00] quieres construir y se acuerde de lo que estás construyendo con él. Y si
+[1:03] quieres estas herramientas y una guía de cómo implementarlas en tu proyecto con
+[1:06] inteligencia artificial, comenta qué estás construyendo y te la paso. Y si
+[1:09] te gustó no olvides seguirme y compartirlo con alguien que lo necesita.

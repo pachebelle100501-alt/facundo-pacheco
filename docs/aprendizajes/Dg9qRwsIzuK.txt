@@ -1,0 +1,7 @@
+[0:00] Añade una página de privacidad, otra de términos y condiciones, saca los secretos del front
+[0:04] en fuerza.https, pon un aviso de cookie, títulos y descripciones para google, una imagen para
+[0:08] cuando se comparta, un fabicon, general, sitemap y robots, txt, texto alternativo en las imágenes,
+[0:14] comprime las imágenes, mira lo que tardan a cargar, arregla el contrato de los colores
+[0:18] que se vea bien en el móvil, una página de error 404 a tu gusto, arregla los enlaces
+[0:22] rotos, valida los formularios, protege los controles spam, instala la analítica,
+[0:27] pon un solo botón que destaque y sígueme para más.

@@ -1,0 +1,26 @@
+[0:00] No, no están locos, Cloud se está volviendo más tonto.
+[0:02] No lo digo yo, lo dicen Anthropic, los creadores de Cloud.
+[0:05] Y por eso ellos acaban de publicar por qué.
+[0:08] Y es nuestra culpa, son todas las reglas y todo lo que le estamos metiendo a Cloud.
+[0:11] Porque muchas instrucciones, herramientas, skills
+[0:13] que le servían a modelos viejos de Cloud ahora solo le están estorbando.
+[0:16] Pero le estás estorbando tanto que a los mismos creadores de Cloud
+[0:19] le quitaron el 80% de las instrucciones a Cloud Code
+[0:22] y haciendo pruebas se dieron cuenta que funcionaba mejor.
+[0:24] ¿Y qué es lo que estorbaba?
+[0:25] Las palabras en mayúscula, tipo importante, obligatorio.
+[0:29] Decirle, ten mucho cuidado, revisa esto dos veces,
+[0:31] no gastes tantas tokens y todas esas cosas extras que le dices
+[0:35] que ya ni sabes por qué las pusiste.
+[0:36] Y si lo quieres arreglar, no las tienes que buscar a mano.
+[0:38] Porque tan fácil como irte a tu Cloud, abrir Cloud Code,
+[0:41] abrirlo de forma global y escribirle slash doctor prompt audit.
+[0:45] Y le das enter y así de fácil.
+[0:47] Va a revisar tu Cloud MD, tus archivos, reglas, skills
+[0:50] y te va a marcar lo que sobra y lo que puedes dejar.
+[0:52] Tú al final decides qué quieres hacer.
+[0:54] Y si quieres una guía más detenida de cómo puedes hacer
+[0:56] más inteligente tu Cloud y quitarle toda la basura,
+[0:58] comenta, te haces con tu Cloud y te la paso.
+[1:00] Si te gustó, no olvides seguirme y compartirlo
+[1:01] con alguien que lo necesita.
