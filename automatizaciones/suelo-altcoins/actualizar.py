@@ -107,9 +107,9 @@ def app_datos(m, filas):
         filas_app.append([float(f'{r[c]:.6g}') if isinstance(r[c], float) else r[c] for c in cols])
     datos = dict(actualizado=m['fecha'], mercado={k: (float(f'{v:.6g}') if isinstance(v, float) else v) for k, v in m.items()},
                  prob=PROB, cols=cols, filas=filas_app)
-    with open(f'{RAIZ}/apps/alertas-cripto/suelos-data.js', 'w') as fh:
-        fh.write('// Generado por automatizaciones/suelo-altcoins/actualizar.py. No editar a mano.\n')
-        fh.write('window.SUELOS=' + json.dumps(datos, ensure_ascii=False, separators=(',', ':'), default=float) + ';\n')
+    # La app lo lee de GitHub (repo publico), asi que la actualizacion semanal no necesita volver a publicar la app.
+    with open(f'{RAIZ}/apps/alertas-cripto/suelos-data.json', 'w') as fh:
+        json.dump(datos, fh, ensure_ascii=False, separators=(',', ':'), default=float)
 
 def informe(m, filas):
     pc = lambda x: f'{x*100:+.0f} %'

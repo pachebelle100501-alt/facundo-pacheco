@@ -1,8 +1,13 @@
-// Pestaña Suelos: ranking semanal de altcoins cerca del suelo (datos en suelos-data.js) con precio en vivo de Binance.
-(()=>{
-  const D=window.SUELOS,$=id=>document.getElementById(id);
+// Pestaña Suelos: ranking semanal de altcoins cerca del suelo con precio en vivo de Binance.
+// El ranking lo genera cada domingo automatizaciones/suelo-altcoins/actualizar.py y se lee del repo público.
+(async()=>{
+  const URL_DATOS='https://raw.githubusercontent.com/pachebelle100501-alt/facundo-pacheco/claude/beautiful-wozniak-gpmvda/apps/alertas-cripto/suelos-data.json';
+  const $=id=>document.getElementById(id);
   const box=$('slList'),status=$('slStatus');
-  if(!D||!box)return;
+  if(!box)return;
+  let D;
+  try{const r=await fetch(URL_DATOS,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);D=await r.json()}
+  catch(e){status.textContent='No se pudo cargar el ranking semanal. Probá de nuevo en unos minutos.';return}
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pct=v=>Number.isFinite(v)?(v>0?'+':'')+(v*100).toFixed(0)+' %':'—';
   const num=v=>Number.isFinite(v)?v.toLocaleString('es-AR',{maximumSignificantDigits:5}):'—';
