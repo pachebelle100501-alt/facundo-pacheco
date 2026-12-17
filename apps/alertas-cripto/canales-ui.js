@@ -16,6 +16,7 @@
     S.ch=Object.assign({latino:true,bitlobo:false,xxi:true,estrategias:false,custom:[],paused:{}},S.ch||{});
     // Pedido del usuario (17/12/26): BitLobo y EmprendedoresXXI activos. Se aplica una sola vez.
     if(!S.ch.m1){S.ch.m1=1;S.ch.bitlobo=true;S.ch.xxi=true;delete S.ch.paused['z3-'];setGroup('z3-',true);app().save()}
+    if(!S.ch.m2){S.ch.m2=1;S.ch.estrategias=true;app().save()}
     return S.ch;
   }
   // Prende o apaga un grupo de alertas de precio sin perder las que el usuario había pausado a mano.
