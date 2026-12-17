@@ -743,15 +743,239 @@ async function latinoTick(env, config, getJ2, send2, setConfig) {
     errs: errors.slice(0, 5)
   }));
   if (errors.length === all.length) throw new Error(errors[0]);
-  if (!chosen.length) return 0;
-  const { results: subs } = await env.DB.prepare("SELECT endpoint, keys FROM cripto_subs").all();
   let sent = 0;
+  if (kind === "close") {
+    try {
+      sent += await bitloboTick(env, config, dataMap, send2, setConfig, now);
+    } catch {}
+  }
+  if (!chosen.length) return sent;
+  const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
+  const subs = results.filter((s) => chOn(s, "latino"));
   for (const f of chosen) for (const s of subs) {
     if (await send2(env, config, s, message(f.symbol, f.current, f.live, f.kind)) === "ok") sent++;
   }
   return sent;
 }
 __name(latinoTick, "latinoTick");
+
+// bitlobo.js
+// Versión 0.1. Ejemplo educativo, sin conexión a cuentas de trading.
+const BitLobo=(()=>{
+  const tl=typeof module!=='undefined'?require('./trading-latino.js'):TradingLatino;
+  const H=3600000;
+  function pattern(a,b,d,tick) {
+    const body=Math.abs(b.c-b.o), range=b.h-b.l;
+    const wick=x=>d===1?Math.min(x.o,x.c)-x.l:x.h-Math.max(x.o,x.c);
+    const edge=x=>d===1?x.l:x.h;
+    if(range<=0||body<tick*.5||d*(b.c-b.o)<=0)return null;
+    if(wick(b)>=2*body&&wick(b)>=range*.55)return d===1?'Martillo':'Estrella fugaz';
+    if(d*(a.c-a.o)>=0)return null;
+    if(Math.max(b.o,b.c)<=Math.max(a.o,a.c)&&Math.min(b.o,b.c)>=Math.min(a.o,a.c)&&body<Math.abs(a.c-a.o)*.7)return 'Harami';
+    if(wick(a)>=(a.h-a.l)*.2&&wick(b)>=range*.2&&Math.abs(edge(a)-edge(b))<=Math.max(tick,range*.12))return 'Pinzas';
+    return null;
+  }
+  function plan(w,market,tick) {
+    const b=w.at(-1),a=w.at(-2),prior=w.slice(-32,-2);
+    const hi=prior.reduce((m,x)=>x.h>=m.h?x:m);
+    const lo=prior.reduce((m,x)=>x.l<=m.l?x:m);
+    const round=x=>Number((Math.round(x/tick)*tick).toPrecision(14));
+    const d=Math.sign(hi.at-lo.at),top=d>0?hi.h:lo.l,span=hi.h-lo.l;
+    const wait=reason=>({...base,reason});
+    const level=r=>round(top-d*span*r);
+    const base={at:b.end,d,near:level(.618),far:level(.786)};
+    if(!d||span<=0)return wait('No hay un impulso definido en las 30 velas anteriores.');
+    if(d<0&&market==='SPOT')return wait('La zona es bajista. En spot no se abren cortos.');
+    const stop=level(.88),end=Math.max(hi.at,lo.at);
+    const after=w.filter(t=>t.at>end);
+    if(after.some(t=>d>0?t.h>top||t.l<=stop:t.l<top||t.h>=stop))
+      return wait('El precio superó un extremo o invalidó la zona.');
+    const low=Math.min(base.near,base.far),high=Math.max(base.near,base.far);
+    if(![a,b].some(t=>t.l<=high&&t.h>=low))return wait('El precio aún no confirmó una reacción en la zona.');
+    const name=pattern(a,b,d,tick);
+    if(!name)return wait('Falta un patrón de reversión al cierre de 4 h.');
+    const extreme=d>0?Math.min(...after.map(t=>t.l)):Math.max(...after.map(t=>t.h));
+    const entry=round((b.h+b.l)/2),protect=round(extreme+(top-extreme)*.382),target=round(extreme+(top-extreme)*.618);
+    if((entry-stop)*d<=0||(protect-entry)*d<=0||(target-protect)*d<=0||(protect-b.c)*d<=0)
+      return wait('La entrada quedó fuera del recorrido disponible.');
+    return {...base,entry,stop,protect,target,name,expires:b.end+4*H};
+  }
+  function advance(p,x) {
+    const {entry,d,target,protect}=p;
+    const stop=p.safe?entry:p.stop;
+    const reaches=t=>d>0?x.h>=t:x.l<=t;
+    const falls=t=>d>0?x.l<=t:x.h>=t;
+    const done=(status,exit)=>({...p,end:x.end,status,exit});
+    if(!p.filled){
+      if((x.o-stop)*d<=0||(x.o-protect)*d>=0)return done('Apertura fuera de rango');
+      if(!falls(entry))return done('Venció sin entrada');
+      if(reaches(protect)&&(x.o-entry)*d>0)return done('Secuencia incierta');
+      p={...p,filled:x.end};
+    }
+    if((x.o-stop)*d<=0)return done('Salida por stop',x.o);
+    if((x.o-target)*d>=0)return done('Salida por objetivo',target);
+    if(falls(stop)&&reaches(p.safe?target:protect))return done('Secuencia incierta');
+    if(falls(stop))return done(p.safe?'Equilibrio':'Salida por stop',stop);
+    if(reaches(target))return done('Salida por objetivo',target);
+    // El cambio del stop se aplica desde la siguiente vela cerrada.
+    return {...p,safe:p.safe||reaches(protect)};
+  }
+  function analyze(data,market,now=Date.now()){
+    const {tick}=data;
+    if(!Object.hasOwn(tl.periods,market)||!Number.isFinite(tick)||tick<=0)throw Error('Mercado inválido');
+    const {candles,open}=tl.series(market==='SPOT'?data.minor:data.major,'4H',now);
+    let current=null;
+    const history=[];
+    for(let i=31;i<candles.length;i++){
+      if(current?.entry){
+        current=advance(current,candles[i]);
+        if(!current.end)continue;
+        history.unshift(current);
+      }
+      current=plan(candles.slice(i-31,i+1),market,tick);
+    }
+    const p=current;
+    if(p.entry){
+      const stop=p.safe?p.entry:p.stop;
+      const touched=!open||(p.d===1?open.l<=(p.filled?stop:p.entry)||open.h>=(p.safe?p.target:p.protect):open.h>=(p.filled?stop:p.entry)||open.l<=(p.safe?p.target:p.protect));
+      if(touched)current={...p,blocked:true};
+    }
+    return {current,history,closed:candles.at(-1).end,price:candles.at(-1).c};
+  }
+  function score(view,from,to){
+    const rows=view.history.filter(x=>x.at>=from&&x.end<=to);
+    const trades=rows.filter(x=>x.filled&&Number.isFinite(x.exit));
+    const result=trades.map(x=>x.d*(x.exit-x.entry));
+    const wins=result.filter(n=>n>0).length;
+    const uncertain=rows.filter(x=>x.status==='Secuencia incierta').length;
+    const live=view.current;
+    return {wins,total:trades.length,losses:result.filter(n=>n<0).length,flat:result.filter(n=>!n).length,
+      uncertain,unfilled:rows.length-trades.length-uncertain,open:live?.entry&&live.at>=from&&live.at<=to?1:0,
+      rate:trades.length?100*wins/trades.length:null};
+  }
+  function compare(data,market,now=Date.now()){
+    const lobo=analyze(data,market,now);
+    const to=lobo.closed;
+    const merino=tl.analyze(data,market,to);
+    const ms=market==='SPOT'?4*H:H;
+    const first=rows=>Math.min(...rows.map(r=>Number(r[0])));
+    const from=Math.max(to-14*24*H,first(data.minor)+61*ms,first(data.major)+61*(market==='SPOT'?24*H:4*H));
+    if(from>=to)throw Error('Sin período común');
+    return {merino,lobo,from,to,scores:[score(merino,from,to),score(lobo,from,to)]};
+  }
+  return {pattern,plan,advance,analyze,compare,score};
+})();
+
+
+// estrategias.js
+// Estrategias propias (velas diarias, solo long). Educativo: no envía órdenes.
+const Estrategias=(()=>{
+  const D=86400000;
+  const LIST=[
+    {id:'rsi',name:'Rebote de RSI',rule:'El RSI 14 diario estuvo bajo 30 y el día siguiente cierra por encima del máximo anterior. Stop: mínimo de los últimos 5 días. Objetivo: 2 veces el riesgo. Cierre forzado a los 20 días.'},
+    {id:'ruptura',name:'Ruptura de 20 días',rule:'Cierre por encima del máximo de los 20 días anteriores, con el precio sobre la EMA 200. Stop: 2 ATR debajo de la entrada. Objetivo: 3 veces el riesgo. Cierre forzado a los 30 días.'},
+    {id:'ema50',name:'Retroceso a la EMA 50',rule:'Tendencia alcista (EMA 50 sobre EMA 200). La vela toca la EMA 50 y cierra verde por encima. Stop: mínimo de los últimos 3 días. Objetivo: 2 veces el riesgo. Cierre forzado a los 20 días.'}
+  ];
+  function prep(rows){
+    const c=rows.map(r=>({at:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]})).filter(x=>x.c>0).sort((a,b)=>a.at-b.at);
+    let g=0,l=0,atr=0;
+    c.forEach((x,i)=>{
+      const p=c[i-1];
+      for(const n of [50,200])x['e'+n]=p?p['e'+n]+2*(x.c-p['e'+n])/(n+1):x.c;
+      if(!p)return;
+      const ch=x.c-p.c,tr=Math.max(x.h,p.c)-Math.min(x.l,p.c);
+      if(i<=14){g+=Math.max(ch,0)/14;l+=Math.max(-ch,0)/14;atr+=tr/14}
+      else{g=(g*13+Math.max(ch,0))/14;l=(l*13+Math.max(-ch,0))/14;atr=(atr*13+tr)/14}
+      if(i>=14){x.rsi=l===0?100:100-100/(1+g/l);x.atr=atr}
+    });
+    return c;
+  }
+  function signal(id,c,i){
+    const x=c[i],p=c[i-1];
+    if(i<200||!p||x.rsi==null)return null;
+    const low=n=>Math.min(...c.slice(i-n+1,i+1).map(y=>y.l));
+    if(id==='rsi'&&p.rsi<30&&x.c>p.h)return {stop:low(5)*0.997,rr:2,max:20};
+    if(id==='ruptura'&&x.c>Math.max(...c.slice(i-20,i).map(y=>y.h))&&x.c>x.e200)return {stop:x.c-2*x.atr,rr:3,max:30};
+    if(id==='ema50'&&x.e50>x.e200&&x.l<=x.e50&&x.c>x.e50&&x.c>x.o)return {stop:low(3)*0.997,rr:2,max:20};
+    return null;
+  }
+  function backtest(id,rows,sym){
+    const c=prep(rows),out=[];let cur=null;
+    for(let i=0;i<c.length;i++){
+      const x=c[i];
+      if(cur){
+        const age=Math.round((x.at-cur.at)/D);
+        if(x.l<=cur.stop){out.push({...cur,end:x.at+D,exit:Math.min(cur.stop,x.o),status:'Stop'});cur=null}
+        else if(x.h>=cur.target){out.push({...cur,end:x.at+D,exit:Math.max(cur.target,x.o),status:'Objetivo'});cur=null}
+        else if(age>=cur.max){out.push({...cur,end:x.at+D,exit:x.c,status:'Cierre por tiempo'});cur=null}
+        continue;
+      }
+      if(i===c.length-1)break; // la última vela puede no estar cerrada
+      const s=signal(id,c,i);
+      if(!s||s.stop>=x.c)continue;
+      const entry=x.c;
+      cur={sym,strategy:id,d:1,at:x.at+D,entry,stop:s.stop,target:entry+s.rr*(entry-s.stop),max:s.max};
+    }
+    // Señal del último día cerrado (para avisos y para la pantalla).
+    const last=c.length-2,s=last>0?signal(id,c,last):null;
+    const today=s&&s.stop<c[last].c?{sym,strategy:id,at:c[last].at+D,entry:c[last].c,stop:s.stop,target:c[last].c+s.rr*(c[last].c-s.stop)}:null;
+    return {trades:out,open:cur,today};
+  }
+  return {LIST,prep,signal,backtest};
+})();
+
+
+// canales: preferencias por suscripción (null = como antes: Trading Latino sí, el resto no)
+var chOn = (s, k) => { const c = parse(s.channels, null); if (!c) return k === "latino"; return k === "latino" ? c.latino !== false : c[k] === true; };
+var BL_WATCH = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"];
+async function bitloboTick(env, config, dataMap, send2, setConfig, now) {
+  const sent = parse(config.bitlobo_sent, {});
+  const fires = [];
+  for (const symbol of BL_WATCH) {
+    const data = dataMap.get(symbol);
+    if (!data) continue;
+    try {
+      const { current: c } = BitLobo.analyze(data, MARKET, now);
+      if (!c || !c.entry || c.reason || c.filled || c.blocked || c.status || sent[symbol] === c.at || now - c.at > 5 * H) continue;
+      sent[symbol] = c.at;
+      fires.push({ symbol, c });
+    } catch {}
+  }
+  if (!fires.length) return 0;
+  await setConfig(env, "bitlobo_sent", JSON.stringify(sent));
+  const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
+  const subs = results.filter((s) => chOn(s, "bitlobo"));
+  let n = 0;
+  for (const { symbol, c } of fires) for (const s of subs) {
+    const msg = { title: `BitLobo \xB7 ${c.d > 0 ? "Long" : "Short"} ${symbol}`, body: `L\xEDmite ${num(c.entry)} \xB7 Stop ${num(c.stop)} \xB7 Objetivo ${num(c.target)}. Vence en la pr\xF3xima vela de 4 h. Simulaci\xF3n: revis\xE1 antes de operar.`, url: "./#bitlobo" };
+    if (await send2(env, config, s, msg) === "ok") n++;
+  }
+  return n;
+}
+async function estrategiasTick(env, config, getJ2, send2, setConfig) {
+  const d = new Date(), today = d.toISOString().slice(0, 10);
+  if (d.getUTCHours() !== 0 || d.getUTCMinutes() < 3 || d.getUTCMinutes() > 20 || config.est_last === today) return 0;
+  await setConfig(env, "est_last", today);
+  const fires = [];
+  for (const sym of BL_WATCH) {
+    try {
+      const rows = await getJ2(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&limit=400`);
+      for (const st of Estrategias.LIST) {
+        const t = Estrategias.backtest(st.id, rows, sym.replace(/USDT$/, "")).today;
+        if (t) fires.push({ st, t });
+      }
+    } catch {}
+  }
+  if (!fires.length) return 0;
+  const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
+  const subs = results.filter((s) => chOn(s, "estrategias"));
+  let n = 0;
+  for (const { st, t } of fires) for (const s of subs) {
+    const msg = { title: `${st.name} \xB7 ${t.sym}`, body: `Compra ${num(t.entry)} \xB7 Stop ${num(t.stop)} \xB7 Objetivo ${num(t.target)}. Se\xF1al al cierre diario. Simulaci\xF3n: revis\xE1 antes de operar.`, url: "./#estrategias" };
+    if (await send2(env, config, s, msg) === "ok") n++;
+  }
+  return n;
+}
 
 // worker.js
 var __defProp2 = Object.defineProperty;
@@ -1142,6 +1366,11 @@ async function check(env) {
     errs.push("latino: " + String(e.message || e).slice(0, 120));
   }
   try {
+    sent += await estrategiasTick(env, c, getJ, send, setCfg);
+  } catch (e) {
+    errs.push("estrategias: " + String(e.message || e).slice(0, 120));
+  }
+  try {
     sent += await opportunityTick(env, c, getJ, send, setCfg);
   } catch (e) {
     errs.push("oportunidades: " + String(e.message || e).slice(0, 120));
@@ -1237,8 +1466,8 @@ async function api(req, env) {
         if (od[k]) dirs[k] = od[k];
         else if (f?.dir) dirs[k] = f.dir;
       }
-      await env.DB.prepare(`INSERT INTO cripto_subs (endpoint, keys, coins, alerts, dirs, fired, rsi, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
-        ON CONFLICT(endpoint) DO UPDATE SET keys=excluded.keys, coins=excluded.coins, alerts=excluded.alerts, dirs=excluded.dirs, fired=excluded.fired, rsi=excluded.rsi, updated_at=excluded.updated_at`).bind(
+      await env.DB.prepare(`INSERT INTO cripto_subs (endpoint, keys, coins, alerts, dirs, fired, rsi, updated_at, channels) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)
+        ON CONFLICT(endpoint) DO UPDATE SET keys=excluded.keys, coins=excluded.coins, alerts=excluded.alerts, dirs=excluded.dirs, fired=excluded.fired, rsi=excluded.rsi, updated_at=excluded.updated_at, channels=excluded.channels`).bind(
         s.endpoint,
         JSON.stringify({ p256dh: s.keys.p256dh, auth: s.keys.auth }),
         JSON.stringify(coins),
@@ -1246,7 +1475,8 @@ async function api(req, env) {
         JSON.stringify(dirs),
         JSON.stringify(fired),
         b.rsi ? 1 : 0,
-        (/* @__PURE__ */ new Date()).toISOString()
+        (/* @__PURE__ */ new Date()).toISOString(),
+        b.channels && typeof b.channels === "object" ? JSON.stringify({ latino: b.channels.latino !== false, bitlobo: !!b.channels.bitlobo, estrategias: !!b.channels.estrategias }) : null
       ).run();
       return json({ fired });
     }
