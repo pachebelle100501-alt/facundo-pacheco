@@ -1,0 +1,8 @@
+node_modules/
+crudo/
+final/
+out/
+public/*.mp4
+public/*.wav
+public/*.mp3
+*.png

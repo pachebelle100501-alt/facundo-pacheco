@@ -1,0 +1,14 @@
+{
+  "name": "video-plantilla",
+  "private": true,
+  "scripts": {
+    "preview": "remotion studio",
+    "render": "remotion render Video out/video.mp4 --props=guion.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "^4"
+  }
+}
