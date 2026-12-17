@@ -4,7 +4,8 @@ const section=document.getElementById('guardian');
 if(section){
   const box=document.createElement('div');
   box.innerHTML='<label>Importar tarjeta o PDF de Bitget <input type="file" accept="image/png,image/jpeg,application/pdf,.pdf"></label> <button type="button" disabled>Pasar al borrador</button><p role="status" style="white-space:pre-wrap"></p>';
-  section.append(box);
+  box.style.marginTop='12px';
+  (section.querySelector('.inside')||section).append(box);
   const [picker,button,msg]=box.querySelectorAll('input,button,p');
   const rows=section.querySelector('textarea[data-g="rows"]');
   let candidate=null, busy=false;

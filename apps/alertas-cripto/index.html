@@ -126,6 +126,23 @@ details.panel>.inside{padding:0 16px 16px}
 #bitlobo p{margin:8px 0 12px;line-height:1.55}#bitlobo .bl-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}
 #bitlobo .bl-bar span{display:block;height:100%;background:var(--up)}
 #bitlobo input,#bitlobo select{width:100%}
+@media(max-width:540px){.app-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.app-tabs button{flex:1 0 auto;font-size:13px;padding:8px 6px}}
+#alertas>section.band{padding-block:5px}
+#guardian label{margin:10px 0 6px}#guardian button{margin:4px 6px 4px 0}#guardian textarea{font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}#guardian input[type=file]{width:100%}#guardian details:not(.panel)>summary{cursor:pointer;margin:8px 0;color:var(--up)}
+header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+@media(max-width:620px){header .bar{grid-template-columns:repeat(3,1fr);width:100%}header .bar button{font-size:13px;padding:6px 4px;line-height:1.2}}
+.cs-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.cs-card{padding:16px;margin:0}.cs-card h2{font-size:20px;margin:0}.cs-card h3{font-size:15px;margin:14px 0 4px}
+.cs-h{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.cs-sw{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;white-space:nowrap}
+.cs-sw input{width:22px;height:22px;min-height:0;accent-color:var(--up)}
+.cs-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;font-variant-numeric:tabular-nums}
+.cs-m div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.cs-m span,.cs-m small{display:block;font-size:12px;color:var(--mut)}.cs-m b{font-size:20px}.cs-m b.u{color:var(--up)}.cs-m b.d{color:var(--dn)}
+.cs-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.cs-f button{align-self:end}.cs-del{margin-top:10px;font-size:14px}
+.cs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.cs-top form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 </style>
 </head>
 <body>
@@ -133,7 +150,7 @@ details.panel>.inside{padding:0 16px 16px}
   <div><h1>Alertas cripto</h1><div class="st" id="st"><span class="dot" id="dot"></span>Conectando…</div></div>
   <div class="bar">
     <button class="pri" id="perm">Activar avisos</button>
-    <button id="wake" aria-pressed="false">Pantalla siempre encendida</button>
+    <button id="wake" aria-pressed="false">Pantalla encendida</button>
     <button id="test">Probar aviso</button>
   </div>
 </header>
@@ -141,6 +158,8 @@ details.panel>.inside{padding:0 16px 16px}
   <button type="button" id="tabAlertas" role="tab" aria-controls="alertas" aria-selected="true">Alertas</button>
   <button type="button" id="tabLatino" role="tab" aria-controls="latino" aria-selected="false" tabindex="-1">Trading Latino</button>
   <button type="button" id="tabLobo" role="tab" aria-controls="bitlobo" aria-selected="false" tabindex="-1">BitLobo</button>
+  <button type="button" id="tabCanales" role="tab" aria-controls="canales" aria-selected="false" tabindex="-1">Canales</button>
+  <button type="button" id="tabEstrategias" role="tab" aria-controls="estrategias" aria-selected="false" tabindex="-1">Estrategias</button>
 </nav>
 <main>
   <section class="band" id="latino" role="tabpanel" aria-labelledby="tabLatino" hidden>
@@ -154,12 +173,6 @@ details.panel>.inside{padding:0 16px 16px}
         </form>
         <p id="tlStatus" class="tl-small" role="status"></p>
         <div id="tlResult"></div>
-        <details class="tl-extra" id="tlChanges"><summary>Mejoras y fuentes · v1.0</summary>
-          <p><strong>15 dic 2026 · Primera versión</strong></p>
-          <p>La simulación distingue entre una proyección y una oportunidad de entrada. Si el precio ya alcanzó el objetivo, indica esperar. <a href="https://www.youtube.com/watch?v=7AJHltj4Xog&amp;t=876s" target="_blank" rel="noopener">Ver la explicación de Merino en el minuto 14:36</a>.</p>
-          <p>En dos sesiones del mismo movimiento de BTC, la dirección estimada a 4 h coincidió con la de Merino una vez. No hubo órdenes completas comparables. <a href="https://www.youtube.com/watch?v=iqSkq89UIa4&amp;t=507s" target="_blank" rel="noopener">8 de diciembre</a> · <a href="https://www.youtube.com/watch?v=Xggem3ss3UM&amp;t=284s" target="_blank" rel="noopener">9 de diciembre</a>.</p>
-          <p class="tl-small">Las próximas revisiones de <a href="https://www.youtube.com/@tradinglatino" target="_blank" rel="noopener">Trading Latino</a> se incorporarán aquí cuando haya cambios comprobados. Fechas de Argentina.</p>
-        </details>
         <details class="tl-extra"><summary>Cómo se genera cada orden</summary>
           <p>Adaptación experimental de las <a href="https://www.youtube.com/watch?v=hQCcK4qxPWM&amp;t=64s" target="_blank" rel="noopener">herramientas de Jaime Merino</a>. Una proyección alcista puede llegar <a href="https://www.youtube.com/watch?v=7AJHltj4Xog&amp;t=862s" target="_blank" rel="noopener">demasiado tarde para comprar</a>. En spot solo se simulan compras y sus ventas. En futuros se admiten long y short.</p>
           <p>Reglas propias de la simulación. Los dos marcos deben coincidir en el giro del impulso Squeeze (20). El ADX (14) debe perder fuerza en un rebote o subir en una continuación con el precio a favor. Se espera el retroceso a la EMA 10 del marco menor durante una sola vela.</p>
@@ -194,6 +207,20 @@ details.panel>.inside{padding:0 16px 16px}
         <p class="note" id="blScope">El 11 de diciembre de 2026 el modelo seguía en un corto de BTC al inicio del vivo. <a href="https://www.youtube.com/watch?v=OV7n3NCe1tk&amp;t=1918s" target="_blank" rel="noopener">BitLobo explicó después que no tenía entrada de 4 h</a>. Esta adaptación no reproduce todas sus decisiones ni su estrategia de acumulación a largo plazo.</p>
       </details>
     </div>
+  </section>
+  <section class="band" id="canales" role="tabpanel" aria-labelledby="tabCanales" hidden>
+    <div class="cs-top">
+      <div><h2 style="margin:0">Canales</h2><p class="note" id="chStatus" role="status"></p></div>
+      <form id="chAdd"><label>Nuevo canal<input name="name" required maxlength="40" placeholder="Nombre"></label><label>Instagram<input name="ig" maxlength="31" placeholder="@usuario"></label><button class="pri">Agregar</button></form>
+      <button id="chRefresh">Recalcular</button>
+    </div>
+    <div class="cs-list" id="chList"></div>
+    <p class="note">Acierto: operaciones cerradas a favor sobre el total cerrado. Cuenta simulada: 100 USDT, 2 % de riesgo por operación (el tamaño sale de la distancia al stop), apalancamiento total máximo 10x y 0,06 % de comisión por lado. Resultados pasados, no promesa.</p>
+  </section>
+  <section class="band" id="estrategias" role="tabpanel" aria-labelledby="tabEstrategias" hidden>
+    <div class="cs-top"><div><h2 style="margin:0">Mis estrategias</h2><p class="note" id="esStatus" role="status"></p></div><button id="esRefresh">Recalcular</button></div>
+    <div class="cs-list" id="esList"></div>
+    <p class="note">Solo compras, velas diarias de Binance en BTC, ETH, SOL, XRP, BNB, DOGE, ADA y LINK. Si el stop y el objetivo caen el mismo día se cuenta el stop. Misma cuenta simulada de 100 USDT. No envía órdenes.</p>
   </section>
   <div id="alertas" role="tabpanel" aria-labelledby="tabAlertas">
   <section class="band">
@@ -264,7 +291,6 @@ details.panel>.inside{padding:0 16px 16px}
     </form>
     <p class="note">El id está en la dirección de la moneda en coingecko.com (por ejemplo coingecko.com/es/monedas/<b>ethereum</b>).</p></div></details>
   </section>
-  <section class="band"><div class="warn">Las zonas cargadas al inicio son las más recientes que nombró EmprendedoresXXI en sus vivos del 13/10 al 08/12/2026; cada alerta dice de qué vivo es. Son opiniones del video, no asesoramiento financiero. Con "Activar avisos" te llegan aunque la app esté cerrada (en iPhone, agregala antes a la pantalla de inicio).</div></section>
   </div>
 </main>
 <div id="toast" role="alert"></div>
@@ -279,13 +305,13 @@ details.panel>.inside{padding:0 16px 16px}
 <script src='./opportunity-indicators.js'></script>
 <script src='./swing-analysis.js'></script>
 <script src='./swing-impulse.js'></script>
+<script src='./sim100.js'></script>
+<script src='./estrategias.js'></script>
+<script src='./canales-ui.js' defer></script>
 <script>
 {
 const KEY='alertasCripto.v1';
 const API='https://alertas-cripto.pachebelle100501.workers.dev/';
-const OLD=[['BTC',83730,'Zona de venta'],['BTC',77000,'Objetivo 77.000–78.000'],['BTC',54500,'Compra futuros'],['BTC',40000,'Acumulación spot'],
- ['BTC',30000,'Zona de impacto'],['BTC',28000,'Futuros'],['BTC',18000,'Futuros'],
- ['XRP',0.52,'Futuros'],['LINK',6.20,'Futuros'],['LINK',5.20,'Futuros'],['QNT',100,'Acumulación 99–100']];
 const VER=2;
 const DEF={coins:[
  {t:'BTC',g:'bitcoin',b:'BTCUSDT',z:''},
@@ -314,20 +340,7 @@ const DEF={coins:[
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const nuevoXXI=!S?.coins;
 if(!S||!S.coins){S=JSON.parse(JSON.stringify(DEF));S.v=VER;S.seen=DEF.al.map(a=>a.id)}
-else if((S.v||1)<VER){
- // Quita solo las alertas precargadas de antes que siguen tal cual (sin editar ni pausar); lo demás queda.
- S.al=S.al.filter(a=>{const m=/^d(\d+)$/.exec(a.id);if(!m)return true;const o=OLD[+m[1]];
-  return !(o&&a.c===o[0]&&a.p===o[1]&&(a.n||'')===o[2]&&a.on!==false)});
- // OKB entró por error (era PUMP); se quita solo si sigue como estaba y sin alertas.
- S.coins=S.coins.filter(c=>!(c.t==='OKB'&&c.g==='okb'&&!S.al.some(a=>a.c==='OKB')));
- const q=S.coins.find(c=>c.t==='QNT');if(q&&q.z==='Acumulación desde 99–100 según el video.')q.z='';
- const s=S.coins.find(c=>c.t==='SOL');if(s&&s.z==='En acumulación según el video, sin precio dado.')s.z=DEF.coins.find(c=>c.t==='SOL').z;
- S.seen=S.seen||[];
- for(const c of DEF.coins)if(!S.coins.some(x=>x.t===c.t))S.coins.push({...c});
- for(const a of DEF.al){if(S.seen.includes(a.id))continue;S.seen.push(a.id);
-  if(!S.al.some(x=>x.c===a.c&&x.p===a.p))S.al.push({...a})}
- S.v=VER;
-}
+else if((S.v||1)<VER)S.v=VER;
 if(S.v<3 && typeof zonasXXI!=='undefined' && typeof actualizarXXI==='function'){
  actualizarXXI(S,DEF,zonasXXI,nuevoXXI);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -347,7 +360,7 @@ async function pushSub(ask){
 let srv=false;
 async function sync(){
  try{const s=await pushSub(false);if(!s){srv=false;return}
-  const r=await api({action:'sync',sub:s.toJSON(),coins:S.coins,alerts:S.al,rsi:!!S.rsi});srv=true;
+  const r=await api({action:'sync',sub:s.toJSON(),coins:S.coins,alerts:S.al,rsi:!!S.rsi,channels:S.ch||null});srv=true;
   let ch=false;for(const a of S.al)if(r.fired&&r.fired[a.id]===(a.v||0)&&!a.f){a.f=true;ch=true}
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};render()}
  }catch(e){srv=false}
@@ -571,6 +584,7 @@ if(typeof montarXXI==='function' && typeof zonasXXI!=='undefined') refrescarXXI=
 else $('xxi').hidden=true;
 rsiLoad();
 render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
+window.alertasApp={S,save,render};
 mountGuardian(API, pushSub);
 }
 </script>
