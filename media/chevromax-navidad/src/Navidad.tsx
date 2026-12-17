@@ -5,9 +5,10 @@ export type Escena = {
   tipo: 'clip' | 'cuenta' | 'regalo' | 'familia' | 'fecha' | 'texto' | 'foto'; seg: number; img?: string; cta2?: string; contener?: boolean; barras?: boolean; entra?: boolean;
   clip?: string; desde?: number; vel?: number; zoom?: [number, number];
   titulo?: string; sub?: string; kicker?: string; cta?: string; pos?: 'arriba' | 'centro' | 'abajo'; flash?: number; entraTexto?: number; cine?: boolean;
+  ap?: number; gancho?: string; ganchoY?: number; sello?: boolean;
   cx?: number; cy?: number; explota?: number; modelo?: string; precio?: string; etiqueta?: string; color?: string; grande?: boolean; auto?: string; fondo?: string;
 };
-export type Props = {fps: number; voz: string | null; apertura?: string; escenas: Escena[]};
+export type Props = {fps: number; voz: string | null; apertura?: string; tono?: string; escenas: Escena[]};
 
 const F = '"Inter Display", Inter, "Noto Color Emoji", sans-serif';
 const ORO = '#f5c542';
@@ -263,14 +264,16 @@ const Texto: React.FC<{e: Escena}> = ({e}) => {
     </AbsoluteFill>
   );
 };
-const Apertura: React.FC<{src: string}> = ({src}) => {
-  const f = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
-  const z = interpolate(f, [0, durationInFrames], [1.07, 1.0], {...clamp, easing: Easing.out(Easing.quad)});
+const Apertura: React.FC<{src: string; desde?: number}> = ({src, desde}) => {
+  const f0 = useCurrentFrame();
+  const {durationInFrames, fps} = useVideoConfig();
+  const ini = desde === undefined ? 0 : Math.round(desde * fps);
+  const f = f0 + ini, larga = desde === undefined ? durationInFrames : Math.round(10.2 * fps);
+  const z = interpolate(f, [0, larga], [1.07, 1.0], {...clamp, easing: Easing.out(Easing.quad)});
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <AbsoluteFill style={{transform: `scale(${z})`}}>
-        <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.15) saturate(1.2) brightness(0.9)'}} />
+        <OffthreadVideo src={staticFile(src)} startFrom={ini} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.15) saturate(1.2) brightness(0.9)'}} />
       </AbsoluteFill>
       <Grade />
     </AbsoluteFill>
@@ -364,6 +367,19 @@ const Fecha: React.FC<{e: Escena}> = ({e}) => {
   );
 };
 
+const Gancho: React.FC<{t: string; y?: number}> = ({t, y = 250}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = spring({frame: f - 2, fps, config: {damping: 11, stiffness: 160}});
+  const o = interpolate(f, [2.6 * fps, 3.0 * fps], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{alignItems: 'center', fontFamily: F, opacity: o}}>
+      <div style={{position: 'absolute', top: y, maxWidth: 940, textAlign: 'center', background: '#fff', color: '#111', fontWeight: 900, fontSize: 78,
+        lineHeight: 1.08, letterSpacing: -1.5, padding: '22px 34px', borderRadius: 22, boxShadow: '0 14px 40px #000b', transform: `scale(${s}) rotate(${(1 - s) * -4}deg)`}}>{t}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Sello: React.FC = () => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 12], [0, 1], clamp);
@@ -381,14 +397,19 @@ export const total = (p: Props) => Math.round(p.escenas.reduce((s, e) => s + e.s
 export const Navidad: React.FC<Props> = (p) => {
   let desde = 0;
   const fr = p.escenas.map((e) => Math.round(e.seg * p.fps));
-  const inicioSello = fr[0] + fr[1] + fr[2];
-  const finSello = fr.slice(0, 8).reduce((a, b) => a + b, 0);
+  const ini = fr.map((_, i) => fr.slice(0, i).reduce((a, b) => a + b, 0));
+  const conSello = p.escenas.map((e, i) => (e.sello ? i : -1)).filter((i) => i >= 0);
+  const porEscena = p.escenas.some((e) => e.ap !== undefined);
+  const inicioSello = conSello.length ? ini[conSello[0]] : fr[0] + fr[1] + fr[2];
+  const finSello = conSello.length ? ini[conSello[conSello.length - 1]] + fr[conSello[conSello.length - 1]] : fr.slice(0, 8).reduce((a, b) => a + b, 0);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      {p.apertura ? <Sequence from={0} durationInFrames={inicioSello}><Apertura src={p.apertura} /></Sequence> : null}
+     <AbsoluteFill style={{filter: p.tono || undefined}}>
+      {p.apertura && !porEscena ? <Sequence from={0} durationInFrames={inicioSello}><Apertura src={p.apertura} /></Sequence> : null}
       {p.escenas.map((e, i) => {
         const el = (
           <Sequence key={i} from={desde} durationInFrames={fr[i]}>
+            {e.ap !== undefined && p.apertura ? <Apertura src={p.apertura} desde={e.ap} /> : null}
             {e.tipo === 'regalo' ? <Regalo e={e} /> : e.tipo === 'familia' ? <Familia e={e} /> : e.tipo === 'fecha' ? <Fecha e={e} /> : e.tipo === 'texto' ? <Texto e={e} /> : e.tipo === 'foto' ? <Foto e={e} /> : <Clip e={e} />}
           </Sequence>
         );
@@ -398,6 +419,8 @@ export const Navidad: React.FC<Props> = (p) => {
       <Nieve />
       <Sequence from={inicioSello} durationInFrames={finSello - inicioSello}><Sello /></Sequence>
       <Vineta />
+     </AbsoluteFill>
+      {p.escenas[0].gancho ? <Sequence from={0} durationInFrames={Math.round(3.1 * p.fps)}><Gancho t={p.escenas[0].gancho} y={p.escenas[0].ganchoY} /></Sequence> : null}
       <Grano />
       {p.voz ? <Audio src={staticFile(p.voz)} /> : null}
     </AbsoluteFill>
