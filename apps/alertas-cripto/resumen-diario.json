@@ -1,0 +1,162 @@
+{
+ "tipo": "diario",
+ "fecha": "2026-12-16",
+ "generado": "2026-12-17T10:28+00:00",
+ "btc": {
+  "precio": 44038.0,
+  "var": -0.0061,
+  "alto": 45240.0,
+  "bajo": 42507.0,
+  "rsi": 27.2,
+  "ma50": 62275.6,
+  "ma200": 69327.1,
+  "atr": 3186.0,
+  "sesgo": "bajista",
+  "max_ref": 51100.2,
+  "min_ref": 42507.0,
+  "min365": 43078.7,
+  "fecha": "2026-12-16"
+ },
+ "eth": {
+  "precio": 1360.46,
+  "var": -0.015,
+  "alto": 1414.79,
+  "bajo": 1304.55,
+  "rsi": 29.6,
+  "ma50": 1800.81,
+  "ma200": 2047.93,
+  "atr": 101.0,
+  "sesgo": "bajista",
+  "max_ref": 1541.74,
+  "min_ref": 1304.55,
+  "min365": 1329.78,
+  "fecha": "2026-12-16"
+ },
+ "amplitud": {
+  "n": 80,
+  "suben": 44,
+  "bajan": 34,
+  "mediana": 0.0047
+ },
+ "suben": [
+  {
+   "m": "PORTAL",
+   "var": 0.165
+  },
+  {
+   "m": "INIT",
+   "var": 0.1566
+  },
+  {
+   "m": "FF",
+   "var": 0.1091
+  },
+  {
+   "m": "ZRO",
+   "var": 0.0894
+  },
+  {
+   "m": "LSK",
+   "var": 0.071
+  }
+ ],
+ "bajan": [
+  {
+   "m": "STRK",
+   "var": -0.1068
+  },
+  {
+   "m": "MEME",
+   "var": -0.0995
+  },
+  {
+   "m": "STX",
+   "var": -0.0638
+  },
+  {
+   "m": "VANA",
+   "var": -0.0538
+  },
+  {
+   "m": "MET",
+   "var": -0.0515
+  }
+ ],
+ "suelos": {
+  "perdieron": [],
+  "cerca": [
+   {
+    "m": "SOL",
+    "precio": 54.21,
+    "min": 54.21,
+    "dist": 0.0,
+    "puesto": 38
+   },
+   {
+    "m": "XRP",
+    "precio": 0.7336,
+    "min": 0.7336,
+    "dist": 0.0,
+    "puesto": 39
+   },
+   {
+    "m": "DOGE",
+    "precio": 0.04407,
+    "min": 0.04407,
+    "dist": 0.0,
+    "puesto": 41
+   },
+   {
+    "m": "SUI",
+    "precio": 0.5275,
+    "min": 0.5275,
+    "dist": 0.0,
+    "puesto": 43
+   },
+   {
+    "m": "BNB",
+    "precio": 430.38,
+    "min": 425.13,
+    "dist": 0.0123,
+    "puesto": 40
+   },
+   {
+    "m": "ETH",
+    "precio": 1360.46,
+    "min": 1329.78,
+    "dist": 0.0231,
+    "puesto": 37
+   },
+   {
+    "m": "ADA",
+    "precio": 0.1207,
+    "min": 0.1177,
+    "dist": 0.0255,
+    "puesto": 45
+   },
+   {
+    "m": "WLD",
+    "precio": 0.1919,
+    "min": 0.1866,
+    "dist": 0.0284,
+    "puesto": 50
+   },
+   {
+    "m": "WLFI",
+    "precio": 0.0063,
+    "min": 0.0061,
+    "dist": 0.0328,
+    "puesto": 47
+   }
+  ]
+ },
+ "ranking_actualizado": "2026-12-16",
+ "nota": "",
+ "espera": [
+  "Rango típico para mañana: 40.852 – 47.224 (±1 ATR).",
+  "Tendencia bajista: precio debajo de la media de 50 y la de 50 debajo de la de 200.",
+  "RSI 27,2: sobreventa. Suelen venir rebotes técnicos, no siempre el giro.",
+  "Niveles a mirar: resistencia 51.100, soporte 42.507, mínimo de 12 meses 43.079.",
+  "BTC está a menos de 5 % de su mínimo de 12 meses: si lo pierde, las altcoins suelen acompañar."
+ ]
+}

@@ -145,9 +145,22 @@
     status.textContent='Presioná Analizar para consultar el par.';
   });
   form.addEventListener('submit',e=>{e.preventDefault();analyze();});
+  // Pestañas Suelos y Resumen: se agregan acá para no tocar index.html; el contenido lo arman suelos-ui.js y resumen-ui.js.
+  for(const [id,txt,tab,prev] of [['suelos','Suelos','tabSuelos','estrategias'],['resumen','Resumen','tabResumen','suelos']]){
+    if(document.getElementById(tab))continue;
+    const b=document.createElement('button');
+    b.type='button';b.id=tab;b.textContent=txt;b.tabIndex=-1;
+    b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.setAttribute('aria-selected','false');
+    document.querySelector('.app-tabs').append(b);
+    const s=document.createElement('section');
+    s.className='band';s.id=id;s.hidden=true;
+    s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby',tab);
+    document.getElementById(prev).after(s);
+    const js=document.createElement('script');js.src=`./${id}-ui.js`;document.body.append(js);
+  }
   const tabs=Array.from(document.querySelectorAll('.app-tabs [role=tab]'));
   function selectTab() {
-    const active=Math.max(0,['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias'].indexOf(location.hash==='#latino'?'#trading-latino':location.hash));
+    const active=Math.max(0,['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias','#suelos','#resumen'].indexOf(location.hash==='#latino'?'#trading-latino':location.hash));
     tabs.forEach((tab,i)=>{
       tab.setAttribute('aria-selected',String(i===active));
       tab.tabIndex=i===active?0:-1;
@@ -160,7 +173,7 @@
   tabs.forEach((tab,i)=>{
     tab.addEventListener('click',()=>{
       if(tab.getAttribute('aria-selected')==='true') return;
-      history.pushState(null,'',['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias'][i]);
+      history.pushState(null,'',['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias','#suelos','#resumen'][i]);
       selectTab();
     });
     tab.addEventListener('keydown',e=>{

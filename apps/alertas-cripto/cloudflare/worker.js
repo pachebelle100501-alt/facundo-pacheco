@@ -1274,6 +1274,41 @@ async function flowTick(env, config, dataMap, load, getJ2, send2, setConfig, now
   return sent;
 }
 
+// Suelos: aviso cuando una moneda del top 50 pierde su mínimo de 12 meses (cada 5 min).
+var SUELOS_URL = "https://raw.githubusercontent.com/pachebelle100501-alt/facundo-pacheco/claude/beautiful-wozniak-gpmvda/apps/alertas-cripto/suelos-data.json";
+var onSuelos = (s) => { const c = parse(s.channels, null); return !c || c.suelos !== false; };
+async function suelosTick(env, config, getJ2, send2, setConfig) {
+  const d = new Date(), today = d.toISOString().slice(0, 10);
+  if (d.getUTCMinutes() % 5 !== 2) return 0;
+  let top = parse(config.suelos_top, null);
+  if (!top || top.day !== today) {
+    const j = await getJ2(SUELOS_URL), i = Object.fromEntries(j.cols.map((c, k) => [c, k]));
+    top = { day: today, rows: j.filas.slice(0, 50).map((f) => ({ m: f[i.moneda], min: +f[i.min365], f: f[i.fecha_min365] })) };
+    await setConfig(env, "suelos_top", JSON.stringify(top));
+  }
+  const px = {};
+  // Binance bloquea a Cloudflare (403): MEXC primero, Binance de respaldo. Mismo formato [{symbol, price}].
+  let tk;
+  try { tk = await getJ2("https://api.mexc.com/api/v3/ticker/price"); } catch { tk = await getJ2("https://data-api.binance.vision/api/v3/ticker/price"); }
+  for (const t of tk) if (t.symbol.endsWith("USDT")) px[t.symbol.slice(0, -4)] = +t.price;
+  const sent = parse(config.suelos_sent, {}), next = {}, rotas = [];
+  for (const r of top.rows) {
+    if (sent[r.m] === r.min) next[r.m] = r.min;
+    const p = px[r.m];
+    if (p > r.min * 0.5 && r.min > 0 && p < r.min * 0.995 && sent[r.m] !== r.min) { rotas.push({ ...r, p }); next[r.m] = r.min; }
+  }
+  if (JSON.stringify(next) !== JSON.stringify(sent)) await setConfig(env, "suelos_sent", JSON.stringify(next));
+  if (!rotas.length) return 0;
+  const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
+  const caida = (r) => ((r.p / r.min - 1) * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " %";
+  const msg = rotas.length === 1
+    ? { title: `Suelos \xB7 ${rotas[0].m} perdi\xF3 su m\xEDnimo`, body: `${rotas[0].m} cotiza ${num(rotas[0].p)}, ${caida(rotas[0]).replace("-", "")} debajo de su m\xEDnimo de 12 meses (${num(rotas[0].min)}, ${rotas[0].f}). El suelo no est\xE1 confirmado: revis\xE1 la pesta\xF1a Suelos.`, url: "./#suelos" }
+    : { title: `Suelos \xB7 ${rotas.length} monedas perdieron su m\xEDnimo`, body: rotas.map((r) => `${r.m} ${caida(r)}`).join(" \xB7 ") + ". Debajo de su m\xEDnimo de 12 meses: revis\xE1 la pesta\xF1a Suelos.", url: "./#suelos" };
+  let n = 0;
+  for (const s of results.filter(onSuelos)) if (await send2(env, config, s, msg) === "ok") n++;
+  return n;
+}
+
 // worker.js
 var __defProp2 = Object.defineProperty;
 var __name2 = /* @__PURE__ */ __name((target, value) => __defProp2(target, "name", { value, configurable: true }), "__name");
@@ -1668,6 +1703,11 @@ async function check(env) {
     errs.push("estrategias: " + String(e.message || e).slice(0, 120));
   }
   try {
+    sent += await suelosTick(env, c, getJ, send, setCfg);
+  } catch (e) {
+    errs.push("suelos: " + String(e.message || e).slice(0, 120));
+  }
+  try {
     sent += await opportunityTick(env, c, getJ, send, setCfg);
   } catch (e) {
     errs.push("oportunidades: " + String(e.message || e).slice(0, 120));
@@ -1773,7 +1813,7 @@ async function api(req, env) {
         JSON.stringify(fired),
         b.rsi ? 1 : 0,
         (/* @__PURE__ */ new Date()).toISOString(),
-        b.channels && typeof b.channels === "object" ? JSON.stringify({ latino: b.channels.latino !== false, bitlobo: !!b.channels.bitlobo, estrategias: !!b.channels.estrategias, flujo: b.channels.flujo !== false, monedas: (Array.isArray(b.channels.monedas) ? b.channels.monedas : []).slice(0, 20).map((x) => ({ sym: String(x?.sym || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), pos: Math.sign(+x?.pos || 0) })).filter((x) => x.sym) }) : null
+        b.channels && typeof b.channels === "object" ? JSON.stringify({ latino: b.channels.latino !== false, bitlobo: !!b.channels.bitlobo, estrategias: !!b.channels.estrategias, flujo: b.channels.flujo !== false, suelos: b.channels.suelos !== false, monedas: (Array.isArray(b.channels.monedas) ? b.channels.monedas : []).slice(0, 20).map((x) => ({ sym: String(x?.sym || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), pos: Math.sign(+x?.pos || 0) })).filter((x) => x.sym) }) : null
       ).run();
       return json({ fired });
     }
