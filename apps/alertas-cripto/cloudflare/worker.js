@@ -548,9 +548,15 @@ function watchList(raw) {
   return [...new Set(clean)].slice(0, MAX_WATCH);
 }
 __name(watchList, "watchList");
+// Ranking del día por flujo: media geométrica del volumen de 24 h y el interés abierto (en USDT).
+// Así quedan arriba los pares donde entra más dinero y hay más posiciones abiertas.
 function rankByVolume(rows) {
   if (!Array.isArray(rows)) throw new Error("Ranking de volumen no disponible");
-  return rows.filter((x) => validSymbol(String(x?.symbol)) && Number(x.usdtVolume) > 0).sort((a, b) => Number(b.usdtVolume) - Number(a.usdtVolume)).map((x) => x.symbol);
+  const score = (x) => {
+    const vol = Number(x.usdtVolume), oi = Number(x.holdingAmount) * Number(x.markPrice || x.lastPr);
+    return oi > 0 ? Math.sqrt(vol * oi) : vol * 0.1;
+  };
+  return rows.filter((x) => validSymbol(String(x?.symbol)) && Number(x.usdtVolume) > 0).sort((a, b) => score(b) - score(a)).map((x) => x.symbol);
 }
 __name(rankByVolume, "rankByVolume");
 function universe(fixed, ranked, skip, now) {
@@ -569,19 +575,21 @@ var lastPrice = /* @__PURE__ */ __name((data) => {
   const row = data.minor.reduce((a, b) => +b[0] > +a[0] ? b : a);
   return Number(row[4]);
 }, "lastPrice");
-function message(symbol, c, live, kind) {
+function message(symbol, c, live, kind, rank) {
   const side = c.d > 0 ? "Long" : "Short";
+  const move = Math.abs(c.target / c.entry - 1) * 100;
+  const tag = `${rank ? `Top ${rank} por volumen e inter\xE9s abierto \xB7 ` : ""}recorrido ${move.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %. `;
   const ratio = Math.abs((c.target - c.entry) / (c.entry - c.stop)).toFixed(2);
   const url = "./?" + new URLSearchParams({ par: symbol, mercado: MARKET }) + "#trading-latino";
   const levels = `L\xEDmite ${num(c.entry)} \xB7 Stop ${num(c.stop)} \xB7 Objetivo ${num(c.target)} (${ratio} a 1)`;
   if (kind === "pre") return {
     title: `Posible entrada \xB7 ${side} ${symbol}`,
-    body: `Si la vela de 1H cierra as\xED a las ${hour(c.at)}: ${levels}. Precio ahora ${num(live)}. Se confirma al cierre. Simulaci\xF3n: revis\xE1 antes de operar.`,
+    body: `${tag}Si la vela de 1H cierra as\xED a las ${hour(c.at)}: ${levels}. Precio ahora ${num(live)}. Se confirma al cierre. Simulaci\xF3n: revis\xE1 antes de operar.`,
     url
   };
   return {
     title: `Entrada l\xEDmite \xB7 ${side} ${symbol}`,
-    body: `${levels}. Precio ahora ${num(live)}. Vale hasta ${hour(c.expires)} (Argentina). Simulaci\xF3n: revis\xE1 antes de operar.`,
+    body: `${tag}${levels}. Precio ahora ${num(live)}. Vale hasta ${hour(c.expires)} (Argentina). Simulaci\xF3n: revis\xE1 antes de operar.`,
     url
   };
 }
@@ -648,13 +656,13 @@ function makeSource(config) {
 }
 __name(makeSource, "makeSource");
 async function ranking(env, config, getJ2, setConfig, now) {
-  const cached = parse(config.latino_top, null);
+  const cached = parse(config.latino_top2, null);
   if (cached?.list?.length && now - cached.at < TOP_TTL) return cached.list;
   try {
     const data = await getJ2(VERCEL + "bitget-tickers");
     if (data.code !== "00000") throw new Error("Ranking de volumen no disponible");
     const list = rankByVolume(data.data).slice(0, TOP_N * 2);
-    await setConfig(env, "latino_top", JSON.stringify({ at: now, list }));
+    await setConfig(env, "latino_top2", JSON.stringify({ at: now, list }));
     return list;
   } catch (e) {
     if (cached?.list?.length) return cached.list;
@@ -720,6 +728,10 @@ async function latinoTick(env, config, getJ2, send2, setConfig) {
   const state = parse(config.latino_state, {});
   const { fires, errors, dataMap } = await scanPairs({ symbols: all, kind, now, load: /* @__PURE__ */ __name((s) => source.load(s), "load"), state, skip, fixed });
   if (!source.direct) await setConfig(env, "latino_direct_down", String(now + 6 * H));
+  // Prioridad: el mayor recorrido hasta el objetivo; a igual recorrido, el de más volumen e interés abierto.
+  const rankOf = (s) => { const i = ranked.indexOf(s); return i < 0 ? Infinity : i; };
+  const move = (f) => Math.abs(f.current.target / f.current.entry - 1);
+  fires.sort((a, b) => move(b) - move(a) || rankOf(a.symbol) - rankOf(b.symbol));
   const chosen = fires.slice(0, MAX_PUSH);
   chosen.forEach((f) => f.mark());
   try {
@@ -753,7 +765,7 @@ async function latinoTick(env, config, getJ2, send2, setConfig) {
   const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
   const subs = results.filter((s) => chOn(s, "latino"));
   for (const f of chosen) for (const s of subs) {
-    if (await send2(env, config, s, message(f.symbol, f.current, f.live, f.kind)) === "ok") sent++;
+    if (await send2(env, config, s, message(f.symbol, f.current, f.live, f.kind, Number.isFinite(rankOf(f.symbol)) ? rankOf(f.symbol) + 1 : 0)) === "ok") sent++;
   }
   return sent;
 }
@@ -867,64 +879,161 @@ const BitLobo=(()=>{
 })();
 
 
+// sim100.js
+// Simulación de cuenta: 100 USDT, 2 % de riesgo por operación, apalancamiento total máximo 10x, comisión 0,06 % por lado.
+// Cada operación: {sym, d (1 long / -1 short), at (entrada), end (salida), entry, stop, exit}.
+const Sim100=(()=>{
+  const DEF={capital:100,risk:0.02,maxLev:10,fee:0.0006};
+  function run(trades,opt={}){
+    const o={...DEF,...opt};
+    const list=trades.filter(t=>Number.isFinite(t.exit)&&Number.isFinite(t.stop)&&t.entry>0&&Math.abs(t.entry-t.stop)>0)
+      .sort((a,b)=>a.at-b.at||a.end-b.end);
+    let eq=o.capital,peak=eq,dd=0,wins=0,taken=0,skipped=0;
+    const open=[],curve=[{at:list[0]?.at??Date.now(),eq}],done=[];
+    const close=until=>{
+      open.sort((a,b)=>a.end-b.end);
+      while(open.length&&open[0].end<=until){
+        const p=open.shift();eq+=p.pnl;peak=Math.max(peak,eq);dd=Math.max(dd,peak?1-eq/peak:0);
+        if(p.pnl>0)wins++;curve.push({at:p.end,eq});done.push(p);
+      }
+    };
+    for(const t of list){
+      close(t.at);
+      if(eq<=1){skipped++;continue}
+      const dist=Math.abs(t.entry-t.stop)/t.entry;
+      const used=open.reduce((s,p)=>s+p.notional,0);
+      const notional=Math.min(eq*o.risk/dist,eq*o.maxLev-used);
+      if(notional<=eq*0.05){skipped++;continue}
+      const move=t.d*(t.exit-t.entry)/t.entry;
+      const pnl=notional*move-notional*o.fee*2;
+      open.push({...t,notional,pnl});taken++;
+    }
+    close(Infinity);
+    return {start:o.capital,final:eq,pnlPct:100*(eq/o.capital-1),maxDD:100*dd,trades:taken,skipped,wins,
+      rate:taken?100*wins/taken:null,curve,done};
+  }
+  // Acierto sin simular cuenta: cierres a favor sobre cierres totales.
+  function rate(trades){
+    const c=trades.filter(t=>Number.isFinite(t.exit));
+    const w=c.filter(t=>t.d*(t.exit-t.entry)>0).length;
+    return {wins:w,total:c.length,rate:c.length?100*w/c.length:null};
+  }
+  return {run,rate,DEF};
+})();
+if(typeof module!=='undefined')module.exports=Sim100;
 // estrategias.js
-// Estrategias propias (velas diarias, solo long). Educativo: no envía órdenes.
+// Estrategias propias (velas diarias, long en mercado alcista y short en bajista). Educativo: no envía órdenes.
+// Ajuste automático: para cada estrategia y cada tipo de mercado prueba objetivos y plazos con el 70 % más viejo
+// del historial, se queda con lo mejor y lo apaga si perdía. El 30 % más nuevo queda como prueba fuera de muestra.
 const Estrategias=(()=>{
   const D=86400000;
+  const Sim=typeof Sim100!=='undefined'?Sim100:require('./sim100.js');
   const LIST=[
-    {id:'rsi',name:'Rebote de RSI',rule:'El RSI 14 diario estuvo bajo 30 y el día siguiente cierra por encima del máximo anterior. Stop: mínimo de los últimos 5 días. Objetivo: 2 veces el riesgo. Cierre forzado a los 20 días.'},
-    {id:'ruptura',name:'Ruptura de 20 días',rule:'Cierre por encima del máximo de los 20 días anteriores, con el precio sobre la EMA 200. Stop: 2 ATR debajo de la entrada. Objetivo: 3 veces el riesgo. Cierre forzado a los 30 días.'},
-    {id:'ema50',name:'Retroceso a la EMA 50',rule:'Tendencia alcista (EMA 50 sobre EMA 200). La vela toca la EMA 50 y cierra verde por encima. Stop: mínimo de los últimos 3 días. Objetivo: 2 veces el riesgo. Cierre forzado a los 20 días.'}
+    {id:'latino',name:'Impulso Latino',from:'Trading Latino',rule:'EMA 10 sobre EMA 55 (debajo en bajista), ADX mayor a 20 y subiendo, y la vela vuelve a la EMA 10 y cierra a favor. Stop: extremo de 6 velas.'},
+    {id:'lobo',name:'Fibonacci Lobo',from:'BitLobo',rule:'Impulso de al menos 8 % en las \u00faltimas 30 velas y retroceso a la zona 61,8\u201378,6 % con vela de confirmaci\u00f3n a favor. Stop: 88 % del impulso.'},
+    {id:'ruptura',name:'Ruptura de 20 d\u00edas',rule:'Cierre por encima del m\u00e1ximo de 20 d\u00edas (debajo del m\u00ednimo en bajista). Stop: 2 ATR.'},
+    {id:'ema50',name:'Retroceso a la EMA 50',rule:'La vela toca la EMA 50 y cierra a favor de la tendencia. Stop: extremo de 3 velas.'},
+    {id:'rsi',name:'Rebote de RSI',rule:'Retroceso con RSI 14 bajo 40 y cierre sobre el m\u00e1ximo anterior (sobre 60 y cierre bajo el m\u00ednimo en bajista). Stop: extremo de 5 velas.'}
   ];
+  // adx: filtro de fuerza de tendencia de Trading Latino (ADX > 20) como opción del ajuste.
+  const GRID=[];for(const rr of [1.5,2,3])for(const max of [10,20,40])for(const adx of [false,true])GRID.push({rr,max,adx});
+
   function prep(rows){
     const c=rows.map(r=>({at:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]})).filter(x=>x.c>0).sort((a,b)=>a.at-b.at);
-    let g=0,l=0,atr=0;
+    let g=0,l=0,atr=0,pdm=0,mdm=0,adx=0;
     c.forEach((x,i)=>{
       const p=c[i-1];
-      for(const n of [50,200])x['e'+n]=p?p['e'+n]+2*(x.c-p['e'+n])/(n+1):x.c;
+      for(const n of [10,50,55,200])x['e'+n]=p?p['e'+n]+2*(x.c-p['e'+n])/(n+1):x.c;
       if(!p)return;
       const ch=x.c-p.c,tr=Math.max(x.h,p.c)-Math.min(x.l,p.c);
-      if(i<=14){g+=Math.max(ch,0)/14;l+=Math.max(-ch,0)/14;atr+=tr/14}
-      else{g=(g*13+Math.max(ch,0))/14;l=(l*13+Math.max(-ch,0))/14;atr=(atr*13+tr)/14}
-      if(i>=14){x.rsi=l===0?100:100-100/(1+g/l);x.atr=atr}
+      const up=x.h-p.h,dn=p.l-x.l,pd=up>dn&&up>0?up:0,md=dn>up&&dn>0?dn:0;
+      if(i<=14){g+=Math.max(ch,0)/14;l+=Math.max(-ch,0)/14;atr+=tr/14;pdm+=pd/14;mdm+=md/14}
+      else{g=(g*13+Math.max(ch,0))/14;l=(l*13+Math.max(-ch,0))/14;atr=(atr*13+tr)/14;pdm=(pdm*13+pd)/14;mdm=(mdm*13+md)/14}
+      if(i>=14){
+        x.rsi=l===0?100:100-100/(1+g/l);x.atr=atr;
+        const dx=pdm+mdm?100*Math.abs(pdm-mdm)/(pdm+mdm):0;
+        adx=i===14?dx:(adx*13+dx)/14;if(i>=28)x.adx=adx;
+      }
     });
     return c;
   }
-  function signal(id,c,i){
+  // 1 alcista, -1 bajista, 0 lateral.
+  const regime=x=>x.c>x.e200&&x.e50>x.e200?1:x.c<x.e200&&x.e50<x.e200?-1:0;
+
+  function signal(id,c,i,d){
     const x=c[i],p=c[i-1];
     if(i<200||!p||x.rsi==null)return null;
-    const low=n=>Math.min(...c.slice(i-n+1,i+1).map(y=>y.l));
-    if(id==='rsi'&&p.rsi<30&&x.c>p.h)return {stop:low(5)*0.997,rr:2,max:20};
-    if(id==='ruptura'&&x.c>Math.max(...c.slice(i-20,i).map(y=>y.h))&&x.c>x.e200)return {stop:x.c-2*x.atr,rr:3,max:30};
-    if(id==='ema50'&&x.e50>x.e200&&x.l<=x.e50&&x.c>x.e50&&x.c>x.o)return {stop:low(3)*0.997,rr:2,max:20};
-    return null;
+    const low=n=>Math.min(...c.slice(i-n+1,i+1).map(y=>y.l)),high=n=>Math.max(...c.slice(i-n+1,i+1).map(y=>y.h));
+    const ext=n=>d>0?low(n)*0.997:high(n)*1.003;
+    let stop=null;
+    if(id==='rsi'&&(d>0?p.rsi<40&&x.c>p.h:p.rsi>60&&x.c<p.l))stop=ext(5);
+    else if(id==='ruptura'&&(d>0?x.c>Math.max(...c.slice(i-20,i).map(y=>y.h)):x.c<Math.min(...c.slice(i-20,i).map(y=>y.l))))stop=x.c-d*2*x.atr;
+    else if(id==='ema50'&&(d>0?x.l<=x.e50&&x.c>x.e50&&x.c>x.o:x.h>=x.e50&&x.c<x.e50&&x.c<x.o))stop=ext(3);
+    else if(id==='latino'&&x.adx>20&&p.adx!=null&&x.adx>p.adx&&(d>0?x.e10>x.e55&&x.l<=x.e10&&x.c>x.e10:x.e10<x.e55&&x.h>=x.e10&&x.c<x.e10))stop=ext(6);
+    else if(id==='lobo'){
+      const sl=c.slice(i-30,i);let hi=-Infinity,lo=Infinity,hiI=0,loI=0;
+      sl.forEach((y,k)=>{if(y.h>hi){hi=y.h;hiI=k}if(y.l<lo){lo=y.l;loI=k}});
+      const r=hi-lo;
+      if(r/lo>=0.08){
+        if(d>0&&loI<hiI&&hiI<sl.length-1&&x.l<=hi-0.618*r&&x.l>hi-0.88*r&&x.c>x.o&&x.c>hi-0.786*r)stop=hi-0.88*r;
+        if(d<0&&hiI<loI&&loI<sl.length-1&&x.h>=lo+0.618*r&&x.h<lo+0.88*r&&x.c<x.o&&x.c<lo+0.786*r)stop=lo+0.88*r;
+      }
+    }
+    return stop!=null&&d*(x.c-stop)>0?{stop}:null;
   }
-  function backtest(id,rows,sym){
-    const c=prep(rows),out=[];let cur=null;
+  // P: {'1':{rr,max,on},'-1':{rr,max,on}}: par\u00e1metros por tipo de mercado.
+  function backtest(id,c,sym,P){
+    const out=[];let cur=null;
+    const open=(x,s,r,p)=>({sym,strategy:id,d:r,regime:r,at:x.at+D,entry:x.c,stop:s.stop,target:x.c+r*p.rr*Math.abs(x.c-s.stop),max:p.max,rr:p.rr});
+    const strong=(x,p)=>!p.adx||x.adx>20;
     for(let i=0;i<c.length;i++){
       const x=c[i];
       if(cur){
-        const age=Math.round((x.at-cur.at)/D);
-        if(x.l<=cur.stop){out.push({...cur,end:x.at+D,exit:Math.min(cur.stop,x.o),status:'Stop'});cur=null}
-        else if(x.h>=cur.target){out.push({...cur,end:x.at+D,exit:Math.max(cur.target,x.o),status:'Objetivo'});cur=null}
+        const age=Math.round((x.at-cur.at)/D),d=cur.d;
+        if(d>0?x.l<=cur.stop:x.h>=cur.stop){out.push({...cur,end:x.at+D,exit:d>0?Math.min(cur.stop,x.o):Math.max(cur.stop,x.o),status:'Stop'});cur=null}
+        else if(d>0?x.h>=cur.target:x.l<=cur.target){out.push({...cur,end:x.at+D,exit:d>0?Math.max(cur.target,x.o):Math.min(cur.target,x.o),status:'Objetivo'});cur=null}
         else if(age>=cur.max){out.push({...cur,end:x.at+D,exit:x.c,status:'Cierre por tiempo'});cur=null}
         continue;
       }
-      if(i===c.length-1)break; // la última vela puede no estar cerrada
-      const s=signal(id,c,i);
-      if(!s||s.stop>=x.c)continue;
-      const entry=x.c;
-      cur={sym,strategy:id,d:1,at:x.at+D,entry,stop:s.stop,target:entry+s.rr*(entry-s.stop),max:s.max};
+      if(i===c.length-1)break; // la \u00faltima vela puede no estar cerrada
+      const r=regime(x),p=P[r];
+      if(!r||!p?.on)continue;
+      const s=signal(id,c,i,r);
+      if(s&&strong(x,p))cur=open(x,s,r,p);
     }
-    // Señal del último día cerrado (para avisos y para la pantalla).
-    const last=c.length-2,s=last>0?signal(id,c,last):null;
-    const today=s&&s.stop<c[last].c?{sym,strategy:id,at:c[last].at+D,entry:c[last].c,stop:s.stop,target:c[last].c+s.rr*(c[last].c-s.stop)}:null;
-    return {trades:out,open:cur,today};
+    const last=c.length-2,x=c[last],r=x?regime(x):0,p=P[r];
+    const s=r&&p?.on&&strong(x,p)?signal(id,c,last,r):null;
+    return {trades:out,open:cur,today:s?open(x,s,r,p):null};
   }
-  return {LIST,prep,signal,backtest};
+  // Ajuste autom\u00e1tico. data: {SYM: velas diarias de Binance}.
+  function tune(data){
+    const cs={};for(const s in data)cs[s]=prep(data[s]);
+    const syms=Object.keys(cs).filter(s=>cs[s].length>260);
+    if(!syms.length)return null;
+    const from=Math.min(...syms.map(s=>cs[s][200].at)),to=Math.max(...syms.map(s=>cs[s].at(-1).at));
+    const cut=from+0.7*(to-from);
+    const run=(id,P)=>{const r={trades:[],today:[],open:[]};for(const s of syms){const b=backtest(id,cs[s],s,P);r.trades.push(...b.trades);if(b.today)r.today.push(b.today);if(b.open)r.open.push(b.open)}return r};
+    const res={};
+    for(const st of LIST){
+      const P={};
+      for(const r of [1,-1]){
+        let best=null;
+        for(const g of GRID){
+          const t=run(st.id,{[r]:{...g,on:true}}).trades.filter(x=>x.at<cut);
+          if(t.length<6)continue;
+          const f=Sim.run(t).final;
+          if(!best||f>best.f)best={...g,f,n:t.length};
+        }
+        P[r]=best?{rr:best.rr,max:best.max,adx:best.adx,on:best.f>100,train:best.f,n:best.n}:{rr:2,max:20,adx:false,on:false,train:null,n:0};
+      }
+      const all=run(st.id,P);
+      res[st.id]={params:P,cut,...all,val:all.trades.filter(x=>x.at>=cut)};
+    }
+    return res;
+  }
+  return {LIST,prep,regime,signal,backtest,tune};
 })();
-
-
+if(typeof module!=='undefined')module.exports=Estrategias;
 // canales: preferencias por suscripción (null = como antes: Trading Latino sí, el resto no)
 var chOn = (s, k) => { const c = parse(s.channels, null); if (!c) return k === "latino"; return k === "latino" ? c.latino !== false : c[k] === true; };
 var BL_WATCH = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"];
@@ -956,22 +1065,30 @@ async function estrategiasTick(env, config, getJ2, send2, setConfig) {
   const d = new Date(), today = d.toISOString().slice(0, 10);
   if (d.getUTCHours() !== 0 || d.getUTCMinutes() < 3 || d.getUTCMinutes() > 20 || config.est_last === today) return 0;
   await setConfig(env, "est_last", today);
-  const fires = [];
+  // Ajuste automático diario (igual que la pestaña Estrategias) y señales del último cierre.
+  const data = {};
   for (const sym of BL_WATCH) {
-    try {
-      const rows = await getJ2(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&limit=400`);
-      for (const st of Estrategias.LIST) {
-        const t = Estrategias.backtest(st.id, rows, sym.replace(/USDT$/, "")).today;
-        if (t) fires.push({ st, t });
-      }
-    } catch {}
+    try { data[sym.replace(/USDT$/, "")] = await getJ2(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1d&limit=1000`); } catch {}
   }
+  const tuned = Estrategias.tune(data) || {};
+  const fires = [];
+  for (const st of Estrategias.LIST) for (const t of tuned[st.id]?.today || []) fires.push({ st, t });
   if (!fires.length) return 0;
   const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
   const subs = results.filter((s) => chOn(s, "estrategias"));
   let n = 0;
-  for (const { st, t } of fires) for (const s of subs) {
-    const msg = { title: `${st.name} \xB7 ${t.sym}`, body: `Compra ${num(t.entry)} \xB7 Stop ${num(t.stop)} \xB7 Objetivo ${num(t.target)}. Se\xF1al al cierre diario. Simulaci\xF3n: revis\xE1 antes de operar.`, url: "./#estrategias" };
+  // Varias señales de la misma estrategia van en un solo aviso.
+  const groups = {};
+  for (const f of fires) (groups[f.st.id] ||= []).push(f);
+  for (const g of Object.values(groups)) if (g.length > 1) {
+    const { st } = g[0], side = (d) => d > 0 ? "Long" : "Short";
+    for (const s of subs) {
+      const msg = { title: `${st.name} \xB7 ${g.length} se\xF1ales`, body: g.map(({ t }) => `${side(t.d)} ${t.sym} ${num(t.entry)}`).join(" \xB7 ") + ". Stops y objetivos en la pesta\xF1a Estrategias. Simulaci\xF3n: revis\xE1 antes de operar.", url: "./#estrategias" };
+      if (await send2(env, config, s, msg) === "ok") n++;
+    }
+  }
+  for (const { st, t } of fires.filter((f) => groups[f.st.id].length === 1)) for (const s of subs) {
+    const msg = { title: `${st.name} \xB7 ${t.d > 0 ? "Long" : "Short"} ${t.sym}`, body: `${t.d > 0 ? "Long" : "Short"} (mercado ${t.d > 0 ? "alcista" : "bajista"}) \xB7 Entrada ${num(t.entry)} \xB7 Stop ${num(t.stop)} \xB7 Objetivo ${num(t.target)}. Se\xF1al al cierre diario. Simulaci\xF3n: revis\xE1 antes de operar.`, url: "./#estrategias" };
     if (await send2(env, config, s, msg) === "ok") n++;
   }
   return n;

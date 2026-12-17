@@ -1,7 +1,7 @@
 // Pestañas Canales y Estrategias: avisos por canal, % de acierto y cuenta simulada de 100 USDT.
 (()=>{
   const BASKET=['BTC','ETH','SOL','XRP','BNB','DOGE','ADA','LINK'];
-  const H=3600000,D=24*H,KEY='alertasCripto.stats.v1',TTL=6*H;
+  const H=3600000,D=24*H,KEY='alertasCripto.stats.v2',TTL=6*H;
   const app=()=>window.alertasApp;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -71,17 +71,15 @@
     const from=Math.min(...zones.map(x=>x.t));
     return {...pack(trades,from),pend,zones:zones.length};
   }
+  // Estrategias propias con ajuste automático por tipo de mercado (ver estrategias.js).
   async function estrategias(){
     const data={},out={};
     await Promise.all(BASKET.map(async s=>{try{data[s]=await klines(s,'1d','&limit=1000')}catch(e){}}));
-    const from=Math.min(...Object.values(data).map(r=>+r[0][0]));
+    const t=Estrategias.tune(data);if(!t)return null;
     for(const st of Estrategias.LIST){
-      let all=[];const today=[],open=[];
-      for(const s of Object.keys(data)){
-        const b=Estrategias.backtest(st.id,data[s],s);all=all.concat(b.trades);
-        if(b.today)today.push(b.today);if(b.open)open.push(b.open);
-      }
-      out[st.id]={...pack(all,from),today,open};
+      const x=t[st.id],from=Math.min(...x.trades.map(y=>y.at));
+      const reg={};for(const r of [1,-1])reg[r]=Sim100.rate(x.trades.filter(y=>y.regime===r));
+      out[st.id]={...pack(x.trades,from),val:pack(x.val,x.cut),params:x.params,reg,today:x.today,open:x.open};
     }
     return out;
   }
@@ -159,11 +157,18 @@
       cust;
     $('chStatus').textContent=when;
     const est=s.est||{};
-    $('esList').innerHTML=`<div class="cs-h panel cs-card"><div><h2>Avisos de mis estrategias</h2><p class="note">Te aviso cuando aparece una señal nueva al cierre diario.</p></div>${sw('estrategias',ch.estrategias)}</div>`+
+    const side=d=>d>0?'Long':'Short';
+    const regLine=(r,k)=>{const p=r.params?.[k],q=r.reg?.[k],name=k>0?'Mercado alcista':'Mercado bajista';
+      if(!p)return '';
+      if(!p.on)return `<li><span><b>${name}</b>: apagada. En el ajuste ${p.train==null?'no hubo operaciones suficientes':'la cuenta terminaba en '+p.train.toFixed(1)+' USDT'}.</span></li>`;
+      return `<li><span><b>${name}</b> (${k>0?'long':'short'}): objetivo ${String(p.rr).replace('.',',')} veces el riesgo · máximo ${p.max} días${p.adx?' · solo con ADX mayor a 20':''} · acierto ${q?.rate==null?'—':q.rate.toFixed(0)+' %'} (${q?.wins||0}/${q?.total||0})</span></li>`};
+    $('estrategias').querySelector(':scope>p.note').textContent='Velas diarias de Binance en BTC, ETH, SOL, XRP, BNB, DOGE, ADA y LINK. Long en mercado alcista (precio y EMA 50 sobre la EMA 200), short en bajista (al revés); en lateral no opera. Si el stop y el objetivo caen el mismo día se cuenta el stop. Misma cuenta simulada de 100 USDT. No envía órdenes.';
+    $('esList').innerHTML=`<div class="cs-h panel cs-card"><div><h2>Avisos de mis estrategias</h2><p class="note">Te aviso cuando aparece una señal nueva al cierre diario. Se ajustan solas: para cada tipo de mercado pruebo 18 combinaciones de objetivo, plazo y filtro ADX con el 70 % más viejo del historial, elijo la mejor y apago la que pierde. El 30 % más nuevo queda como prueba que no se usó para elegir.</p></div>${sw('estrategias',ch.estrategias)}</div>`+
       Estrategias.LIST.map(st=>{const r=est[st.id];
-        const hoy=r?.today?.length?r.today.map(t=>`<li><span><b>${esc(t.sym)}</b> · entrada ${num(t.entry)} · stop ${num(t.stop)} · objetivo ${num(t.target)}</span></li>`).join(''):'<li><span>Sin señal en el último cierre.</span></li>';
-        const ab=r?.open?.length?'<p class="note">Abiertas: '+r.open.map(t=>esc(t.sym)+' desde '+num(t.entry)).join(' · ')+'</p>':'';
-        return `<article class="panel cs-card"><h2>${esc(st.name)}</h2>${metrics(r)}<p class="note">${esc(st.rule)}</p><h3>Señales de hoy</h3><ul class="al">${hoy}</ul>${ab}</article>`}).join('');
+        const hoy=r?.today?.length?r.today.map(t=>`<li><span><b>${side(t.d)} ${esc(t.sym)}</b> · entrada ${num(t.entry)} · stop ${num(t.stop)} · objetivo ${num(t.target)}</span></li>`).join(''):'<li><span>Sin señal en el último cierre.</span></li>';
+        const ab=r?.open?.length?'<p class="note">Abiertas: '+r.open.map(t=>side(t.d)+' '+esc(t.sym)+' desde '+num(t.entry)).join(' · ')+'</p>':'';
+        const v=r?.val,oos=v?`<p class="note"><b>Prueba fuera de muestra</b> desde ${day(v.from)}: acierto ${v.rate==null?'—':v.rate.toFixed(0)+' %'} (${v.wins}/${v.total}) · 100 USDT → <b style="color:var(--${v.final>=100?'up':'dn'})">${v.final.toFixed(2)}</b></p>`:'';
+        return `<article class="panel cs-card"><h2>${esc(st.name)}</h2>${st.from?`<p class="note">Basada en las reglas de ${esc(st.from)}</p>`:''}${metrics(r)}${oos}<ul class="al">${r?regLine(r,1)+regLine(r,-1):''}</ul><p class="note">${esc(st.rule)}</p><h3>Señales de hoy</h3><ul class="al">${hoy}</ul>${ab}</article>`}).join('');
     $('esStatus').textContent=when;
   }
 
