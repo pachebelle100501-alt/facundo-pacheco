@@ -1,0 +1,19 @@
+{
+  "fps": 30, "ancho": 1080, "alto": 1920, "audio": null,
+  "voz": "edge:es-AR-TomasNeural",
+  "usuario": "@chevroletrosario.arg",
+  "escenas": [
+    {"clip": "showroom1.mp4", "fondo": "#0b1d4a", "acento": "#f2c230", "icono": "🚗",
+     "texto": "¿Un Onix 0km por $6.855.900?",
+     "locucion": "[sorpresa] ¿Un Onix cero kilómetro... por seis millones ochocientos cincuenta y cinco mil?", "segundos": 4},
+    {"clip": "showroom1.mp4", "fondo": "#0b1d4a", "acento": "#f2c230", "icono": "✅",
+     "texto": "Entrega asegurada en cuota 3, 6 o 9",
+     "locucion": "[entusiasmo] Sí, leíste bien. Y con entrega asegurada en la cuota tres, seis o nueve.", "segundos": 4},
+    {"clip": "showroom1.mp4", "fondo": "#0b1d4a", "acento": "#f2c230", "icono": "🔄",
+     "texto": "Libre cambio a toda la familia Chevrolet",
+     "locucion": "[complice] Y si después preferís una Tracker o una S diez, cambiás de modelo sin problema.", "segundos": 4},
+    {"clip": "showroom1.mp4", "fondo": "#0b1d4a", "acento": "#f2c230", "icono": "⏳",
+     "texto": "Reservá con $1.000.000 hasta el 24/12",
+     "locucion": "[urgente] Reservá con un millón de pesos desde el link de la bio. Solo hasta el veinticuatro de diciembre.", "segundos": 4}
+  ]
+}
