@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alertas cripto</title>
-<meta name="claude:search" content="App de alertas de precios cripto con precios en vivo de Binance y CoinGecko. Muestra cada moneda con su precio, la variación del día, la próxima alerta y una escalera de niveles; RSI 14 del top 100; avisa con notificación, sonido y vibración cuando el precio cruza una zona. Parecido a un monitor de precios o a las alertas de un exchange.">
+<meta name="claude:search" content="App de alertas de precios cripto con precios en vivo de Binance y CoinGecko. Muestra cada moneda con su precio, la variación del día y una escalera de zonas de precio; avisa con notificación, sonido y vibración cuando el precio cruza una zona. Parecido a un monitor de precios o a las alertas de un exchange.">
 <meta name="theme-color" content="#0f1714">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +35,7 @@ button{cursor:pointer;font-weight:600}button.pri{background:var(--up);color:#062
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px}
-.c.na{grid-template-columns:1fr}.c.hit{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.c.hit{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
 .tk{font-size:15px;color:var(--mut);font-weight:600}
 .px{font-size:clamp(28px,7vw,36px);font-weight:700;line-height:1.1;white-space:nowrap}
 .ch{font-size:14px;font-weight:600}.ch.u{color:var(--up)}.ch.d{color:var(--dn)}
@@ -54,16 +54,78 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1
 label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 h2{font-size:22px;margin:0 0 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hot);color:#2a1d00;font-weight:600;padding:14px 18px;border-radius:12px;max-width:92vw;display:none;z-index:9}
-.nx{font-size:14px;margin-top:4px}.nx b{color:var(--hot)}
-.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.x{min-height:32px;padding:2px 10px;font-size:13px;font-weight:500;color:var(--mut)}
-ul.al li .acts{display:flex;gap:4px}
-details{border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-summary{cursor:pointer;font:600 18px "Inter Tight",Inter,sans-serif;min-height:32px}
-details[open] summary{margin-bottom:10px}
-.sub{color:var(--mut);font-size:13px;margin:14px 0 6px}
-#perm.on{background:var(--card);color:var(--up);border-color:var(--up)}
+.warn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.now{transition:none}}
+details.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.panel>summary{cursor:pointer;list-style:none;padding:16px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:12px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:'+';color:var(--up);font-size:24px;line-height:1}
+details.panel[open]>summary::after{content:'−'}
+details.panel>.inside{padding:0 16px 16px}
+.grid{display:block}.coin{background:#101a15}.coin .c{border:0;padding:4px 0;background:transparent}
+.guardian-advice{border-left:3px solid var(--hot);padding:8px 12px;margin:8px 0;background:#202b21;border-radius:6px}
+.guardian-advice p{margin:4px 0}
+#xxi a{color:var(--up);text-underline-offset:3px}
+#xxi .bar{margin:12px 0;align-items:center}
+#xxi input{flex:1 1 200px}
+#xxi select{max-width:100%}
+#xxi .tabla{max-height:65vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#xxi table{border-spacing:0;font-size:14px;text-align:left;font-variant-numeric:tabular-nums;width:100%}
+#xxi td,#xxi th{padding:12px;min-width:118px;vertical-align:top;border-bottom:1px solid var(--line)}
+#xxi th{position:sticky;left:0;background:#192a22;z-index:1}
+#xxi thead th{top:0;left:auto;z-index:2;background:#22392e}
+#xxi thead th:first-child{left:0;z-index:3}
+#xxi td:last-child{min-width:280px;max-width:420px}
+#xxi small,#xxi th a,#xxi td:not(:last-child) a{display:block;font-size:12px;font-weight:400}
+#xxi small{color:var(--hot)}
+#xxi button{font-size:13px;padding:4px 8px;min-height:36px;margin-top:8px}
+#xxi .sin{color:var(--mut)}
+#xxi .historial{margin-top:14px;font-size:14px}
+#xxi .historial summary{cursor:pointer;font-weight:600}
+@media(max-width:680px){
+ #xxi thead{display:none}
+ #xxi table,#xxi tbody,#xxi tr:not([hidden]),#xxi th,#xxi td{display:block}
+ #xxi td:not(:last-child){display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+ #xxi td:not(:last-child)::before{content:attr(data-nombre);color:var(--mut);grid-row:span 2}
+ #xxi td:last-child{min-width:0;max-width:none}
+ #xxi th{position:static}#xxi button{float:right;margin:0}
+}
+.app-tabs{padding-block:0;display:flex;gap:6px}
+.app-tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mut);padding:10px 16px;border-bottom:2px solid transparent}
+.app-tabs button[aria-selected=true]{border-color:var(--up);background:var(--card);color:var(--up)}
+@media(max-width:540px){.app-tabs button{flex:1;padding-inline:6px}}
+#latino .tl-summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:20px;font-weight:700;margin:0 0 16px}
+#latino .panel{padding:16px}
+#latino .tl-tag{color:var(--hot);font-size:12px;border:1px solid #574b32;border-radius:20px;padding:3px 10px}
+#latino .tl-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px;margin:12px 0}
+#latino .tl-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+#latino .tl-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin:14px 0;font-variant-numeric:tabular-nums}
+#latino .tl-metrics b{display:block;font-size:18px;overflow-wrap:anywhere}
+#latino .tl-small,#latino .tl-item{font-size:14px;color:var(--mut)}
+#latino .tl-item,#latino .tl-extra{border-top:1px solid var(--line);padding:12px 0;line-height:1.65}
+#latino summary{cursor:pointer;font-weight:600}
+#latino a,#latino .tl-up{color:var(--up)}
+#latino .tl-down{color:var(--dn)}
+#latino .tl-wait{color:var(--hot)}
+#latino .tl-item strong{color:var(--ink)}
+#latino h2{margin:0}
+#latino .tl-card p{margin-bottom:0}
+#latino input,#latino select{width:100%}
+.app-tabs{flex-wrap:wrap}
+@media(max-width:540px){.app-tabs{gap:2px}.app-tabs button{flex:1 0 auto;font-size:14px;padding:8px 4px}}
+#bitlobo .panel{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+#bitlobo h2{margin:0}#bitlobo h3{font-size:17px;margin:0 0 5px}
+#bitlobo a{color:var(--up)}#bitlobo .bl-tag{font-size:13px;color:var(--hot)}
+#bitlobo .bl-line{display:flex;align-items:center;gap:6px 14px;justify-content:space-between;flex-wrap:wrap}
+#bitlobo .bl-box{padding:16px;background:var(--bg);border-radius:12px;border:1px solid var(--line);margin:10px 0 16px}
+#bitlobo .bl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+#bitlobo .bl-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
+#bitlobo b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#bitlobo details{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+#bitlobo summary{font-weight:600;cursor:pointer;font-size:16px}
+#bitlobo p{margin:8px 0 12px;line-height:1.55}#bitlobo .bl-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}
+#bitlobo .bl-bar span{display:block;height:100%;background:var(--up)}
+#bitlobo input,#bitlobo select{width:100%}
 </style>
 </head>
 <body>
@@ -71,51 +133,208 @@ details[open] summary{margin-bottom:10px}
   <div><h1>Alertas cripto</h1><div class="st" id="st"><span class="dot" id="dot"></span>Conectando…</div></div>
   <div class="bar">
     <button class="pri" id="perm">Activar avisos</button>
+    <button id="wake" aria-pressed="false">Pantalla siempre encendida</button>
     <button id="test">Probar aviso</button>
-    <button id="wake" aria-pressed="false">Pantalla encendida: no</button>
   </div>
 </header>
+<nav class="band app-tabs" role="tablist" aria-label="Secciones de Alertas cripto">
+  <button type="button" id="tabAlertas" role="tab" aria-controls="alertas" aria-selected="true">Alertas</button>
+  <button type="button" id="tabLatino" role="tab" aria-controls="latino" aria-selected="false" tabindex="-1">Trading Latino</button>
+  <button type="button" id="tabLobo" role="tab" aria-controls="bitlobo" aria-selected="false" tabindex="-1">BitLobo</button>
+</nav>
 <main>
-  <section class="band"><div class="grid" id="coins"></div></section>
+  <section class="band" id="latino" role="tabpanel" aria-labelledby="tabLatino" hidden>
+    <div class="panel" id="tlPanel">
+      <div class="tl-summary">Entradas y salidas <span class="tl-tag">Simulación</span></div>
+      <div class="inside">
+        <form id="tlForm">
+          <label>Moneda o par USDT<input id="tlSymbol" value="BTC" maxlength="26" required autocomplete="off" autocapitalize="characters"></label>
+          <label>Mercado de Bitget<select id="tlMarket"><option value="SPOT">Spot · 1 día y 4 h</option><option value="USDT-FUTURES">Futuros · 4 h y 1 h</option></select></label>
+          <button type="submit" class="pri">Analizar</button>
+        </form>
+        <p id="tlStatus" class="tl-small" role="status"></p>
+        <div id="tlResult"></div>
+        <details class="tl-extra" id="tlChanges"><summary>Mejoras y fuentes · v1.0</summary>
+          <p><strong>15 dic 2026 · Primera versión</strong></p>
+          <p>La simulación distingue entre una proyección y una oportunidad de entrada. Si el precio ya alcanzó el objetivo, indica esperar. <a href="https://www.youtube.com/watch?v=7AJHltj4Xog&amp;t=876s" target="_blank" rel="noopener">Ver la explicación de Merino en el minuto 14:36</a>.</p>
+          <p>En dos sesiones del mismo movimiento de BTC, la dirección estimada a 4 h coincidió con la de Merino una vez. No hubo órdenes completas comparables. <a href="https://www.youtube.com/watch?v=iqSkq89UIa4&amp;t=507s" target="_blank" rel="noopener">8 de diciembre</a> · <a href="https://www.youtube.com/watch?v=Xggem3ss3UM&amp;t=284s" target="_blank" rel="noopener">9 de diciembre</a>.</p>
+          <p class="tl-small">Las próximas revisiones de <a href="https://www.youtube.com/@tradinglatino" target="_blank" rel="noopener">Trading Latino</a> se incorporarán aquí cuando haya cambios comprobados. Fechas de Argentina.</p>
+        </details>
+        <details class="tl-extra"><summary>Cómo se genera cada orden</summary>
+          <p>Adaptación experimental de las <a href="https://www.youtube.com/watch?v=hQCcK4qxPWM&amp;t=64s" target="_blank" rel="noopener">herramientas de Jaime Merino</a>. Una proyección alcista puede llegar <a href="https://www.youtube.com/watch?v=7AJHltj4Xog&amp;t=862s" target="_blank" rel="noopener">demasiado tarde para comprar</a>. En spot solo se simulan compras y sus ventas. En futuros se admiten long y short.</p>
+          <p>Reglas propias de la simulación. Los dos marcos deben coincidir en el giro del impulso Squeeze (20). El ADX (14) debe perder fuerza en un rebote o subir en una continuación con el precio a favor. Se espera el retroceso a la EMA 10 del marco menor durante una sola vela.</p>
+          <p>El objetivo es el nivel favorable más cercano entre EMA 55 y el punto de mayor volumen estimado del marco superior. Repartimos el volumen de 60 velas en 24 franjas. Se exige al menos tanto recorrido como distancia al stop, situado en el extremo de seis velas. También se simula salida por giro del impulso con cierre contra la EMA 10.</p>
+          <p>El stop es una decisión de esta app. <a href="https://www.youtube.com/watch?v=4b_gUJGOqFs&amp;t=2248s" target="_blank" rel="noopener">Merino lo usa según el activo</a>. No se reproduce su gestión de capital. El historial se recalcula con las velas disponibles y puede cambiar. Sin comisiones, financiación ni deslizamiento. Rentabilidad sin validar.</p>
+        </details>
+        <div class="note">Solo simulación con precios en USDT. Este panel no envía órdenes ni notificaciones. Se actualiza cada minuto mientras está visible.</div>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="bitlobo" role="tabpanel" aria-labelledby="tabLobo" hidden>
+    <div class="panel">
+      <div class="bl-line"><h2>BitLobo · Fibonacci en 4 h</h2><strong class="bl-tag">Simulación experimental</strong></div>
+      <p class="note">Buscá una señal de reversión y compará los resultados con Trading Latino en el mismo par y mercado.</p>
+      <form id="blForm">
+        <label>Moneda o par USDT<input id="blSymbol" value="BTC" maxlength="26" required autocomplete="off" autocapitalize="characters"></label>
+        <label>Mercado de Bitget<select id="blMarket"><option value="USDT-FUTURES">Futuros · Long y short</option><option value="SPOT">Spot · Solo compras</option></select></label>
+        <button class="pri" type="submit">Analizar y comparar</button>
+      </form>
+      <p id="blStatus" role="status" class="note"></p>
+      <div id="blResult"></div>
+      <details><summary>Qué cuenta como acierto</summary>
+        <p>Una operación acierta si se activó y cerró a favor antes de costos. El denominador incluye ganancias, pérdidas y salidas en equilibrio. Se excluyen las órdenes sin entrada, las pendientes y las velas en las que no se conoce la secuencia de precios.</p>
+        <p>Se reconstruyen hasta 14 días con el mismo par, mercado y corte de datos. Solo entran señales nacidas en esa ventana. Merino usa 1 día y 4 h en spot, y 4 h y 1 h en futuros. BitLobo usa 4 h. Cada modelo mantiene sus propias entradas y salidas.</p>
+        <p>Es una simulación histórica de las versiones de la app. No mide los resultados personales de los autores. No incluye comisiones, financiación ni deslizamiento. Una tasa alta con pocas operaciones puede cambiar rápidamente.</p>
+      </details>
+      <details><summary>Reglas, fuentes y límites</summary>
+        <p>BitLobo prioriza el <a href="https://www.youtube.com/watch?v=YJ_5RFIeMQo&amp;t=225s" target="_blank" rel="noopener">retroceso entre 61,8 y 78</a> y describe <a href="https://www.youtube.com/watch?v=YJ_5RFIeMQo&amp;t=514s" target="_blank" rel="noopener">patrones de confirmación</a>. Plantea <a href="https://www.youtube.com/watch?v=EGLBC6XZBC0&amp;t=116s" target="_blank" rel="noopener">proteger la operación en el primer rebote</a> y ofrece varias salidas.</p>
+        <p>Esta adaptación usa los extremos de 30 velas previas a las dos de confirmación y escala lineal. Interpreta 78 como 78,6 %. Busca pinzas, harami, martillo o estrella fugaz con criterios geométricos propios. El límite se coloca en la mitad del rango de la vela y vence en la siguiente. El stop inicial está en el 88 %.</p>
+        <p>Sobre la corrección, al tocar el 38,2 % se mueve el stop a la entrada desde la vela siguiente. Se sale en el 61,8 %. Son decisiones de simulación entre las alternativas del canal. Sin órdenes reales ni cambios en tus avisos.</p>
+        <p><strong>Alcance de la versión 0.1</strong> · Se analizaron automáticamente 139 transcripciones de 2021 a 2026. Se leyeron completas las dos clases centrales y se revisaron pasajes de otros videos. Los 24 vivos de control no permiten estimar un porcentaje fiable de coincidencia con el autor.</p>
+        <p class="note" id="blScope">El 11 de diciembre de 2026 el modelo seguía en un corto de BTC al inicio del vivo. <a href="https://www.youtube.com/watch?v=OV7n3NCe1tk&amp;t=1918s" target="_blank" rel="noopener">BitLobo explicó después que no tenía entrada de 4 h</a>. Esta adaptación no reproduce todas sus decisiones ni su estrategia de acumulación a largo plazo.</p>
+      </details>
+    </div>
+  </section>
+  <div id="alertas" role="tabpanel" aria-labelledby="tabAlertas">
   <section class="band">
-    <details id="rsiBox">
-      <summary>RSI 14 diario · top 100 <span class="st" id="rsiCount"></span></summary>
-      <label style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><input type="checkbox" id="rsiOn" style="width:22px;height:22px;min-height:0">Avisarme cuando una baje de 20 o suba de 70</label>
-      <ul class="al" id="rsiList"><li><span>Cargando…</span></li></ul>
-    </details>
+    <details class="panel"><summary>Acumulación · Fibonacci</summary><div class="inside">
+      <p class="note">Retrocesos logarítmicos del impulso alcista. Se comparan Binance, Coinbase, Bitstamp y futuros de Bitget con al menos un millón de USD o USDT de volumen en 24 h.</p>
+      <label>Moneda o par de futuros USDT <input id="accumulationSymbol" placeholder="BTC o BTCUSDT" autocapitalize="characters" autocomplete="off"></label>
+      <button type="button" id="accumulationSearch">Analizar acumulación</button>
+      <p id="accumulationStatus" role="status"></p>
+      <div id="accumulationResults"></div>
+    </div></details>
   </section>
   <section class="band">
-    <details id="addBox">
-      <summary>Agregar alerta o moneda</summary>
-      <form id="f">
-        <label>Moneda<select id="fc"></select></label>
-        <label>Precio (USD)<input id="fp" inputmode="decimal" required placeholder="54500"></label>
-        <label>Nota<input id="fn" placeholder="Zona de compra"></label>
-        <button class="pri" type="submit">Agregar alerta</button>
-      </form>
-      <p class="note">Avisa cuando el precio llega al nivel: si está abajo, al bajar; si está arriba, al subir.</p>
-      <p class="sub">Nueva moneda</p>
-      <form id="fm">
-        <label>Ticker<input id="mt" placeholder="ETH" required autocapitalize="characters"></label>
-        <label>Id CoinGecko (opcional)<input id="mg" placeholder="ethereum"></label>
-        <button type="submit">Agregar moneda</button>
-      </form>
-      <p class="note">El precio sale de Binance (par TICKER/USDT). El id de CoinGecko solo hace falta si la moneda no está en Binance.</p>
-    </details>
+    <details class="panel"><summary>Zonas de venta · Fibonacci</summary><div class="inside">
+      <p class="note">Recuperaciones y proyecciones logarítmicas. Se comparan Binance, Coinbase, Bitstamp y futuros de Bitget con al menos un millón de USD o USDT de volumen en 24 h.</p>
+      <label>Moneda o par de futuros USDT <input id="saleSymbol" placeholder="BTC o BTCUSDT" autocapitalize="characters" autocomplete="off"></label>
+      <button type="button" id="saleSearch">Analizar venta</button>
+      <p id="saleStatus" role="status"></p>
+      <div id="saleResults"></div>
+    </div></details>
   </section>
+  <section class="band">
+    <details class="panel"><summary>Oportunidades long y short</summary><div class="inside">
+      <p class="note">Ideas para revisar en futuros USDT de Bitget. RSI diario en spot: menos de 20 para vigilar un posible long; más de 70 para vigilar un posible short. El RSI puede permanecer en extremos durante una tendencia. Revisá la tendencia, el contrato y el riesgo antes de operar.</p>
+      <p class="note">La señal normal usa RSI diario spot. La señal de mayor confluencia también exige en futuros de 4 horas divergencia de RSI, precio del lado de la EMA 20, MACD mejorando en la dirección señalada y volumen al menos igual al promedio de 20 velas. Son criterios de observación sin probabilidad histórica validada. Las velas de 4 horas deben estar cerradas.</p>
+      <p class="note">Activá los avisos de RSI de abajo para recibir señales de extremos y de alta confluencia. La lista se actualiza cada cinco minutos.</p>
+      <ul class="al" id="opportunities"><li><span>Cargando…</span></li></ul>
+    </div></details>
+  </section>
+  <section class="band">
+    <details class="panel"><summary>Alertas RSI · top 100</summary><div class="inside">
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="rsiOn" style="width:22px;height:22px">Avisarme cuando una del top 100 baje de 20 o suba de 70</label>
+    <ul class="al" id="rsiList"><li><span>Cargando…</span></li></ul></div></details>
+  </section>
+  <section class="band" id="xxi">
+    <details class="panel"><summary>EmprendedoresXXI · Zonas y cambios</summary><div class="inside">
+      <div class="note">18 vivos · 13/10 al 08/12/2026 · Precios en USD. Tocá una fecha para escuchar el fragmento. Cada categoría conserva su última cifra explícita.</div>
+      <div class="bar">
+        <input id="xxiBuscar" type="search" placeholder="Buscar moneda o precio" aria-label="Buscar moneda o precio">
+        <select id="xxiFiltro" aria-label="Filtrar zonas">
+          <option value="">Todas las monedas</option><option value="con">Con precios</option><option value="cambio">Cambios destacados</option><option value="duda">Para revisar</option><option value="hist">Entradas históricas</option><option value="sin">Sin precios</option>
+        </select>
+        <output id="xxiTotal"></output>
+      </div>
+      <p class="note">«?» indica dudas en los subtítulos y «≈» un valor aproximado. Las menciones históricas o dudosas quedan para consulta. Usá «Ver alertas» para ver qué niveles tienen aviso.</p>
+      <div class="tabla" tabindex="0" role="region" aria-label="Tabla de zonas">
+        <table><thead><tr id="xxiCabecera"></tr></thead><tbody id="xxiFilas"></tbody></table>
+      </div>
+      <details class="historial"><summary>Historial de cambios y criterios</summary><div id="xxiHistoria"></div></details>
+    </div></details>
+  </section>
+  <section class="band"><details class="panel" id="precios"><summary>Alertas de precios</summary><div class="inside"><div class="grid" id="coins"></div></div></details></section>
+  <section class="band">
+    <details class="panel"><summary>Nueva alerta</summary><div class="inside"><h2>Nueva alerta</h2>
+    <form id="f">
+      <label>Moneda<select id="fc"></select></label>
+      <label>Precio (USD)<input id="fp" inputmode="decimal" required placeholder="54500"></label>
+      <label>Nota<input id="fn" placeholder="Zona de compra"></label>
+      <button class="pri" type="submit">Agregar alerta</button>
+    </form>
+    <p class="note">La alerta avisa cuando el precio llega al nivel desde donde está ahora: si el nivel está abajo, avisa al bajar; si está arriba, al subir.</p></div></details>
+  </section>
+  <section class="band">
+    <details class="panel"><summary>Agregar moneda</summary><div class="inside"><h2>Agregar moneda</h2>
+    <form id="fm">
+      <label>Ticker<input id="mt" placeholder="ETH" required autocapitalize="characters"></label>
+      <label>Id en CoinGecko<input id="mg" placeholder="ethereum" required></label>
+      <button type="submit">Agregar moneda</button>
+    </form>
+    <p class="note">El id está en la dirección de la moneda en coingecko.com (por ejemplo coingecko.com/es/monedas/<b>ethereum</b>).</p></div></details>
+  </section>
+  <section class="band"><div class="warn">Las zonas cargadas al inicio son las más recientes que nombró EmprendedoresXXI en sus vivos del 13/10 al 08/12/2026; cada alerta dice de qué vivo es. Son opiniones del video, no asesoramiento financiero. Con "Activar avisos" te llegan aunque la app esté cerrada (en iPhone, agregala antes a la pantalla de inicio).</div></section>
+  </div>
 </main>
 <div id="toast" role="alert"></div>
+<script src="./trading-latino.js"></script>
+<script src="./latino-market.js"></script>
+<script src="./bitlobo.js"></script>
+<script src="./bitlobo-ui.js"></script>
+<script src="./latino-ui.js"></script>
+<script src="./zonas-xxi.js"></script>
+<script src="./alertas-xxi.js"></script>
+<script src='./guardian-ui.js'></script>
+<script src='./opportunity-indicators.js'></script>
+<script src='./swing-analysis.js'></script>
+<script src='./swing-impulse.js'></script>
 <script>
 {
 const KEY='alertasCripto.v1';
-const API='https://dfselxjnkhcgaaoyosrt.supabase.co/functions/v1/alertas';
+const API='https://alertas-cripto.pachebelle100501.workers.dev/';
+const OLD=[['BTC',83730,'Zona de venta'],['BTC',77000,'Objetivo 77.000–78.000'],['BTC',54500,'Compra futuros'],['BTC',40000,'Acumulación spot'],
+ ['BTC',30000,'Zona de impacto'],['BTC',28000,'Futuros'],['BTC',18000,'Futuros'],
+ ['XRP',0.52,'Futuros'],['LINK',6.20,'Futuros'],['LINK',5.20,'Futuros'],['QNT',100,'Acumulación 99–100']];
+const VER=2;
 const DEF={coins:[
- {t:'BTC',g:'bitcoin',b:'BTCUSDT'},{t:'ETH',g:'ethereum',b:'ETHUSDT'},{t:'XRP',g:'ripple',b:'XRPUSDT'},
- {t:'SOL',g:'solana',b:'SOLUSDT'},{t:'LINK',g:'chainlink',b:'LINKUSDT'}],al:[]};
+ {t:'BTC',g:'bitcoin',b:'BTCUSDT',z:''},
+ {t:'ETH',g:'ethereum',b:'ETHUSDT',z:''},
+ {t:'XRP',g:'ripple',b:'XRPUSDT',z:''},
+ {t:'LINK',g:'chainlink',b:'LINKUSDT',z:''},
+ {t:'SOL',g:'solana',b:'SOLUSDT',z:'Ya llegó a su zona de acumulación según el video; no dio precio.'},
+ {t:'PUMP',g:'pump-fun',b:'',z:''},
+ {t:'QNT',g:'quant-network',b:'QNTUSDT',z:''},
+ {t:'XLM',g:'stellar',b:'XLMUSDT',z:''},
+ {t:'DOGE',g:'dogecoin',b:'DOGEUSDT',z:''},
+ {t:'TAO',g:'bittensor',b:'TAOUSDT',z:''},
+ {t:'INJ',g:'injective-protocol',b:'INJUSDT',z:''},
+ {t:'FET',g:'fetch-ai',b:'FETUSDT',z:''},
+ {t:'THETA',g:'theta-token',b:'THETAUSDT',z:''}],
+ al:[
+ ['BTC',83730,'Venta (vivo 06/12)'],['BTC',40000,'Compra futuros y acumulación (vivo 08/12)'],['BTC',30000,'Zona de impacto (vivo 06/12)'],
+ ['BTC',26518,'Futuros (vivo 08/12)'],['BTC',17308,'Futuros (vivo 08/12)'],
+ ['ETH',1231,'Futuros y acumulación (vivo 08/12)'],['ETH',380,'Zona más baja (vivo 08/12)'],
+ ['XRP',0.52,'Futuros (vivo 08/12)'],['XRP',0.29,'Zona de impacto (vivo 08/12)'],
+ ['LINK',6.10,'Futuros (vivo 29/11)'],['LINK',5.20,'Futuros (vivo 29/11)'],
+ ['PUMP',0.001263,'Futuros (vivo 08/12)'],['QNT',100,'Acumulación 99–100 (vivo 22/11)'],
+ ['XLM',0.09,'Futuros (vivo 03/12)'],['DOGE',0.032,'Futuros (vivo 03/12)'],['TAO',52.5,'Futuros (vivo 03/12)'],
+ ['INJ',1.80,'Futuros (vivo 08/12)'],['FET',0.077,'Futuros (vivo 08/12)'],['THETA',0.078,'Futuros (vivo 08/12)']
+ ].map(a=>({id:'z2-'+a[0]+'-'+a[1],c:a[0],p:a[1],n:a[2],dir:'',on:true,f:false}))};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.coins)S=JSON.parse(JSON.stringify(DEF));
+const nuevoXXI=!S?.coins;
+if(!S||!S.coins){S=JSON.parse(JSON.stringify(DEF));S.v=VER;S.seen=DEF.al.map(a=>a.id)}
+else if((S.v||1)<VER){
+ // Quita solo las alertas precargadas de antes que siguen tal cual (sin editar ni pausar); lo demás queda.
+ S.al=S.al.filter(a=>{const m=/^d(\d+)$/.exec(a.id);if(!m)return true;const o=OLD[+m[1]];
+  return !(o&&a.c===o[0]&&a.p===o[1]&&(a.n||'')===o[2]&&a.on!==false)});
+ // OKB entró por error (era PUMP); se quita solo si sigue como estaba y sin alertas.
+ S.coins=S.coins.filter(c=>!(c.t==='OKB'&&c.g==='okb'&&!S.al.some(a=>a.c==='OKB')));
+ const q=S.coins.find(c=>c.t==='QNT');if(q&&q.z==='Acumulación desde 99–100 según el video.')q.z='';
+ const s=S.coins.find(c=>c.t==='SOL');if(s&&s.z==='En acumulación según el video, sin precio dado.')s.z=DEF.coins.find(c=>c.t==='SOL').z;
+ S.seen=S.seen||[];
+ for(const c of DEF.coins)if(!S.coins.some(x=>x.t===c.t))S.coins.push({...c});
+ for(const a of DEF.al){if(S.seen.includes(a.id))continue;S.seen.push(a.id);
+  if(!S.al.some(x=>x.c===a.c&&x.p===a.p))S.al.push({...a})}
+ S.v=VER;
+}
+if(S.v<3 && typeof zonasXXI!=='undefined' && typeof actualizarXXI==='function'){
+ actualizarXXI(S,DEF,zonasXXI,nuevoXXI);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
 const P={},CH={},SRC={};let last=0,ok=false,wl=null,ac=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};clearTimeout(save.h);save.h=setTimeout(sync,800)};
+let refrescarXXI;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};refrescarXXI?.();clearTimeout(save.h);save.h=setTimeout(sync,800)};
 const api=(b)=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function pushSub(ask){
@@ -135,27 +354,85 @@ async function sync(){
  status();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=v=>v==null?'—':'$'+(v>=1000?v.toLocaleString('es-AR',{maximumFractionDigits:0}):v>=1?v.toLocaleString('es-AR',{maximumFractionDigits:2}):v.toLocaleString('es-AR',{maximumFractionDigits:4}));
+const fmt=v=>v==null?'—':'$'+v.toLocaleString('es-AR',{maximumFractionDigits:v>=1000?0:v>=1?2:8});
 const $=id=>document.getElementById(id);
 
-const near=c=>{const p=P[c.t];if(p==null)return null;let n=null;
- for(const a of S.al)if(a.c===c.t&&a.on&&!a.f){const d=(a.p-p)/p*100;if(!n||Math.abs(d)<Math.abs(n.d))n={a,d}}return n};
 function render(){
- const cs=[...S.coins].sort((x,y)=>{const a=near(x),b=near(y);return (a?Math.abs(a.d):1e9)-(b?Math.abs(b.d):1e9)});
- $('coins').innerHTML=cs.map(c=>{
-  const p=P[c.t],ch=CH[c.t],as=S.al.filter(a=>a.c===c.t).sort((a,b)=>b.p-a.p),n=near(c);
+ const opened=new Set([...document.querySelectorAll('#coins details[open]')].map(x=>x.dataset.coin));
+ $('coins').innerHTML=S.coins.map(c=>{
+  const p=P[c.t],ch=CH[c.t],as=S.al.filter(a=>a.c===c.t).sort((a,b)=>b.p-a.p);
   const vals=as.map(a=>a.p).concat(p!=null?[p]:[]);
   const hi=Math.max(...vals),lo=Math.min(...vals),pos=v=>hi===lo?50:6+88*(hi-v)/(hi-lo);
   const hit=as.some(a=>a.f&&a.hot);
-  const lad=as.length?`<div class="lad">${as.map(a=>`<div class="lv ${a.dir==='abajo'?'ab':a.dir==='arriba'?'ar':''} ${a.f||!a.on?'f':''}" style="top:${pos(a.p)}%"><i></i>${esc(fmt(a.p))}</div>`).join('')}${p!=null?`<div class="now" style="top:${pos(p)}%"><b>ahora</b></div>`:''}</div>`:'';
-  return `<article class="c ${hit?"hit":""} ${as.length?"":"na"}"><div class="top"><span class="tk" title="${SRC[c.t]?'Fuente: '+esc(SRC[c.t]):''}">${esc(c.t)}</span><button class="x" data-rm="${esc(c.t)}">Quitar</button></div>
-   <div><div class="px">${esc(fmt(p))}</div>
+  const alto=Math.max(170,26*(as.length+1)), paso=2100/alto;
+  let anterior=-paso;
+  const marcas=as.map((a,i)=>{
+   const y=Math.min(94-(as.length-i-1)*paso,Math.max(pos(a.p),anterior+paso));
+   anterior=y;
+   return `<div class="lv ${a.dir==='abajo'?'ab':a.dir==='arriba'?'ar':''} ${a.f||!a.on?'f':''}" style="top:${y}%"><i></i>${esc(fmt(a.p))}</div>`;
+  });
+  const lad=as.length?`<div class="lad" style="min-height:${alto}px">${marcas.join('')}${p!=null?`<div class="now" style="top:${pos(p)}%"><b>ahora</b></div>`:''}</div>`:'<div></div>';
+  return `<details class="panel coin" data-coin="${esc(c.t)}" ${opened.has(c.t)?'open':''}><summary><span>${esc(c.t)}</span><span>${esc(fmt(p))} · ${as.length} alertas</span></summary><div class="inside"><article class="c ${hit?'hit':''}"><div><div class="tk">${esc(c.t)}</div><div class="px">${esc(fmt(p))}</div>
    <div class="ch ${ch>=0?'u':'d'}">${ch==null?'':(ch>=0?'+':'')+ch.toFixed(2)+'% en 24 h'}</div>
-   ${n?`<div class="nx">Próxima: ${esc(fmt(n.a.p))} · <b>${n.d>0?'+':''}${n.d.toFixed(1)}%</b></div>`:''}</div>${lad}
-   <ul class="al">${as.map(a=>`<li><span>${esc(fmt(a.p))} · ${esc(a.n||'Alerta')}${a.f?' · <b style="color:var(--hot)">avisó</b>':''}${!a.on?' · pausada':''}</span>
-   <span class="acts"><button data-ed="${a.id}">Editar</button><button data-tg="${a.id}">${a.f?'Rearmar':a.on?'Pausar':'Activar'}</button><button data-del="${a.id}" aria-label="Borrar alerta">✕</button></span></li>`).join('')||'<li><span>Sin alertas. Agregalas abajo.</span></li>'}</ul></article>`}).join('');
+   <div class="src">${SRC[c.t]?'Fuente: '+esc(SRC[c.t]):''}</div>${c.z?`<div class="note">${esc(c.z)}</div>`:''}
+   <button style="margin-top:8px;min-height:36px;font-size:14px" data-rm="${esc(c.t)}">Quitar moneda</button></div>${lad}
+   <ul class="al">${as.map(a=>`<li><span>${esc(fmt(a.p))} · ${esc(a.n||'Alerta')}${a.dir?' · avisa al '+(a.dir==='abajo'?'bajar':'subir'):''}${a.f?' · <b style="color:var(--hot)">avisó</b>':''}${!a.on?' · pausada':''}</span>
+   <button data-ed="${a.id}">Editar</button><button data-tg="${a.id}">${a.f?'Rearmar':a.on?'Pausar':'Activar'}</button><button data-del="${a.id}">Borrar</button></li>`).join('')||'<li><span>Sin alertas.</span></li>'}</ul></article></div></details>`}).join('');
  $('fc').innerHTML=S.coins.map(c=>`<option>${esc(c.t)}</option>`).join('');
 }
+
+function setupSwing(mode){
+ const button=$(mode+'Search'), status=$(mode+'Status'), results=$(mode+'Results');
+ button.onclick=async()=>{
+ const input=$(mode+'Symbol').value.trim().toUpperCase().replace(/[\s/\-]/g,'');
+ const symbol=input.endsWith('USDT')?input:input+'USDT';
+ if(!/^[A-Z0-9]{1,20}USDT$/.test(symbol)){status.textContent='Ingresá una moneda, por ejemplo BTC.';return}
+ button.disabled=true;results.replaceChildren();status.textContent='Analizando el historial de '+symbol+'…';
+ try{
+  const [response,marketResponse]=await Promise.all([
+   fetch('/api/swing-market?symbol='+encodeURIComponent(symbol),{cache:'no-store'}),
+   fetch('/api/bitget-tickers',{cache:'no-store'}).catch(()=>null)
+  ]);
+  const body=await response.json();
+  if(!response.ok) {
+   if(Array.isArray(body.sources))results.innerHTML='<ul>'+body.sources.map(x=>'<li>'+esc(x.exchange)+' · '+esc(x.pair)+' · '+esc(x.status)+'</li>').join('')+'</ul>';
+   throw Error(body.error||'No se pudo consultar el historial.');
+  }
+  let mark=null;
+  if(marketResponse?.ok){
+   try {
+    const market=await marketResponse.json(), t=market.data?.find(x=>x.symbol===symbol);
+    if(t&&Number(t.markPrice)>0&&Date.now()-Number(t.ts)<180000&&Number(t.ts)<=Date.now()+60000)mark=Number(t.markPrice);
+   }catch(e){}
+  }
+  const a=analyzeSwingHistory(body.daily);
+  if(a.error)throw Error(a.error);
+  const impulses=calculateSwingImpulses(body.daily,body.weekly);
+  if(impulses.error)throw Error(impulses.error);
+  const date=at=>new Date(at).toLocaleDateString('es-AR',{timeZone:'UTC'});
+  const price=n=>esc(fmt(n));
+  const section=(title,data)=>data
+   ? `<h3>${title}</h3><p>Impulso: mínimo ${price(data.low)} (${date(data.lowAt)}) → máximo ${price(data.high)} (${date(data.highAt)}). ${mode==='accumulation'?'Retroceso desde el máximo.':'Recuperación desde el mínimo; valores mayores a 100% son proyecciones de dos puntos.'}</p><ul>${data[mode].map(x=>`<li>${(x.ratio*100).toFixed(1)}% · ${price(x.price)} USDT${mark!==null?' · a '+Math.abs((x.price/mark-1)*100).toFixed(1)+'% de la marca':''}</li>`).join('')}</ul>`
+   : `<h3>${title}</h3><p>No se encontró un impulso confirmado con las reglas de esta temporalidad.</p>`;
+  const zones=a.concentration.map(z=>`<li>${price(z.from)} a ${price(z.to)} USDT</li>`).join('');
+  const events=a.capitulation.map(e=>`<li>${date(e.at)} · variación diaria ${e.change.toFixed(1)}% · volumen ${e.volumeMultiple.toFixed(1)} veces el promedio anterior de 20 días</li>`).join('');
+  const compared=body.sources.map(s=>`<li>${esc(s.exchange)} · ${esc(s.pair)} · ${esc(s.status)}${s.volume!==null?' · volumen 24 h ≈ '+esc(fmt(s.volume)):''}${s.first?' · primera vela observada '+date(s.first):''}${s.limited?' (historial examinado limitado)':''}</li>`).join('');
+  const incomplete=body.sources.some(s=>s.limited||['no disponible','historial no verificable','volumen no verificable'].includes(s.status));
+  results.innerHTML=`<p><b>${esc(symbol)}</b> · ${a.days} días cerrados · ${date(a.from)} a ${date(a.to)} UTC<br>${mark!==null?'Marca de futuros Bitget: '+price(mark)+' USDT':'Precio de marca de futuros Bitget no disponible.'}</p>
+   <p><b>Fuente ${incomplete?'provisional':'seleccionada'}: ${esc(body.source.exchange)} · ${esc(body.source.pair)}</b><br>Primera vela observada ${date(body.source.first)} · volumen de 24 h ≈ ${esc(fmt(body.source.volume))} ${esc(body.source.quote)}.</p>
+   <details><summary>Ver comparación de fuentes</summary><ul>${compared}</ul><p class="note">Se comparan estas cuatro fuentes. Si alguna falla, no puede asegurarse que la selección sea la más antigua. Volumen de 24 h es una referencia y puede variar; verificá que el símbolo corresponda al activo. USD y USDT pueden diferir.</p></details>
+   <p class="note">Cálculo logarítmico con velas de ${esc(body.source.exchange)} · ${esc(body.source.pair)}. Las fechas de largo plazo y semanal indican el comienzo de la semana UTC. El precio de marca mostrado es del futuro de Bitget, y puede diferir de esta fuente.</p>
+   <p class="note">Largo plazo: máximo histórico dentro de hasta ocho años y mínimo posterior a una caída de al menos 50% desde un máximo histórico previo, cuando se identifica. Semanal: pivotes en hasta dos años con impulso mínimo de 20%. Diario: pivotes en 180 días con impulso mínimo de 10%. Los pivotes se confirman con dos velas posteriores.</p>
+   ${section('Largo plazo · anual',impulses.annual)}${section('Impulso semanal',impulses.weekly)}${section('Impulso diario',impulses.daily)}
+   ${mode==='accumulation'?'<h3>Zonas de mayor volumen histórico</h3><p>Distribución aproximada usando el precio típico de cada vela diaria y su volumen. El volumen no identifica quién acumuló.</p><ul>'+zones+'</ul><h3>Posible capitulación · últimos 30 días</h3><p>Caída diaria de al menos 10% con volumen de al menos el doble del promedio de los 20 días anteriores.</p>'+(events?'<ul>'+events+'</ul>':'<p>No se detectaron episodios con ese criterio.</p>'):''}
+   <p class="note">Los niveles y filtros no garantizan reacciones ni constituyen probabilidades verificadas.</p>`;
+  status.textContent='Análisis actualizado.';
+ }catch(e){status.textContent=e.message||'No se pudo analizar el historial.'}
+ finally{button.disabled=false}
+ };
+}
+setupSwing('accumulation');
+setupSwing('sale');
 
 function setDir(a){const p=P[a.c];if(p!=null&&!a.dir)a.dir=a.p<p?'abajo':'arriba'}
 function check(){
@@ -208,9 +485,7 @@ async function poll(){
 function status(){
  $('dot').className='dot '+(ok?'ok':'bad');
  const t=last?new Date(last).toLocaleTimeString('es-AR'):'';
- const perm='Notification'in window&&Notification.permission==='granted';
- $('perm').hidden=srv;
- $('st').lastChild.textContent=ok?`En vivo · ${t} · ${srv?'avisos 24/7 activos':perm?'avisos solo con la app abierta':'avisos desactivados'}`:(last?`Sin conexión · último dato ${t}`:'Sin conexión con Binance ni CoinGecko');
+ $('st').lastChild.textContent=ok?`En vivo · actualizado ${t}${srv?' · avisos 24/7 activos':''}`:(last?`Sin conexión · último dato ${t}`:'Sin conexión con Binance ni CoinGecko');
 }
 
 $('perm').onclick=async()=>{
@@ -220,11 +495,12 @@ $('perm').onclick=async()=>{
  if(r==='granted'){try{await pushSub(true);await sync();toast(srv?'Listo: te avisa aunque la app esté cerrada.':'Avisos activados, pero no se pudo conectar con el servidor. Probá de nuevo.')}
   catch(e){toast(/iPhone|iPad/.test(navigator.userAgent)?'En iPhone, primero agregá la app a la pantalla de inicio (Compartir → Agregar a inicio) y activá los avisos desde ahí.':'Avisos activados solo con la app abierta: este navegador no permite avisos en segundo plano.')}}
  else toast('No se dieron permisos de notificación. Podés activarlos en los ajustes del navegador.');
+ $('perm').textContent=r==='granted'&&srv?'Avisos activados (app cerrada también)':'Activar avisos';
 };
 $('test').onclick=()=>fire({c:'BTC',p:P.BTC||0,n:'prueba'},P.BTC||0);
 $('wake').onclick=async()=>{
  try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;$('wake').setAttribute('aria-pressed','false')})}
-  $('wake').setAttribute('aria-pressed',String(!!wl));$('wake').textContent='Pantalla encendida: '+(wl?'sí':'no')}
+  $('wake').setAttribute('aria-pressed',String(!!wl));$('wake').textContent=wl?'Pantalla encendida: sí':'Pantalla siempre encendida'}
  catch(e){toast('Este celular no permite mantener la pantalla encendida desde la página.')}
 };
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&$('wake').getAttribute('aria-pressed')==='true'&&!wl){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}});
@@ -240,27 +516,64 @@ $('f').onsubmit=e=>{
 $('fm').onsubmit=e=>{
  e.preventDefault();const t=$('mt').value.trim().toUpperCase(),g=$('mg').value.trim().toLowerCase();
  if(S.coins.some(c=>c.t===t)){toast('Esa moneda ya está.');return}
- S.coins.push({t,g,b:t+'USDT'});save();e.target.reset();render();
+ S.coins.push({t,g,b:t+'USDT',z:''});save();e.target.reset();render();
 };
 $('coins').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.del){S.al=S.al.filter(a=>a.id!==d.del)}
  if(d.tg){const a=S.al.find(a=>a.id===d.tg);if(a.f){a.f=false;a.hot=false;a.dir='';a.v=(a.v||0)+1}else a.on=!a.on}
  if(d.ed){const a=S.al.find(a=>a.id===d.ed);edit=a.id;$('fc').value=a.c;$('fp').value=a.p;$('fn').value=a.n||'';
-  $('addBox').open=true;$('f').querySelector('[type=submit]').textContent='Guardar cambios';$('f').scrollIntoView({behavior:'smooth'});return}
+  $('f').querySelector('[type=submit]').textContent='Guardar cambios';$('f').scrollIntoView({behavior:'smooth'});return}
  if(d.rm){if(b.dataset.sure){S.coins=S.coins.filter(c=>c.t!==d.rm);S.al=S.al.filter(a=>a.c!==d.rm)}else{b.dataset.sure=1;b.textContent='Tocá de nuevo para quitar';return}}
  S.al.forEach(setDir);save();render();
 };
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 $('rsiOn').checked=!!S.rsi;
 $('rsiOn').onchange=e=>{S.rsi=e.target.checked;save();if(S.rsi&&!srv)toast('Para recibir avisos de RSI, tocá "Activar avisos".')};
-async function rsiLoad(){try{const {list}=await api({action:'rsi'});$('rsiCount').textContent=list.length?'· '+list.length+' en zona':'· ninguna en zona';
+async function rsiLoad(){try{const {list}=await api({action:'rsi'});
  $('rsiList').innerHTML=list.length?list.map(x=>`<li><span><b>${esc(x.sym)}</b> #${x.rank} · RSI ${x.rsi.toFixed(1)} · ${x.zone==='baja'?'<b style="color:var(--hot)">sobreventa (&lt;20)</b>':'<b>sobrecompra (&gt;70)</b>'} · ${esc(fmt(x.price))}</span></li>`).join('')
-  :'<li><span>Ninguna del top 100 está ahora con RSI menor a 20 o mayor a 70.</span></li>'}catch(e){$('rsiCount').textContent='· sin datos';$('rsiList').innerHTML='<li><span>No se pudo cargar el RSI (servidor sin respuesta).</span></li>'}
+  :'<li><span>Ninguna del top 100 está ahora con RSI menor a 20 o mayor a 70.</span></li>';
+ try {
+  const response=await fetch('/api/bitget-tickers',{cache:'no-store'});
+  if (!response.ok) throw Error('Bitget');
+  const market=await response.json();
+  if (market.code!=='00000'||!Array.isArray(market.data)) throw Error('Bitget');
+  const tickers=new Map(market.data.map(x=>[x.symbol,x]));
+  const fresh=list.filter(x=>Number.isFinite(Date.parse(x.updated_at))&&Date.now()-Date.parse(x.updated_at)<900000&&Date.parse(x.updated_at)<=Date.now()+60000);
+  const ideas=fresh.filter(x=>{const t=tickers.get(x.sym+'USDT');return t&&Number(t.markPrice)>0&&Date.now()-Number(t.ts)<180000&&Number(t.ts)<=Date.now()+60000});
+  const signals=new Map();
+  let next=0;
+  const assess=async()=>{
+   while(next<ideas.length){
+    const x=ideas[next++];
+    try {
+     const candleResponse=await fetch('/api/bitget-candles?symbol='+encodeURIComponent(x.sym+'USDT'),{cache:'no-store'});
+     if(!candleResponse.ok) throw Error('Velas no disponibles');
+     const data=await candleResponse.json();
+     if(data.code!=='00000'||!Array.isArray(data.data)) throw Error('Velas no disponibles');
+     signals.set(x.sym,analyzeOpportunityCandles(data.data,x.zone==='baja'?'long':'short'));
+    } catch(e) {signals.set(x.sym,null)}
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(4,ideas.length)},()=>assess()));
+  $('opportunities').innerHTML=ideas.length?ideas.map(x=>{
+   const t=tickers.get(x.sym+'USDT');
+   const s=signals.get(x.sym);
+   const details=s
+    ? `Divergencia RSI 4 h: ${s.divergence?'sí':'no'} · EMA 20: ${s.trendConfirmed?'a favor':'sin confirmar'} · MACD: ${s.momentum?'a favor':'sin confirmar'} · Volumen: ${s.volumeConfirmed?'a favor':'sin confirmar'}`
+    : 'Confirmaciones de 4 h no disponibles.';
+   return `<li><span><b>${s?.high?'Alta confluencia':'Señal normal'} · Vigilar ${x.zone==='baja'?'LONG':'SHORT'} · ${esc(x.sym)}USDT</b><br>RSI diario spot ${x.rsi.toFixed(1)} · ${x.zone==='baja'?'sobreventa':'sobrecompra'}<br>Marca Bitget ${esc(fmt(Number(t.markPrice)))} · RSI actualizado ${esc(new Date(x.updated_at).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}))}<br>${details}<br>Confirmá tendencia y condiciones del contrato.</span></li>`;
+  }).join(''):'<li><span>No hay señales recientes que cumplan estos criterios.</span></li>';
+ } catch(e) {$('opportunities').innerHTML='<li><span>No se pudieron verificar los futuros de Bitget. Intentá nuevamente.</span></li>'}
+ }catch(e){$('rsiList').innerHTML='<li><span>No se pudo cargar el RSI.</span></li>';$('opportunities').innerHTML='<li><span>No se pudo cargar el RSI para buscar señales.</span></li>'}
  setTimeout(rsiLoad,300000)}
+if(typeof montarXXI==='function' && typeof zonasXXI!=='undefined') refrescarXXI=montarXXI(zonasXXI,S,esc);
+else $('xxi').hidden=true;
 rsiLoad();
-render();poll();sync();
+render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
+mountGuardian(API, pushSub);
 }
 </script>
+<script type='module' src='./guardian-share-ui.mjs'></script>
 </body>
 </html>

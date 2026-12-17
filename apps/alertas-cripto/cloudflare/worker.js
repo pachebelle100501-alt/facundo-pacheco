@@ -1,0 +1,1283 @@
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
+// guardian.mjs
+var FEED = "https://alertas-cripto.vercel.app/api/bitget-tickers";
+var MIN = 6e4;
+var MAX = 12;
+var empty = /* @__PURE__ */ __name(() => ({ positions: [], samples: {}, fired: {}, seen: {}, updatedAt: 0 }), "empty");
+var positive = /* @__PURE__ */ __name((n) => typeof n === "number" && Number.isFinite(n) && n > 0, "positive");
+var pct = /* @__PURE__ */ __name((a, b) => (a / b - 1) * 100, "pct");
+var label = /* @__PURE__ */ __name((x) => x.toLocaleString("es-AR", { maximumSignificantDigits: 8 }), "label");
+function validPosition(p) {
+  return p && typeof p === "object" && typeof p.id === "string" && /^[a-z0-9-]{12,48}$/.test(p.id) && typeof p.symbol === "string" && /^[A-Z0-9]{1,20}USDT$/.test(p.symbol) && ["long", "short", "watch"].includes(p.side) && (p.side === "watch" ? p.entry === null : positive(p.entry)) && [p.size, p.stop, p.liquidation].every((n) => n === null || positive(n)) && (p.side !== "watch" || [p.size, p.stop, p.liquidation].every((n) => n === null)) && positive(p.move) && p.move <= 50 && positive(p.oi) && p.oi <= 100 && (p.side !== "long" || p.liquidation === null || p.liquidation < p.entry) && (p.side !== "short" || p.liquidation === null || p.liquidation > p.entry);
+}
+__name(validPosition, "validPosition");
+function subscription(s) {
+  try {
+    const u = new URL(s.endpoint);
+    if (u.protocol !== "https:" || u.username || u.password || u.port || u.hash || s.endpoint.length > 2048 || !(u.hostname === "fcm.googleapis.com" || u.hostname === "updates.push.services.mozilla.com" || u.hostname === "web.push.apple.com" || u.hostname.endsWith(".push.apple.com") || u.hostname.endsWith(".notify.windows.com"))) return null;
+    if (!/^[A-Za-z0-9_-]{80,100}$/.test(s.keys?.p256dh) || !/^[A-Za-z0-9_-]{20,30}$/.test(s.keys?.auth)) return null;
+    return { endpoint: u.href, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } };
+  } catch {
+    return null;
+  }
+}
+__name(subscription, "subscription");
+async function authorized(req, env) {
+  const token = req.headers.get("authorization") ?? "";
+  if (typeof env.GUARDIAN_TOKEN !== "string" || env.GUARDIAN_TOKEN.length < 32 || token.length !== env.GUARDIAN_TOKEN.length + 7 || !token.startsWith("Bearer ")) return false;
+  const encode = /* @__PURE__ */ __name((x) => new TextEncoder().encode(x), "encode");
+  const [a, b] = await Promise.all([token.slice(7), env.GUARDIAN_TOKEN].map((x) => crypto.subtle.digest("SHA-256", encode(x))));
+  const aa = new Uint8Array(a), bb = new Uint8Array(b);
+  return aa.reduce((diff, n, i) => diff | n ^ bb[i], 0) === 0;
+}
+__name(authorized, "authorized");
+async function read(db) {
+  const row = await db.prepare("SELECT rev,data FROM cripto_guardian WHERE id=1").first();
+  if (!row) throw new Error("Falta migraci\xF3n Guardian");
+  return { rev: row.rev, state: { ...empty(), ...JSON.parse(row.data) } };
+}
+__name(read, "read");
+async function write(db, rev, state) {
+  const r = await db.prepare("UPDATE cripto_guardian SET rev=rev+1, data=?1 WHERE id=1 AND rev=?2").bind(JSON.stringify(state), rev).run();
+  return r.meta.changes === 1;
+}
+__name(write, "write");
+async function guardianApi(req, env, json2) {
+  if (!await authorized(req, env)) return json2({ error: "No autorizado" }, 401);
+  if (req.method === "POST") {
+    const raw = await req.text();
+    if (raw.length > 16384) return json2({ error: "Datos demasiado largos" }, 413);
+    let input;
+    try {
+      input = JSON.parse(raw);
+    } catch {
+      return json2({ error: "Datos inv\xE1lidos" }, 400);
+    }
+    const sub = subscription(input?.sub);
+    const positions = input?.positions;
+    if (!sub || !Array.isArray(positions) || positions.length > MAX || !positions.every(validPosition) || new Set(positions.map((p) => p.id)).size !== positions.length) return json2({ error: "Revis\xE1 los datos y activ\xE1 los avisos" }, 400);
+    const { rev: rev2, state: state2 } = await read(env.DB);
+    if (input.configRev !== (state2.configRev ?? 0)) return json2({ error: "Recarg\xE1 las operaciones antes de guardar" }, 409);
+    const saved = positions.map(({ id, symbol, side, entry, size, stop, liquidation, move, oi }) => ({ id, symbol, side, entry, size, stop, liquidation, move, oi }));
+    const retain = new Set(saved.filter((p) => state2.positions.some((o) => JSON.stringify(o) === JSON.stringify(p))).map((p) => p.id));
+    state2.positions = saved;
+    state2.sub = sub;
+    state2.configRev = (state2.configRev ?? 0) + 1;
+    state2.fired = Object.fromEntries(Object.entries(state2.fired).filter(([k]) => retain.has(k.split(":")[0])));
+    if (!await write(env.DB, rev2, state2)) return json2({ error: "Intent\xE1 guardar de nuevo" }, 409);
+    return json2({ positions: saved, rev: rev2 + 1, configRev: state2.configRev, seen: state2.seen, updatedAt: state2.updatedAt });
+  }
+  if (req.method !== "GET") return json2({ error: "M\xE9todo inv\xE1lido" }, 405);
+  const { rev, state } = await read(env.DB);
+  return json2({ positions: state.positions, rev, configRev: state.configRev ?? 0, seen: state.seen, updatedAt: state.updatedAt });
+}
+__name(guardianApi, "guardianApi");
+function scan(state, rows, now) {
+  const symbols = new Set(state.positions.map((p) => p.symbol));
+  const next = { ...state, samples: {}, seen: {}, fired: { ...state.fired }, updatedAt: now };
+  const hits = [];
+  const tickers = new Map(rows.filter((x) => symbols.has(x.symbol)).map((x) => [x.symbol, x]));
+  for (const sym of symbols) {
+    const t = tickers.get(sym);
+    const mark = Number(t?.markPrice), stamp = Number(t?.ts), oi = Number(t?.holdingAmount);
+    const timeline = (state.samples[sym] || []).filter((x) => x.at >= now - 9 * MIN);
+    if (!positive(mark) || !positive(stamp) || stamp < now - 2 * MIN || stamp > now + MIN) {
+      next.samples[sym] = timeline;
+      continue;
+    }
+    next.seen[sym] = { mark, at: stamp };
+    const baseline = timeline.findLast((x) => x.at <= stamp - 5 * MIN && x.at >= stamp - 7 * MIN);
+    const last = timeline.at(-1);
+    next.samples[sym] = !last || stamp - last.at >= 2e4 ? [...timeline, { at: stamp, mark, oi: positive(oi) ? oi : null }].slice(-30) : timeline;
+    if (last && stamp <= last.at) continue;
+    for (const p of state.positions.filter((p2) => p2.symbol === sym)) {
+      const direction = p.side === "short" ? -1 : 1;
+      const distance = /* @__PURE__ */ __name((level) => direction * (mark - level) / mark * 100, "distance");
+      const pulse = baseline ? pct(mark, baseline.mark) : null;
+      const interest = baseline?.oi && positive(oi) ? pct(oi, baseline.oi) : null;
+      const levels = [];
+      if (p.liquidation !== null && distance(p.liquidation) <= 2) levels.push(["liq", distance(p.liquidation) <= 0 ? "alcanz\xF3 el nivel de liquidaci\xF3n cargado" : "cerca del nivel de liquidaci\xF3n cargado"]);
+      if (p.stop !== null && distance(p.stop) <= 0.5) levels.push(["stop", distance(p.stop) <= 0 ? "alcanz\xF3 el nivel de stop cargado" : "cerca del nivel de stop cargado"]);
+      if (pulse !== null && Math.abs(pulse) >= p.move) levels.push(["move", `precio ${pulse.toFixed(2)}% en ~5 min${p.side === "watch" ? "" : pulse * direction < 0 ? " en contra" : " a favor"}`]);
+      if (interest !== null && interest >= p.oi) levels.push(["oi", `inter\xE9s abierto +${interest.toFixed(2)}% en ~5 min; no indica direcci\xF3n`]);
+      const fresh = levels.filter(([code]) => now - (next.fired[p.id + ":" + code] ?? 0) >= 15 * MIN);
+      if (fresh.length) hits.push({ priority: fresh.some(([k]) => k === "liq") ? 0 : fresh.some(([k]) => k === "stop") ? 1 : fresh.some(([k]) => k === "move") ? 2 : 3, keys: fresh.map(([k]) => p.id + ":" + k), symbol: sym, message: { title: "Guardi\xE1n \xB7 " + sym, body: fresh.map((x) => x[1]).join(" \xB7 ") + ". Marca: " + label(mark) + " USDT.", tag: "guardian-" + p.id } });
+    }
+  }
+  return { next, hits };
+}
+__name(scan, "scan");
+async function guardianTick(env, getJ2, push) {
+  if (!env.GUARDIAN_TOKEN) return 0;
+  const { rev, state } = await read(env.DB);
+  if (!state.positions.length || !state.sub) return 0;
+  const data = await getJ2(FEED);
+  if (data.code !== "00000" || !Array.isArray(data.data)) throw new Error("Datos de Bitget no disponibles");
+  const now = Date.now(), { next, hits } = scan(state, data.data, now);
+  const selected = hits.sort((a, b) => a.priority - b.priority).slice(0, 3);
+  for (const hit of selected) for (const key of hit.keys) next.fired[key] = now;
+  if (!await write(env.DB, rev, next)) return 0;
+  let ok = 0;
+  const retry = [];
+  for (const hit of selected) {
+    const sent = await push(state.sub, hit.message);
+    if (sent === "ok") ok++;
+    else retry.push(...hit.keys);
+  }
+  if (retry.length) {
+    const latest = await read(env.DB);
+    if (latest.rev === rev + 1) {
+      for (const key of retry) delete latest.state.fired[key];
+      await write(env.DB, latest.rev, latest.state);
+    }
+  }
+  return ok;
+}
+__name(guardianTick, "guardianTick");
+
+// bitget-import.mjs
+var path = "/api/v2/mix/position/all-position?productType=USDT-FUTURES";
+async function bitgetImport(req, env, json2, authorized2) {
+  if (!await authorized2(req, env)) return json2({ error: "No autorizado" }, 401);
+  if (req.method !== "POST") return json2({ error: "M\xE9todo inv\xE1lido" }, 405);
+  const text = await req.text();
+  if (text.length > 4096) return json2({ error: "Datos demasiado largos" }, 400);
+  let input;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    return json2({ error: "Datos inv\xE1lidos" }, 400);
+  }
+  if (![input.apiKey, input.secret, input.passphrase].every((v) => typeof v === "string" && v.length > 0 && v.length <= 256)) {
+    return json2({ error: "Complet\xE1 los tres datos de Bitget" }, 400);
+  }
+  const timestamp = String(Date.now());
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(input.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(timestamp + "GET" + path)));
+  let response;
+  try {
+    response = await fetch("https://api.bitget.com" + path, {
+      headers: {
+        "ACCESS-KEY": input.apiKey,
+        "ACCESS-SIGN": btoa(String.fromCharCode(...signature)),
+        "ACCESS-TIMESTAMP": timestamp,
+        "ACCESS-PASSPHRASE": input.passphrase,
+        "locale": "es-ES"
+      },
+      redirect: "manual",
+      signal: AbortSignal.timeout(1e4)
+    });
+  } catch {
+    return json2({ error: "No se pudo conectar con Bitget. Volv\xE9 a intentarlo." }, 503);
+  }
+  if (!response.ok) return json2({ error: "Bitget rechaz\xF3 la consulta. Revis\xE1 la clave, los permisos y la cuenta." }, 502);
+  const result = await response.json();
+  if (result.code !== "00000" || !Array.isArray(result.data)) {
+    return json2({ error: "Bitget no acept\xF3 la consulta. Revis\xE1 los permisos de lectura de futuros y el tipo de cuenta." }, 502);
+  }
+  const positions = [];
+  for (const p of result.data) {
+    const entry = Number(p.openPriceAvg), size = Number(p.total), liquidation = Number(p.liquidationPrice);
+    const stop = Number(p.stopLoss);
+    if (!(size > 0)) continue;
+    if (!/^[A-Z0-9]{1,20}USDT$/.test(p.symbol) || !["long", "short"].includes(p.holdSide) || !(entry > 0 && Number.isFinite(entry))) {
+      return json2({ error: "Bitget devolvi\xF3 una posici\xF3n que no se pudo interpretar. No se importaron operaciones." }, 422);
+    }
+    positions.push({
+      symbol: p.symbol,
+      side: p.holdSide,
+      entry,
+      size,
+      stop: Number.isFinite(stop) && stop > 0 ? stop : null,
+      liquidation: Number.isFinite(liquidation) && liquidation > 0 ? liquidation : null
+    });
+  }
+  if (positions.length > 12) return json2({ error: "Hay m\xE1s de 12 posiciones. El Guardi\xE1n admite hasta 12." }, 422);
+  return json2({ positions });
+}
+__name(bitgetImport, "bitgetImport");
+
+// opportunity-tick.mjs
+async function opportunityTick(env, config, getJson2, send2, setConfig) {
+  const { results: subscribers } = await env.DB.prepare("SELECT endpoint, keys FROM cripto_subs WHERE rsi = 1").all();
+  if (!subscribers.length) return 0;
+  const cutoff = new Date(Date.now() - 15 * 6e4).toISOString();
+  await env.DB.prepare(
+    "UPDATE cripto_opportunity_sent SET active=0 WHERE active=1 AND NOT EXISTS (SELECT 1 FROM cripto_rsi r WHERE r.sym || 'USDT'=cripto_opportunity_sent.symbol AND r.updated_at>=?1 AND ((r.zone='baja' AND cripto_opportunity_sent.side='long') OR (r.zone='alta' AND cripto_opportunity_sent.side='short')))"
+  ).bind(cutoff).run();
+  const { results: ideas } = await env.DB.prepare(
+    "SELECT sym, zone FROM cripto_rsi WHERE zone IN ('baja','alta') AND updated_at >= ?1 ORDER BY sym"
+  ).bind(cutoff).all();
+  if (!ideas.length) return 0;
+  const index = (Number(config.opportunity_cursor) || 0) % ideas.length;
+  const idea = ideas[index];
+  await setConfig(env, "opportunity_cursor", String((index + 1) % ideas.length));
+  if (!/^[A-Z0-9]{1,20}$/.test(idea.sym)) return 0;
+  const symbol = idea.sym + "USDT";
+  const side = idea.zone === "baja" ? "long" : "short";
+  const data = await getJson2("https://alertas-cripto.vercel.app/api/bitget-candles?symbol=" + encodeURIComponent(symbol));
+  const analysis = data.analysis?.[side];
+  if (data.code !== "00000" || !analysis || typeof analysis.high !== "boolean" || !Number.isFinite(analysis.closedAt) || analysis.closedAt > Date.now() || Date.now() - analysis.closedAt > 8 * 60 * 60 * 1e3) {
+    throw new Error("An\xE1lisis de oportunidades no disponible");
+  }
+  if (!analysis.high) {
+    await env.DB.prepare("UPDATE cripto_opportunity_sent SET active=0 WHERE symbol=?1 AND side=?2").bind(symbol, side).run();
+    return 0;
+  }
+  let sent = 0;
+  for (const subscriber of subscribers) {
+    const claim = await env.DB.prepare(
+      "INSERT INTO cripto_opportunity_sent (symbol,side,endpoint,active) VALUES (?1,?2,?3,1) ON CONFLICT(symbol,side,endpoint) DO UPDATE SET active=1 WHERE active=0"
+    ).bind(symbol, side, subscriber.endpoint).run();
+    if (!claim.meta?.changes) continue;
+    const result = await send2(env, config, subscriber, {
+      title: "Alta confluencia \xB7 " + symbol,
+      body: "Vigilar " + side.toUpperCase() + ": RSI extremo y divergencia de 4 h, con EMA 20, MACD y volumen a favor. Revis\xE1 tendencia y riesgo."
+    });
+    if (result === "ok") sent++;
+    else await env.DB.prepare("UPDATE cripto_opportunity_sent SET active=0 WHERE symbol=?1 AND side=?2 AND endpoint=?3").bind(symbol, side, subscriber.endpoint).run();
+  }
+  return sent;
+}
+__name(opportunityTick, "opportunityTick");
+
+// trading-latino.mjs
+var TradingLatino = (() => {
+  const H2 = 36e5;
+  const periods = { SPOT: ["1D", "4H"], "USDT-FUTURES": ["4H", "1H"] };
+  const duration = { "1D": 24 * H2, "4H": 4 * H2, "1H": H2 };
+  function series(rows, interval, now) {
+    const step = duration[interval];
+    if (!Array.isArray(rows) || !step || !Number.isFinite(now)) throw Error("Datos inv\xE1lidos.");
+    const candles = rows.map((row) => {
+      if (!Array.isArray(row) || row.length < 6 || row.slice(0, 6).some((v2) => v2 == null || String(v2).trim() === "")) throw Error("Faltan datos de mercado.");
+      const [at, o, h, l, c, v] = row.slice(0, 6).map(Number);
+      if (![at, o, h, l, c, v].every(Number.isFinite) || at <= 0 || l <= 0 || v < 0 || h < Math.max(c, o) || l > Math.min(c, o))
+        throw Error("Vela inv\xE1lida.");
+      return { at, o, h, l, c, v, end: at + step };
+    }).filter((x) => x.at <= now).sort((a, b) => a.at - b.at);
+    const open = candles.at(-1)?.end > now ? candles.pop() : null;
+    if (candles.length < 61 || now - candles.at(-1).end >= step || candles.at(-1).v === 0 || candles.some((x, i) => i && x.at !== candles[i - 1].end) || open && open.at !== candles.at(-1).end)
+      throw Error("Historial insuficiente, discontinuo o atrasado.");
+    let tr = 0, plus = 0, minus = 0, adx = 0;
+    candles.forEach((x, i) => {
+      const p = candles[i - 1];
+      for (const n of [10, 55]) {
+        const key = "ema" + n;
+        x[key] = i ? p[key] + 2 * (x.c - p[key]) / (n + 1) : x.c;
+      }
+      if (p) {
+        const up = x.h - p.h, down = p.l - x.l, k = i <= 14 ? 1 : 13 / 14;
+        tr = tr * k + Math.max(x.h, p.c) - Math.min(x.l, p.c);
+        plus = plus * k + (up > down && up > 0 ? up : 0);
+        minus = minus * k + (down > up && down > 0 ? down : 0);
+        if (i >= 14) {
+          const dx = tr && plus + minus ? 100 * Math.abs(plus - minus) / (plus + minus) : 0;
+          adx = i <= 27 ? adx + dx / 14 : (13 * adx + dx) / 14;
+          if (i >= 27) x.adx = adx;
+        }
+      }
+      if (i >= 19) {
+        const w = candles.slice(i - 19, i + 1);
+        const mid = (Math.max(...w.map((t) => t.h)) + Math.min(...w.map((t) => t.l))) / 2;
+        x.diff = x.c - (mid + w.reduce((s, t) => s + t.c, 0) / 20) / 2;
+        if (i >= 38) x.mom = w.reduce((s, t, j) => s + t.diff * (1 / 20 + (j - 9.5) * 9.5 / 665), 0);
+        if (i >= 39) x.bias = Math.sign(x.mom - p.mom);
+      }
+    });
+    return { candles, open };
+  }
+  __name(series, "series");
+  function poc(candles) {
+    const w = candles.slice(-60), low = Math.min(...w.map((x) => x.l));
+    const width = (Math.max(...w.map((x) => x.h)) - low) / 24;
+    if (!width) return low;
+    const bins = Array(24).fill(0);
+    for (const x of w) {
+      if (x.h === x.l) {
+        bins[Math.min(23, Math.floor((x.l - low) / width))] += x.v;
+        continue;
+      }
+      for (let j = 0; j < 24; j++) {
+        const left = low + j * width;
+        bins[j] += x.v * Math.max(0, Math.min(x.h, left + width) - Math.max(x.l, left)) / (x.h - x.l);
+      }
+    }
+    return low + (bins.indexOf(Math.max(...bins)) + 0.5) * width;
+  }
+  __name(poc, "poc");
+  function force(x, p, d) {
+    return d * x.mom < 0 ? x.adx < p.adx : x.adx > p.adx && d * (x.c - p.c) > 0;
+  }
+  __name(force, "force");
+  function plan(major, minor, market, tick) {
+    const a = major.at(-1), b = minor.at(-1), d = a.bias;
+    const round2 = /* @__PURE__ */ __name((v) => Number((Math.round(v / tick) * tick).toPrecision(14)), "round");
+    const point = round2(poc(major));
+    const result = { at: b.end, d, point, price: b.c };
+    const wait = /* @__PURE__ */ __name((reason) => ({ ...result, reason }), "wait");
+    if (!d || d !== b.bias) return wait("Los dos marcos todav\xEDa no coinciden en direcci\xF3n.");
+    if (market === "SPOT" && d < 0) return wait("Impulso bajista. En spot solo se simulan compras.");
+    if (!force(a, major.at(-2), d) || !force(b, minor.at(-2), d)) return wait("La pendiente del ADX no confirma el movimiento en ambos marcos.");
+    const entry = round2(b.ema10);
+    if ((b.c - entry) * d < 0) return wait("Falta un cierre del lado favorable de la EMA 10.");
+    const last = minor.slice(-6);
+    const stop = round2(d > 0 ? Math.min(...last.map((x) => x.l)) : Math.max(...last.map((x) => x.h)));
+    const risk = (entry - stop) * d;
+    const target = [point, round2(a.ema55)].filter((t) => (t - entry) * d > 0).sort((x, y) => d * (x - y))[0];
+    if (!target || (target - b.c) * d <= 0) return wait("Sin objetivo por delante. Evitar una entrada tard\xEDa.");
+    if (risk <= 0 || Math.abs(b.c - entry) > risk || (target - entry) * d < risk)
+      return wait("La entrada est\xE1 lejos o el recorrido no compensa la distancia al stop.");
+    return { ...result, entry, target, stop, expires: b.end + (b.end - b.at), source: target === point ? "volumen estimado" : "EMA 55" };
+  }
+  __name(plan, "plan");
+  function update(order, x) {
+    const { d, entry, stop, target } = order;
+    const hit = /* @__PURE__ */ __name((p) => d > 0 ? x.l <= p : x.h >= p, "hit");
+    const reached = d > 0 ? x.h >= target : x.l <= target;
+    const done = /* @__PURE__ */ __name((status, exit) => ({ ...order, status, exit, end: x.end }), "done");
+    if (!order.filled) {
+      if ((x.o - stop) * d <= 0 || (x.o - target) * d >= 0) return done("Apertura fuera de rango");
+      if (!hit(entry)) return done("Venci\xF3 sin entrada");
+      if (reached && (x.o - entry) * d > 0) return done("Secuencia incierta");
+      order = { ...order, filled: x.end, status: "En seguimiento" };
+    }
+    if (hit(stop) && reached) return done("Secuencia incierta");
+    if (hit(stop)) return done("Salida por stop", (x.o - stop) * d < 0 ? x.o : stop);
+    if (reached) return done("Salida por objetivo", target);
+    if (x.bias === -d && (x.c - x.ema10) * d < 0) return done("Salida por giro", x.c);
+    return order;
+  }
+  __name(update, "update");
+  function analyze(data, market, now = Date.now()) {
+    if (!Object.hasOwn(periods, market) || !Number.isFinite(data.tick) || data.tick <= 0) throw Error("Mercado o precisi\xF3n inv\xE1lidos.");
+    const [big, small] = periods[market];
+    const { candles: A } = series(data.major, big, now);
+    const { candles: B, open } = series(data.minor, small, now);
+    const history = [];
+    let active = null;
+    for (let i = 60; i < B.length; i++) {
+      const x = B[i];
+      if (active) {
+        active = update(active, x);
+        if (active.end) {
+          history.unshift(active);
+          active = null;
+        }
+      }
+      if (active || i === B.length - 1) continue;
+      const prior = A.filter((y) => y.end <= x.end);
+      if (prior.length < 61) continue;
+      const p = plan(prior, B.slice(0, i + 1), market, data.tick);
+      if (p.entry) active = p;
+    }
+    let current = active || plan(A, B, market, data.tick);
+    if (open && current.entry) {
+      const { d, entry, target, stop } = current;
+      if (d > 0 ? open.l <= stop || open.h >= target : open.h >= stop || open.l <= target)
+        current = { ...current, status: "Nivel de salida tocado \xB7 esperar cierre", blocked: true };
+      else if (!active && (d > 0 ? open.l <= entry : open.h >= entry))
+        current = { ...current, status: "Entrada ya tocada \xB7 esperar cierre", blocked: true };
+    }
+    if (!open && !active && current.entry) current = { ...current, status: "Falta verificar la vela en curso", blocked: true };
+    return { current, history, frames: [A, B].map((w, i) => ({ ...w.at(-1), interval: periods[market][i], prevADX: w.at(-2).adx })), next: B.at(-1).end + duration[small] };
+  }
+  __name(analyze, "analyze");
+  return { analyze, periods, plan, series, update };
+})();
+var trading_latino_default = TradingLatino;
+
+// latino-log.mjs
+var MIN2 = 6e4;
+var PRE_GRACE = 10 * MIN2;
+var OPEN_LIMIT = 60;
+var EXTRA_LOADS = 10;
+function classify(order) {
+  const { d, entry, stop, exit, status } = order;
+  const r = exit != null ? Math.round((exit - entry) * d / Math.abs(entry - stop) * 100) / 100 : null;
+  if (status === "Salida por objetivo") return { outcome: "bien", r };
+  if (status === "Salida por stop") return { outcome: "mal", r };
+  if (status === "Salida por giro") return { outcome: r > 0 ? "bien" : "mal", r };
+  if (status === "Venci\xF3 sin entrada" || !order.filled && status === "Apertura fuera de rango") {
+    return { outcome: "sin entrada", r: null };
+  }
+  return { outcome: "dudosa", r };
+}
+__name(classify, "classify");
+function evaluate(row, data, now) {
+  const { candles } = trading_latino_default.series(data.minor, "1H", now);
+  let order = { d: row.side, entry: row.entry, stop: row.stop, target: row.target };
+  let seen = 0;
+  for (const x of candles) {
+    if (x.at < row.at) continue;
+    seen++;
+    order = trading_latino_default.update(order, x);
+    if (order.end) {
+      const { outcome, r } = classify(order);
+      return {
+        status: "cerrada",
+        outcome,
+        detail: order.status,
+        exit: order.exit ?? null,
+        r,
+        filled_at: order.filled ?? null,
+        closed_at: order.end
+      };
+    }
+  }
+  if (!seen) return null;
+  return order.filled ? { status: "en curso", outcome: null, detail: "En seguimiento", exit: null, r: null, filled_at: order.filled, closed_at: null } : null;
+}
+__name(evaluate, "evaluate");
+async function logFires(db, fires, now) {
+  if (!fires.length) return;
+  const st = db.prepare(`INSERT OR IGNORE INTO cripto_latino_log
+    (kind, symbol, side, at, entry, stop, target, expires, live, source, ratio, sent_at, status)
+    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,'pendiente')`);
+  await db.batch(fires.map(({ symbol, current: c, live, kind }) => st.bind(
+    kind === "pre" ? "pre" : "entrada",
+    symbol,
+    c.d,
+    c.at,
+    c.entry,
+    c.stop,
+    c.target,
+    c.expires ?? null,
+    Number.isFinite(live) ? live : null,
+    c.source ?? null,
+    Math.round(Math.abs((c.target - c.entry) / (c.entry - c.stop)) * 100) / 100,
+    now
+  )));
+}
+__name(logFires, "logFires");
+async function resolvePre(db, now) {
+  await db.prepare(`UPDATE cripto_latino_log AS p SET status = CASE WHEN EXISTS (
+      SELECT 1 FROM cripto_latino_log e WHERE e.kind = 'entrada' AND e.symbol = p.symbol
+        AND e.side = p.side AND e.at = p.at) THEN 'confirmada' ELSE 'no confirmada' END
+    WHERE p.kind = 'pre' AND p.status = 'pendiente' AND p.at < ?1`).bind(now - PRE_GRACE).run();
+}
+__name(resolvePre, "resolvePre");
+async function updateOpen(db, dataMap, load, now) {
+  const { results } = await db.prepare(`SELECT id, symbol, side, at, entry, stop, target FROM cripto_latino_log
+    WHERE kind = 'entrada' AND status IN ('pendiente','en curso') AND at < ?1 ORDER BY at LIMIT ?2`).bind(now, OPEN_LIMIT).all();
+  let extra = 0;
+  const updates = [];
+  for (const row of results) {
+    try {
+      let data = dataMap.get(row.symbol);
+      if (!data) {
+        if (extra >= EXTRA_LOADS) continue;
+        extra++;
+        data = await load(row.symbol);
+        dataMap.set(row.symbol, data);
+      }
+      const res = evaluate(row, data, now);
+      if (!res) continue;
+      updates.push(db.prepare(`UPDATE cripto_latino_log SET status=?2, outcome=?3, detail=?4, exit=?5, r=?6,
+        filled_at=?7, closed_at=?8 WHERE id=?1`).bind(
+        row.id,
+        res.status,
+        res.outcome,
+        res.detail,
+        res.exit,
+        res.r,
+        res.filled_at,
+        res.closed_at
+      ));
+    } catch (e) {
+      console.error("latino log", row.symbol, String(e?.message || e).slice(0, 80));
+    }
+  }
+  if (updates.length) await db.batch(updates);
+}
+__name(updateOpen, "updateOpen");
+async function logApi(env, json2) {
+  const { results } = await env.DB.prepare(`SELECT kind, symbol, side, at, entry, stop, target, expires, live,
+    source, ratio, sent_at, status, outcome, detail, exit, r, filled_at, closed_at
+    FROM cripto_latino_log ORDER BY sent_at DESC, id DESC LIMIT 500`).all();
+  return json2({ list: results });
+}
+__name(logApi, "logApi");
+
+// latino-tick.mjs
+var MARKET = "USDT-FUTURES";
+var H = 36e5;
+var DEFAULT_WATCH = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT", "BNBUSDT", "LINKUSDT"];
+var TOP_N = 100;
+var PRE_MINUTES = [55, 58];
+var CLOSE_MINUTES = [0, 1];
+var BATCH = 8;
+var BATCH_PAUSE = 900;
+var MAX_PUSH = 8;
+var MAX_WATCH = 20;
+var MAX_AGE = 70 * 6e4;
+var TOP_TTL = H;
+var SKIP_TTL = 6 * H;
+var VERCEL = "https://alertas-cripto.vercel.app/api/";
+var BITGET = "https://api.bitget.com/api/v3/market/";
+var parse = /* @__PURE__ */ __name((s, d) => {
+  try {
+    return s ? JSON.parse(s) : d;
+  } catch {
+    return d;
+  }
+}, "parse");
+var num = /* @__PURE__ */ __name((v) => v.toLocaleString("es-AR", { maximumSignificantDigits: 14 }), "num");
+var hour = /* @__PURE__ */ __name((ms) => new Date(ms).toLocaleString("es-AR", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false
+}), "hour");
+var validSymbol = /* @__PURE__ */ __name((s) => /^[A-Z0-9]{1,20}USDT$/.test(s), "validSymbol");
+var sleep = /* @__PURE__ */ __name((ms) => new Promise((r) => setTimeout(r, ms)), "sleep");
+function phase(now) {
+  const m = new Date(now).getUTCMinutes();
+  if (PRE_MINUTES.includes(m)) return "pre";
+  if (CLOSE_MINUTES.includes(m)) return "close";
+  return null;
+}
+__name(phase, "phase");
+function watchList(raw) {
+  const list = parse(raw, DEFAULT_WATCH);
+  if (!Array.isArray(list)) return DEFAULT_WATCH;
+  const clean = list.map((s) => String(s).toUpperCase().replace(/[ /-]/g, "")).map((s) => s.endsWith("USDT") ? s : s + "USDT").filter(validSymbol);
+  return [...new Set(clean)].slice(0, MAX_WATCH);
+}
+__name(watchList, "watchList");
+function rankByVolume(rows) {
+  if (!Array.isArray(rows)) throw new Error("Ranking de volumen no disponible");
+  return rows.filter((x) => validSymbol(String(x?.symbol)) && Number(x.usdtVolume) > 0).sort((a, b) => Number(b.usdtVolume) - Number(a.usdtVolume)).map((x) => x.symbol);
+}
+__name(rankByVolume, "rankByVolume");
+function universe(fixed, ranked, skip, now) {
+  const top = ranked.filter((s) => !fixed.includes(s) && !(skip[s] > now)).slice(0, TOP_N);
+  return [...fixed, ...top];
+}
+__name(universe, "universe");
+function signalDirection(current) {
+  if (!current || current.reason || !current.entry) return 0;
+  return current.d;
+}
+__name(signalDirection, "signalDirection");
+var isCleanEntry = /* @__PURE__ */ __name((c) => Boolean(c && c.entry && !c.reason && !c.status && !c.filled), "isCleanEntry");
+var isProvisionalEntry = /* @__PURE__ */ __name((c) => Boolean(c && c.entry && !c.reason && !c.filled && (!c.status || c.status === "Falta verificar la vela en curso")), "isProvisionalEntry");
+var lastPrice = /* @__PURE__ */ __name((data) => {
+  const row = data.minor.reduce((a, b) => +b[0] > +a[0] ? b : a);
+  return Number(row[4]);
+}, "lastPrice");
+function message(symbol, c, live, kind) {
+  const side = c.d > 0 ? "Long" : "Short";
+  const ratio = Math.abs((c.target - c.entry) / (c.entry - c.stop)).toFixed(2);
+  const url = "./?" + new URLSearchParams({ par: symbol, mercado: MARKET }) + "#trading-latino";
+  const levels = `L\xEDmite ${num(c.entry)} \xB7 Stop ${num(c.stop)} \xB7 Objetivo ${num(c.target)} (${ratio} a 1)`;
+  if (kind === "pre") return {
+    title: `Posible entrada \xB7 ${side} ${symbol}`,
+    body: `Si la vela de 1H cierra as\xED a las ${hour(c.at)}: ${levels}. Precio ahora ${num(live)}. Se confirma al cierre. Simulaci\xF3n: revis\xE1 antes de operar.`,
+    url
+  };
+  return {
+    title: `Entrada l\xEDmite \xB7 ${side} ${symbol}`,
+    body: `${levels}. Precio ahora ${num(live)}. Vale hasta ${hour(c.expires)} (Argentina). Simulaci\xF3n: revis\xE1 antes de operar.`,
+    url
+  };
+}
+__name(message, "message");
+async function getJson(url) {
+  const r = await fetch(url, {
+    headers: { accept: "application/json", "user-agent": "alertas-cripto" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(12e3)
+  });
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return r.json();
+}
+__name(getJson, "getJson");
+async function bitget(path2, params) {
+  const d = await getJson(BITGET + path2 + "?" + new URLSearchParams(params));
+  if (d.code !== "00000" || !Array.isArray(d.data) || !d.data.length) throw new Error("bitget " + path2 + " sin datos");
+  return d.data;
+}
+__name(bitget, "bitget");
+function makeSource(config) {
+  let direct = !(Number(config.latino_direct_down) > Date.now());
+  let ticks = null;
+  async function instruments() {
+    if (!ticks) {
+      const info = await bitget("instruments", { category: MARKET });
+      ticks = new Map(info.filter((x) => x.status === "online" && x.instrumentType === "crypto").map((x) => [x.symbol, Number(x.priceMultiplier)]));
+    }
+    return ticks;
+  }
+  __name(instruments, "instruments");
+  return {
+    get direct() {
+      return direct;
+    },
+    // Pares cripto habilitados (sin acciones ni metales), o null si Bitget no responde directo.
+    async cryptoSet() {
+      if (!direct) return null;
+      try {
+        return new Set((await instruments()).keys());
+      } catch (e) {
+        if (/ (403|451|429)$/.test(e.message)) direct = false;
+        return null;
+      }
+    },
+    async load(symbol) {
+      if (direct) {
+        try {
+          await instruments();
+          const tick = ticks.get(symbol);
+          if (!(tick > 0)) throw Object.assign(new Error("par no cripto 502"), { skip: true });
+          const candles = /* @__PURE__ */ __name((interval) => bitget("candles", { symbol, category: MARKET, interval, limit: "500" }), "candles");
+          const [major, minor] = await Promise.all([candles("4H"), candles("1H")]);
+          return { major, minor, tick };
+        } catch (e) {
+          if (e.skip) throw e;
+          if (/ (403|451|429)$/.test(e.message) || !ticks) direct = false;
+          else throw e;
+        }
+      }
+      return getJson(VERCEL + "latino?" + new URLSearchParams({ symbol, market: MARKET }));
+    }
+  };
+}
+__name(makeSource, "makeSource");
+async function ranking(env, config, getJ2, setConfig, now) {
+  const cached = parse(config.latino_top, null);
+  if (cached?.list?.length && now - cached.at < TOP_TTL) return cached.list;
+  try {
+    const data = await getJ2(VERCEL + "bitget-tickers");
+    if (data.code !== "00000") throw new Error("Ranking de volumen no disponible");
+    const list = rankByVolume(data.data).slice(0, TOP_N * 2);
+    await setConfig(env, "latino_top", JSON.stringify({ at: now, list }));
+    return list;
+  } catch (e) {
+    if (cached?.list?.length) return cached.list;
+    console.error("latino ranking", String(e.message || e));
+    return [];
+  }
+}
+__name(ranking, "ranking");
+async function scanPairs({ symbols, kind, now, load, state, skip, fixed }) {
+  const close = Math.floor(now / H) * H + (kind === "pre" ? H : 0);
+  const fires = [], errors = [], dataMap = /* @__PURE__ */ new Map();
+  for (let i = 0; i < symbols.length; i += BATCH) {
+    const part = symbols.slice(i, i + BATCH);
+    const results = await Promise.allSettled(part.map(load));
+    results.forEach((r, j) => {
+      const symbol = part[j];
+      try {
+        if (r.status === "rejected") throw r.reason;
+        const data = r.value;
+        dataMap.set(symbol, data);
+        const { current } = trading_latino_default.analyze(data, MARKET, kind === "pre" ? close : now);
+        const live = lastPrice(data);
+        const prev = state[symbol];
+        if (kind === "pre") {
+          const p = prev ?? { d: 0, n: 0 };
+          if (isProvisionalEntry(current) && p.n !== current.d && p.pre !== close * current.d) {
+            fires.push({ symbol, current, live, kind, mark: /* @__PURE__ */ __name(() => {
+              state[symbol] = { ...p, pre: close * current.d };
+            }, "mark") });
+          }
+          return;
+        }
+        const dir = signalDirection(current);
+        const n = !prev || dir === 0 ? dir : prev.n;
+        state[symbol] = { d: dir, n, pre: prev?.pre };
+        if (prev && dir !== 0 && n !== dir && isCleanEntry(current) && now - current.at <= MAX_AGE) {
+          fires.push({ symbol, current, live, kind, mark: /* @__PURE__ */ __name(() => {
+            state[symbol].n = dir;
+          }, "mark") });
+        }
+      } catch (e) {
+        const text = String(e?.message || e);
+        if (/ 502$/.test(text) && !fixed.includes(symbol)) skip[symbol] = now + SKIP_TTL;
+        errors.push(symbol + ": " + text.slice(-60));
+      }
+    });
+    if (i + BATCH < symbols.length) await sleep(BATCH_PAUSE);
+  }
+  return { fires, errors, dataMap };
+}
+__name(scanPairs, "scanPairs");
+async function latinoTick(env, config, getJ2, send2, setConfig) {
+  const now = Date.now();
+  const kind = phase(now);
+  if (!kind) return 0;
+  const fixed = watchList(config.latino_watch);
+  const skip = Object.fromEntries(Object.entries(parse(config.latino_skip, {})).filter(([, t]) => t > now));
+  const source = makeSource(config);
+  const crypto2 = await source.cryptoSet();
+  const ranked = (await ranking(env, config, getJ2, setConfig, now)).filter((s) => !crypto2 || crypto2.has(s));
+  const all = universe(fixed, ranked, skip, now);
+  if (!all.length) return 0;
+  const state = parse(config.latino_state, {});
+  const { fires, errors, dataMap } = await scanPairs({ symbols: all, kind, now, load: /* @__PURE__ */ __name((s) => source.load(s), "load"), state, skip, fixed });
+  if (!source.direct) await setConfig(env, "latino_direct_down", String(now + 6 * H));
+  const chosen = fires.slice(0, MAX_PUSH);
+  chosen.forEach((f) => f.mark());
+  try {
+    await logFires(env.DB, chosen, now);
+    await resolvePre(env.DB, now);
+    if (kind === "close") await updateOpen(env.DB, dataMap, (s) => source.load(s), now);
+  } catch (e) {
+    errors.push("historial: " + String(e?.message || e).slice(0, 80));
+  }
+  const keep = new Set(all);
+  for (const k of Object.keys(state)) if (!keep.has(k)) delete state[k];
+  await setConfig(env, "latino_state", JSON.stringify(state));
+  await setConfig(env, "latino_skip", JSON.stringify(skip));
+  await setConfig(env, "latino_last", JSON.stringify({
+    at: now,
+    kind,
+    pairs: all.length,
+    ok: all.length - errors.length,
+    fires: fires.length,
+    via: source.direct ? "bitget" : "vercel",
+    errs: errors.slice(0, 5)
+  }));
+  if (errors.length === all.length) throw new Error(errors[0]);
+  if (!chosen.length) return 0;
+  const { results: subs } = await env.DB.prepare("SELECT endpoint, keys FROM cripto_subs").all();
+  let sent = 0;
+  for (const f of chosen) for (const s of subs) {
+    if (await send2(env, config, s, message(f.symbol, f.current, f.live, f.kind)) === "ok") sent++;
+  }
+  return sent;
+}
+__name(latinoTick, "latinoTick");
+
+// worker.js
+var __defProp2 = Object.defineProperty;
+var __name2 = /* @__PURE__ */ __name((target, value) => __defProp2(target, "name", { value, configurable: true }), "__name");
+var CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info, x-cron",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
+};
+var json = /* @__PURE__ */ __name2((d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, "Content-Type": "application/json" } }), "json");
+var te = new TextEncoder();
+var b64u = /* @__PURE__ */ __name2((buf) => {
+  const b = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}, "b64u");
+var unb64u = /* @__PURE__ */ __name2((s) => {
+  s = String(s).replace(/-/g, "+").replace(/_/g, "/");
+  s += "=".repeat((4 - s.length % 4) % 4);
+  const r = atob(s);
+  const o = new Uint8Array(r.length);
+  for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i);
+  return o;
+}, "unb64u");
+var cat = /* @__PURE__ */ __name2((...a) => {
+  const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0));
+  let p = 0;
+  for (const x of a) {
+    o.set(x, p);
+    p += x.length;
+  }
+  return o;
+}, "cat");
+var P = /* @__PURE__ */ __name2((s, d) => {
+  try {
+    return typeof s === "string" ? JSON.parse(s) : s ?? d;
+  } catch {
+    return d;
+  }
+}, "P");
+var SUB = 0;
+var DIAG = {};
+var note = /* @__PURE__ */ __name2((u, st) => {
+  const h = new URL(u).host + " " + st;
+  DIAG[h] = (DIAG[h] || 0) + 1;
+}, "note");
+async function getJ(u) {
+  if (SUB >= 44) throw new Error("budget");
+  SUB++;
+  let r;
+  try {
+    r = await fetch(u, { headers: { accept: "application/json", "user-agent": "alertas-cripto" } });
+  } catch (e) {
+    note(u, "neterr");
+    throw e;
+  }
+  note(u, r.status);
+  if (!r.ok) throw new Error(u + " " + r.status);
+  return r.json();
+}
+__name(getJ, "getJ");
+__name2(getJ, "getJ");
+async function cfg(env) {
+  const { results } = await env.DB.prepare("SELECT k, v FROM cripto_config").all();
+  return Object.fromEntries(results.map((x) => [x.k, x.v]));
+}
+__name(cfg, "cfg");
+__name2(cfg, "cfg");
+var setCfg = /* @__PURE__ */ __name2((env, k, v) => env.DB.prepare("INSERT INTO cripto_config (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, v).run(), "setCfg");
+var VAPID_KEY = null;
+async function vapidKey(c) {
+  if (VAPID_KEY) return VAPID_KEY;
+  const pub = unb64u(c.vapid_public);
+  VAPID_KEY = await crypto.subtle.importKey(
+    "jwk",
+    { kty: "EC", crv: "P-256", d: c.vapid_private, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  return VAPID_KEY;
+}
+__name(vapidKey, "vapidKey");
+__name2(vapidKey, "vapidKey");
+async function vapidAuth(c, endpoint) {
+  const aud = new URL(endpoint).origin;
+  const h = b64u(te.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const p = b64u(te.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1e3) + 12 * 3600, sub: "mailto:alertas@example.com" })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, await vapidKey(c), te.encode(h + "." + p));
+  return `vapid t=${h}.${p}.${b64u(sig)}, k=${c.vapid_public}`;
+}
+__name(vapidAuth, "vapidAuth");
+__name2(vapidAuth, "vapidAuth");
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+__name(hkdf, "hkdf");
+__name2(hkdf, "hkdf");
+async function encrypt(payload, p256dh, auth) {
+  const ua = unb64u(p256dh), secret = unb64u(auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(secret, shared, cat(te.encode("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(te.encode(payload), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);
+  return cat(salt, rs, new Uint8Array([as.length]), as, ct);
+}
+__name(encrypt, "encrypt");
+__name2(encrypt, "encrypt");
+async function send(env, c, r, msg) {
+  if (SUB >= 49) return "err";
+  try {
+    const keys = P(r.keys, {});
+    const body = await encrypt(JSON.stringify(msg), keys.p256dh, keys.auth);
+    SUB++;
+    const res = await fetch(r.endpoint, {
+      method: "POST",
+      headers: { Authorization: await vapidAuth(c, r.endpoint), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "3600", Urgency: "high" },
+      body
+    });
+    if (res.status === 404 || res.status === 410) {
+      await env.DB.prepare("DELETE FROM cripto_subs WHERE endpoint = ?1").bind(r.endpoint).run();
+      return "gone";
+    }
+    if (!res.ok) {
+      console.error("push", res.status, await res.text().catch(() => ""));
+      return "err";
+    }
+    return "ok";
+  } catch (e) {
+    console.error("push", e);
+    return "err";
+  }
+}
+__name(send, "send");
+__name2(send, "send");
+var STABLE = /* @__PURE__ */ new Set(["USDT", "USDC", "DAI", "FDUSD", "TUSD", "USDE", "USDS", "PYUSD", "USDD", "BUSD", "USD1", "USDX", "FRAX", "USDTB", "BSC-USD", "USDF", "RLUSD", "USDG", "EURC", "XAUT", "PAXG", "WBTC", "WETH", "STETH", "WSTETH", "WEETH", "CBBTC", "WBETH", "RETH", "LBTC", "SOLVBTC", "BNSOL", "JITOSOL", "METH", "EZETH", "RSETH", "SUSDE", "SUSDS", "BUIDL", "USYC"]);
+function rsi14(closes) {
+  if (closes.length < 16) return null;
+  let g = 0, l = 0;
+  for (let i = 1; i <= 14; i++) {
+    const d = closes[i] - closes[i - 1];
+    if (d > 0) g += d;
+    else l -= d;
+  }
+  g /= 14;
+  l /= 14;
+  for (let i = 15; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    g = (g * 13 + Math.max(d, 0)) / 14;
+    l = (l * 13 + Math.max(-d, 0)) / 14;
+  }
+  return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+}
+__name(rsi14, "rsi14");
+__name2(rsi14, "rsi14");
+var fmt = /* @__PURE__ */ __name2((v) => "$" + v.toLocaleString("es-AR", { maximumFractionDigits: v >= 1e3 ? 0 : v >= 1 ? 2 : 6 }), "fmt");
+var CHUNK = 6;
+async function rsiRound(env, c) {
+  let list = P(c.rsi_list, []);
+  if (!list.length || Date.now() - (+c.rsi_list_at || 0) > 36e5) {
+    try {
+      const top = await getJ("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");
+      list = top.map((x) => ({ s: String(x.symbol).toUpperCase(), name: x.name, rank: x.market_cap_rank })).filter((x) => !STABLE.has(x.s));
+      await setCfg(env, "rsi_list", JSON.stringify(list));
+      await setCfg(env, "rsi_list_at", String(Date.now()));
+    } catch (e) {
+      if (!list.length) throw e;
+    }
+  }
+  let pos = +c.rsi_pos || 0;
+  if (pos >= list.length) pos = 0;
+  const part = list.slice(pos, pos + CHUNK);
+  await setCfg(env, "rsi_pos", String(pos + CHUNK >= list.length ? 0 : pos + CHUNK));
+  const out = [];
+  for (const x of part) {
+    try {
+      const closes = await dailyCloses(x.s);
+      const v = closes && rsi14(closes);
+      if (v != null) out.push({ ...x, rsi: v, price: closes[closes.length - 1] });
+    } catch {
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  if (!out.length) return 0;
+  const { results: prev } = await env.DB.prepare(`SELECT sym, zone FROM cripto_rsi WHERE sym IN (${out.map(() => "?").join(",")})`).bind(...out.map((x) => x.s)).all();
+  const pz = Object.fromEntries(prev.map((x) => [x.sym, x.zone]));
+  const now = (/* @__PURE__ */ new Date()).toISOString(), fires = [];
+  const st = env.DB.prepare("INSERT INTO cripto_rsi (sym, name, rank, rsi, price, zone, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(sym) DO UPDATE SET name=excluded.name, rank=excluded.rank, rsi=excluded.rsi, price=excluded.price, zone=excluded.zone, updated_at=excluded.updated_at");
+  const batch = out.map((x) => {
+    const zone = x.rsi < 20 ? "baja" : x.rsi > 70 ? "alta" : "media";
+    if (zone !== "media" && pz[x.s] !== void 0 && pz[x.s] !== zone) fires.push({ ...x, zone });
+    return st.bind(x.s, x.name, x.rank, Math.round(x.rsi * 10) / 10, x.price, zone, now);
+  });
+  batch.push(env.DB.prepare("DELETE FROM cripto_rsi WHERE updated_at < ?1").bind(new Date(Date.now() - 864e5).toISOString()));
+  await env.DB.batch(batch);
+  if (!fires.length) return 0;
+  const { results: subs } = await env.DB.prepare("SELECT endpoint, keys FROM cripto_subs WHERE rsi = 1").all();
+  let sent = 0;
+  for (const f of fires) for (const s of subs) {
+    const body = f.zone === "baja" ? `${f.s} (#${f.rank}) RSI diario spot ${f.rsi.toFixed(1)}, sobreventa: vigilar posible long. Revis\xE1 tendencia y contrato.` : `${f.s} (#${f.rank}) RSI diario spot ${f.rsi.toFixed(1)}, sobrecompra: vigilar posible short. Revis\xE1 tendencia y contrato.`;
+    if (await send(env, c, s, { title: "RSI " + f.s, body }) === "ok") sent++;
+  }
+  return sent;
+}
+__name(rsiRound, "rsiRound");
+__name2(rsiRound, "rsiRound");
+var DOWN = {};
+var isDown = /* @__PURE__ */ __name2((p) => Date.now() < (DOWN[p] || 0), "isDown");
+function failed(p, e) {
+  const m = / (\d{3})$/.exec(e?.message || "");
+  const st = m ? +m[1] : 0;
+  if (st === 403 || st === 451 || st === 418) DOWN[p] = Date.now() + 6 * 36e5;
+  else if (st === 429) DOWN[p] = Date.now() + 3 * 6e4;
+  return st;
+}
+__name(failed, "failed");
+__name2(failed, "failed");
+var PRICE_SOURCES = [
+  ["binance", async (need) => {
+    const bs = need.filter((c) => c.b).map((c) => c.b);
+    if (!bs.length) return {};
+    const d = await getJ("https://data-api.binance.vision/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(bs)));
+    const m = {};
+    for (const x of d) m[x.symbol] = +x.price;
+    return m;
+  }],
+  ["mexc", async () => {
+    const d = await getJ("https://api.mexc.com/api/v3/ticker/price");
+    const m = {};
+    for (const x of d) m[x.symbol] = +x.price;
+    return m;
+  }],
+  ["okx", async () => {
+    const d = await getJ("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
+    const m = {};
+    for (const x of d.data || []) if (x.instId.endsWith("-USDT")) m[x.instId.replace("-", "")] = +x.last;
+    return m;
+  }],
+  ["coinbase", async (need) => {
+    const m = {};
+    for (const c of need.slice(0, 8)) {
+      try {
+        const d = await getJ(`https://api.exchange.coinbase.com/products/${encodeURIComponent(c.t)}-USD/ticker`);
+        if (d.price) m[c.b || c.t + "USDT"] = +d.price;
+      } catch (e) {
+        if ([403, 451, 429].includes(failed("coinbase", e))) break;
+      }
+    }
+    return m;
+  }]
+];
+async function prices(coins) {
+  const Pr = {};
+  const key = /* @__PURE__ */ __name2((c) => c.b || c.t + "USDT", "key");
+  for (const [name, fn] of PRICE_SOURCES) {
+    const need = coins.filter((c) => Pr[c.t] == null);
+    if (!need.length) break;
+    if (isDown(name) || SUB >= 40) continue;
+    try {
+      const m = await fn(need);
+      for (const c of need) if (m[key(c)] > 0) Pr[c.t] = m[key(c)];
+    } catch (e) {
+      failed(name, e);
+    }
+  }
+  const rest = coins.filter((c) => c.g && Pr[c.t] == null);
+  if (rest.length && !isDown("coingecko")) {
+    try {
+      const ids = [...new Set(rest.map((c) => c.g))].join(",");
+      const d = await getJ("https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&ids=" + encodeURIComponent(ids));
+      for (const c of rest) if (d[c.g]?.usd != null) Pr[c.t] = d[c.g].usd;
+    } catch (e) {
+      failed("coingecko", e);
+    }
+  }
+  return Pr;
+}
+__name(prices, "prices");
+__name2(prices, "prices");
+var KLINE_SOURCES = [
+  ["binance", async (s) => (await getJ(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=1d&limit=150`)).map((r) => +r[4])],
+  ["mexc", async (s) => (await getJ(`https://api.mexc.com/api/v3/klines?symbol=${s}USDT&interval=1d&limit=150`)).map((r) => +r[4])],
+  ["okx", async (s) => ((await getJ(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(s)}-USDT&bar=1Dutc&limit=150`)).data || []).map((r) => +r[4]).reverse()],
+  ["coinbase", async (s) => (await getJ(`https://api.exchange.coinbase.com/products/${encodeURIComponent(s)}-USD/candles?granularity=86400`)).slice(0, 150).map((r) => +r[4]).reverse()]
+];
+async function dailyCloses(sym) {
+  for (const [name, fn] of KLINE_SOURCES) {
+    if (isDown(name) || SUB >= 40) continue;
+    try {
+      const cl = await fn(sym);
+      if (cl.length >= 16) return cl;
+    } catch (e) {
+      failed(name, e);
+    }
+  }
+  return null;
+}
+__name(dailyCloses, "dailyCloses");
+__name2(dailyCloses, "dailyCloses");
+async function round(env, c) {
+  const { results } = await env.DB.prepare("SELECT * FROM cripto_subs").all();
+  if (!results.length) return 0;
+  const rows = results.map((r) => ({ ...r, coins: P(r.coins, []), alerts: P(r.alerts, []), dirs: P(r.dirs, {}), fired: P(r.fired, {}) }));
+  const all = [];
+  for (const r of rows) for (const x of r.coins) if (!all.some((y) => y.t === x.t)) all.push(x);
+  const Pr = await prices(all);
+  let sent = 0;
+  for (const r of rows) {
+    let changed = false;
+    for (const a of r.alerts) {
+      const p = Pr[a.c], v = a.v ?? 0, k = a.id + ":" + v;
+      if (p == null) continue;
+      if (!r.dirs[k]) {
+        r.dirs[k] = a.p < p ? "abajo" : "arriba";
+        changed = true;
+        continue;
+      }
+      if (a.on === false || r.fired[a.id] === v) continue;
+      const d = r.dirs[k];
+      if (d === "abajo" && p <= a.p || d === "arriba" && p >= a.p) {
+        r.fired[a.id] = v;
+        changed = true;
+        const body = `${a.c} lleg\xF3 a ${fmt(a.p)} (${a.n || "alerta"}). Ahora ${fmt(p)}.`;
+        const res = await send(env, c, r, { title: "Alerta " + a.c, body, id: a.id, v });
+        if (res === "ok") sent++;
+        else if (res === "gone") {
+          changed = false;
+          break;
+        } else delete r.fired[a.id];
+      }
+    }
+    if (changed) await env.DB.prepare("UPDATE cripto_subs SET dirs = ?1, fired = ?2 WHERE endpoint = ?3").bind(JSON.stringify(r.dirs), JSON.stringify(r.fired), r.endpoint).run();
+  }
+  return sent;
+}
+__name(round, "round");
+__name2(round, "round");
+async function check(env) {
+  SUB = 0;
+  DIAG = {};
+  const c = await cfg(env), errs = [];
+  DOWN = P(c.prov_down, {});
+  let sent = 0;
+  try {
+    sent += await guardianTick(env, getJ, async (sub, message2) => {
+      if (SUB >= 49) return "err";
+      try {
+        const { p256dh, auth } = sub.keys;
+        const body = await encrypt(JSON.stringify(message2), p256dh, auth);
+        SUB++;
+        const res = await fetch(sub.endpoint, {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            Authorization: await vapidAuth(c, sub.endpoint),
+            "Content-Encoding": "aes128gcm",
+            "Content-Type": "application/octet-stream",
+            TTL: "180",
+            Urgency: "high"
+          },
+          body
+        });
+        return res.ok ? "ok" : "err";
+      } catch {
+        return "err";
+      }
+    });
+  } catch (e) {
+    errs.push("guardian: " + String(e.message || e).slice(0, 160));
+  }
+  try {
+    sent += await rsiRound(env, c);
+  } catch (e) {
+    errs.push("rsi: " + String(e.message || e).slice(0, 160));
+  }
+  try {
+    sent += await latinoTick(env, c, getJ, send, setCfg);
+  } catch (e) {
+    errs.push("latino: " + String(e.message || e).slice(0, 120));
+  }
+  try {
+    sent += await opportunityTick(env, c, getJ, send, setCfg);
+  } catch (e) {
+    errs.push("oportunidades: " + String(e.message || e).slice(0, 120));
+  }
+  for (let i = 0; i < 3; i++) {
+    try {
+      sent += await round(env, c);
+    } catch (e) {
+      errs.push("round: " + String(e.message || e).slice(0, 160));
+    }
+    if (i < 2) await new Promise((r) => setTimeout(r, 2e4));
+  }
+  await setCfg(env, "prov_down", JSON.stringify(DOWN));
+  await setCfg(env, "diag", JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), sent, sub: SUB, down: Object.keys(DOWN).filter(isDown), hosts: DIAG, errs }));
+  return sent;
+}
+__name(check, "check");
+__name2(check, "check");
+async function api(req, env) {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (new URL(req.url).pathname === "/guardian/pair") {
+    const respond = /* @__PURE__ */ __name((data, status = 200) => new Response(JSON.stringify(data), {
+      status,
+      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
+    }), "respond");
+    if (req.method !== "POST") return respond({ error: "M\xE9todo inv\xE1lido" }, 405);
+    try {
+      const text = await req.text();
+      if (text.length > 512) return respond({ error: "C\xF3digo inv\xE1lido" }, 400);
+      const { code } = JSON.parse(text);
+      if (typeof code !== "string" || !/^[0-9a-f]{32}$/.test(code)) return respond({ error: "C\xF3digo inv\xE1lido" }, 400);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+      const hash = Array.from(new Uint8Array(digest), (b2) => b2.toString(16).padStart(2, "0")).join("");
+      const row = await env.DB.prepare("DELETE FROM cripto_guardian_pair WHERE hash = ?1 AND expires > ?2 RETURNING hash").bind(hash, Date.now()).first();
+      if (!row) return respond({ error: "C\xF3digo vencido o ya utilizado" }, 401);
+      return respond({ token: env.GUARDIAN_TOKEN });
+    } catch {
+      return respond({ error: "No se pudo activar el Guardi\xE1n" }, 503);
+    }
+  }
+  if (new URL(req.url).pathname === "/guardian/bitget") {
+    const privateJson = /* @__PURE__ */ __name((data, status = 200) => new Response(JSON.stringify(data), {
+      status,
+      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
+    }), "privateJson");
+    try {
+      return await bitgetImport(req, env, privateJson, authorized);
+    } catch {
+      return privateJson({ error: "No se pudo preparar la consulta a Bitget." }, 503);
+    }
+  }
+  if (new URL(req.url).pathname === "/guardian") {
+    const privateJson = /* @__PURE__ */ __name((data, status = 200) => new Response(JSON.stringify(data), {
+      status,
+      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" }
+    }), "privateJson");
+    try {
+      return await guardianApi(req, env, privateJson);
+    } catch {
+      return privateJson({ error: "Guardi\xE1n no disponible" }, 503);
+    }
+  }
+  if (new URL(req.url).pathname === "/latino/log" && req.method === "GET") {
+    try {
+      return await logApi(env, json);
+    } catch (e) {
+      console.error(e);
+      return json({ error: "Historial no disponible" }, 503);
+    }
+  }
+  if (req.method !== "POST") return json({ ok: true, app: "alertas-cripto" });
+  const b = await req.json().catch(() => ({}));
+  try {
+    const c = await cfg(env);
+    if (b.action === "vapid") return json({ key: c.vapid_public });
+    if (b.action === "rsi") {
+      const { results } = await env.DB.prepare("SELECT sym, name, rank, rsi, price, zone, updated_at FROM cripto_rsi WHERE zone <> 'media' ORDER BY rsi").all();
+      return json({ list: results });
+    }
+    if (b.action === "sync") {
+      const s = b.sub;
+      if (!s?.endpoint || !s?.keys?.p256dh || !s?.keys?.auth) return json({ error: "sub" }, 400);
+      const coins = (b.coins || []).slice(0, 100).map((x) => ({ t: String(x.t), g: x.g || "", b: x.b || "" }));
+      const alerts = (b.alerts || []).slice(0, 500).map((a) => ({ id: String(a.id), c: String(a.c), p: +a.p, n: String(a.n || "").slice(0, 120), on: a.on !== false, v: +a.v || 0 }));
+      const old = await env.DB.prepare("SELECT dirs, fired FROM cripto_subs WHERE endpoint = ?1").bind(s.endpoint).first();
+      const od = P(old?.dirs, {}), of = P(old?.fired, {});
+      const fired = {}, dirs = {};
+      for (const a of alerts) {
+        const k = a.id + ":" + a.v;
+        if (of[a.id] === a.v) fired[a.id] = a.v;
+        const f = (b.alerts || []).find((x) => x.id === a.id);
+        if (f?.f) fired[a.id] = a.v;
+        if (od[k]) dirs[k] = od[k];
+        else if (f?.dir) dirs[k] = f.dir;
+      }
+      await env.DB.prepare(`INSERT INTO cripto_subs (endpoint, keys, coins, alerts, dirs, fired, rsi, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
+        ON CONFLICT(endpoint) DO UPDATE SET keys=excluded.keys, coins=excluded.coins, alerts=excluded.alerts, dirs=excluded.dirs, fired=excluded.fired, rsi=excluded.rsi, updated_at=excluded.updated_at`).bind(
+        s.endpoint,
+        JSON.stringify({ p256dh: s.keys.p256dh, auth: s.keys.auth }),
+        JSON.stringify(coins),
+        JSON.stringify(alerts),
+        JSON.stringify(dirs),
+        JSON.stringify(fired),
+        b.rsi ? 1 : 0,
+        (/* @__PURE__ */ new Date()).toISOString()
+      ).run();
+      return json({ fired });
+    }
+    if (b.action === "unsub") {
+      await env.DB.prepare("DELETE FROM cripto_subs WHERE endpoint = ?1").bind(String(b.endpoint || "")).run();
+      return json({ ok: true });
+    }
+    if (b.action === "test") {
+      if (!c.cron_secret || req.headers.get("x-cron") !== c.cron_secret) return json({ error: "no" }, 401);
+      SUB = 0;
+      const { results } = await env.DB.prepare("SELECT endpoint, keys FROM cripto_subs").all();
+      const out = [];
+      for (const s of results) out.push(await send(env, c, s, { title: "Alertas cripto", body: "Prueba: toc\xE1 este aviso para abrir Trading Latino con BTC en futuros.", url: "./?par=BTCUSDT&mercado=USDT-FUTURES#trading-latino" }));
+      return json({ out });
+    }
+    return json({ error: "action" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "server" }, 500);
+  }
+}
+__name(api, "api");
+__name2(api, "api");
+var worker_default = {
+  fetch: /* @__PURE__ */ __name2((req, env) => api(req, env), "fetch"),
+  scheduled: /* @__PURE__ */ __name2((ev, env, ctx) => {
+    ctx.waitUntil(check(env));
+  }, "scheduled")
+};
+export {
+  worker_default as default,
+  encrypt
+};
+//# sourceMappingURL=worker.js.map
