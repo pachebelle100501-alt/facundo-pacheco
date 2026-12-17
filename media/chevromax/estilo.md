@@ -1,0 +1,25 @@
+# Estilo reels Chevromax (@chevroletrosario.arg)
+
+Correcciones de Facundo. Leer antes de cada reel. Sumar cada cambio nuevo.
+
+## Formato
+- 9:16, 1080x1920. Corto para retención (apuntar a 15–20 s).
+- Precio o cuota en pantalla desde el segundo 0, texto grande, cifras resaltadas en dorado (#f2c230) sobre azul (#0b1d4a).
+- Corte o zoom cada 1–2 s con tomas reales del salón y de los autos (Drive).
+- Cierre siempre invitando a la web: "Reservá desde nuestra web, link en la bio".
+
+## Voz
+- NO usar voces TTS (edge-tts): a Facundo le suenan malísimas.
+- Facundo graba la voz de cada reel (un audio por reel, en el Drive). Montar el video sobre su audio.
+
+## Imágenes
+- Nada de tomas generadas con IA que no parezcan Chevrolet. Preferir tomas reales.
+- Desenfocar papeles o pantallas con datos de clientes.
+
+## Contenido
+- Precios exactos en pantalla, nunca redondeados hacia abajo.
+- "Reservá hoy", no "retirá hoy" (la entrega es en cuota 3, 6 o 9).
+- En el reel gancho no mencionar la S10: Onix y Tracker son los que más salen.
+
+## Entrega
+- Cada video que se publica va a /mnt/project-files/chevromax/resultados/ con su caption.
