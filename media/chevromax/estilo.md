@@ -30,3 +30,4 @@ Correcciones de Facundo. Leer antes de cada reel. Sumar cada cambio nuevo.
 - Las tomas de Facundo son material, no el video final: mejorarlas, sin escenas repetidas.
 - Escena "mitad": precio de antes tachado en rojo → precio de hoy + sello "HOY: LA MITAD".
 - No repetir el mismo dato o toma (ej. el $13.000.000 del Onix una sola vez).
+- En la parte de "entrega en cuota 3, 6 o 9" usar la imagen oficial del cartel (public/cartel-oficial.jpg), no el video del cartel.

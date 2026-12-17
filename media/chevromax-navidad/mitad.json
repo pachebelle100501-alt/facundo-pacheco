@@ -41,19 +41,10 @@
    "sello": true
   },
   {
-   "tipo": "clip",
+   "tipo": "foto",
    "seg": 3.0,
-   "clip": "c160606.mp4",
-   "desde": 0,
-   "vel": 1.0,
-   "zoom": [
-    1.0,
-    1.12
-   ],
-   "kicker": "RETIRALO SÍ O SÍ",
-   "titulo": "Entrega asegurada",
-   "sub": "en cuota 3, 6 o 9",
-   "pos": "abajo",
+   "img": "cartel-oficial.jpg",
+   "contener": true,
    "sello": true
   },
   {
