@@ -1,6 +1,6 @@
 import {AbsoluteFill, Audio, Loop, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
-export type Escena = {segundos: number; fondo: string; acento: string; icono: string; texto: string; locucion?: string; emocion?: string; clip?: string; clips?: {src: string; desde?: number; blur?: boolean}[]};
+export type Escena = {segundos: number; fondo: string; acento: string; icono: string; texto: string; locucion?: string; emocion?: string; clip?: string; clips?: {src: string; desde?: number; blur?: boolean}[]; centro?: boolean};
 export type Palabra = {p: string; i: number; f: number; escena: number};
 export type Guion = {fps: number; ancho: number; alto: number; audio: string | null; escenas: Escena[]; palabras?: Palabra[]; usuario?: string; fondo3d?: string};
 
@@ -23,9 +23,15 @@ const EscenaView = ({e, conSubtitulos, con3d}: {e: Escena; conSubtitulos: boolea
         <Sequence key={k} from={k * porToma} durationInFrames={porToma}>
           <OffthreadVideo src={staticFile(t.src)} startFrom={Math.round((t.desde ?? 0) * fps)} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: t.blur ? 'blur(14px)' : 'none', transform: `scale(${(k % 2 ? 1.18 : 1.05) + ((f - k * porToma) / porToma) * (k % 2 ? -0.1 : 0.1)})`}} />
         </Sequence>))}<AbsoluteFill style={{background: 'linear-gradient(180deg, #000c 0%, #0004 35%, #0004 60%, #000d 100%)'}} /></AbsoluteFill> : null}
-      <div style={{position: 'absolute', top: '12%', width: '86%', textAlign: 'center', fontFamily: FUENTE, fontWeight: 900, fontSize: 100, lineHeight: 1.1, color: 'white', textShadow: '0 6px 18px #000a'}}>
+      <div style={{position: 'absolute', top: e.centro ? '34%' : '12%', width: '90%', textAlign: 'center', fontFamily: FUENTE, fontWeight: 900, fontSize: e.centro ? 150 : 100, lineHeight: 1.1, color: 'white', textShadow: '0 6px 18px #000a'}}>
         {palabras.map((p, i) => {
           const t = spring({frame: f - i * porPalabra, fps, config: {damping: 14}});
+          const tachar = p.startsWith('~');
+          if (tachar) {
+            const linea = interpolate(f, [Math.round(fps * 1.2), Math.round(fps * 1.6)], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+            return <span key={i} style={{position: 'relative', display: 'inline-block', margin: '0 10px', opacity: t, color: 'white', background: '#0b1d4acc', padding: '0 14px', borderRadius: 14}}>{p.slice(1)}
+              <span style={{position: 'absolute', left: 0, top: '48%', height: 16, width: `${linea}%`, background: '#e02424', borderRadius: 8, transform: 'rotate(-6deg)'}} /></span>;
+          }
           return <span key={i} style={{display: 'inline-block', margin: '0 10px', opacity: t, transform: `translateY(${(1 - t) * 40}px)`, color: /[$0-9]/.test(p) || i === palabras.length - 1 ? e.acento : 'white', background: /[$0-9]/.test(p) ? '#0b1d4acc' : 'transparent', padding: /[$0-9]/.test(p) ? '0 14px' : 0, borderRadius: 14}}>{p}</span>;
         })}
       </div>

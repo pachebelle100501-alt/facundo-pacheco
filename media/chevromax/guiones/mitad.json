@@ -1,0 +1,127 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": null,
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Onix 0km para retirar ~$13.000.000",
+   "segundos": 3.0,
+   "centro": false,
+   "clips": [
+    {
+     "src": "c103236.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c103248.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#e02424",
+   "icono": "",
+   "texto": "HOY: LA MITAD",
+   "segundos": 1.8,
+   "centro": true,
+   "clips": [
+    {
+     "src": "c103248.mp4",
+     "desde": 1.5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "$6.855.900",
+   "segundos": 2.4,
+   "centro": true,
+   "clips": [
+    {
+     "src": "c103236.mp4",
+     "desde": 2
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Tracker para retirar ~$18.000.000",
+   "segundos": 2.6,
+   "centro": false,
+   "clips": [
+    {
+     "src": "c103148.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "HOY $8.436.580",
+   "segundos": 2.6,
+   "centro": true,
+   "clips": [
+    {
+     "src": "c103148.mp4",
+     "desde": 1.6
+    },
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega asegurada en cuota 3, 6 o 9",
+   "segundos": 3.0,
+   "centro": false,
+   "clips": [
+    {
+     "src": "c160606.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c160632.mp4",
+     "desde": 3
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá con $1.000.000 hasta el 24/12: link en la bio",
+   "segundos": 3.6,
+   "centro": false,
+   "clips": [
+    {
+     "src": "c161224.mp4",
+     "desde": 1
+    },
+    {
+     "src": "c162200.mp4",
+     "desde": 2
+    }
+   ]
+  }
+ ]
+}
