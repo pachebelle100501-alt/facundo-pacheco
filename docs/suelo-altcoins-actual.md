@@ -2,7 +2,7 @@
 
 **BTC:** 44,038 USD, -65 % desde el pico de 124,659 (2025-10-06), 436 dias despues. Minimo de 12 meses: 43,079 (2026-12-05).
 
-Universo: 204 altcoins de Binance (par USDT, mas de 1 anio cotizando, volumen medio de 30 dias de al menos 0,5 M USD).
+Universo: 203 altcoins de Binance (par USDT, mas de 1 anio cotizando, volumen medio de 30 dias de al menos 0,5 M USD).
 
 **Probabilidad** = chance de que la moneda ya haya hecho su suelo o este a menos de 20 % de hacerlo, en los proximos 12 meses. Esta calibrada con lo que paso en los ciclos 2018 y 2022 y descontada por baja liquidez. El metodo esta en `docs/suelo-altcoins-2026.md`.
 

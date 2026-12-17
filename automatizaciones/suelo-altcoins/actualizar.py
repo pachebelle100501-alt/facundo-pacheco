@@ -10,7 +10,7 @@ API = 'https://data-api.binance.vision/api/v3/'
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = sys.argv[1] if len(sys.argv) > 1 else '/tmp/suelo-altcoins-cache'
 EXCLUIR = {'USDC','BUSD','TUSD','FDUSD','USDP','DAI','EUR','GBP','AEUR','PAXG','EURI','USDE','XUSD','BFUSD',
-           'RLUSD','USD1','UST','WBTC','WBETH','BETH','BTC','XAUT','USDS','PYUSD','U','USD'}
+           'RLUSD','USD1','UST','WBTC','WBETH','BETH','BNSOL','BTC','XAUT','USDS','PYUSD','U','USD'}
 VOL_MIN = 0.5e6          # volumen diario medio (30 d) en USDT
 HIST_MIN = 365           # dias de historia minima
 # Probabilidad calibrada por grupo (ver docs/suelo-altcoins-actual.md, seccion Metodo)
@@ -95,7 +95,21 @@ def main():
             wr.writerow({c: (round(r[c], 4) if isinstance(r[c], float) else r[c]) for c in cols})
     json.dump(dict(mercado=mercado, n=len(filas)), open(f'{RAIZ}/docs/suelo-altcoins-mercado.json', 'w'), indent=1, default=float)
     informe(mercado, filas)
+    app_datos(mercado, filas)
     print(json.dumps(mercado, default=float), len(filas), 'monedas ->', out)
+
+def app_datos(m, filas):
+    # Datos para la pestana Suelos de la app (apps/alertas-cripto). El precio se actualiza en vivo en la app.
+    cols = ['moneda','grupo','prob','precio','ath','fecha_ath','min365','fecha_min365','vs_ma200','volumen_30d_musd']
+    filas_app = []
+    for r in filas:
+        r = dict(r, ath=r['precio'] / (1 + r['caida_ath']), min365=r['precio'] / (1 + r['sobre_min365']))
+        filas_app.append([float(f'{r[c]:.6g}') if isinstance(r[c], float) else r[c] for c in cols])
+    datos = dict(actualizado=m['fecha'], mercado={k: (float(f'{v:.6g}') if isinstance(v, float) else v) for k, v in m.items()},
+                 prob=PROB, cols=cols, filas=filas_app)
+    with open(f'{RAIZ}/apps/alertas-cripto/suelos-data.js', 'w') as fh:
+        fh.write('// Generado por automatizaciones/suelo-altcoins/actualizar.py. No editar a mano.\n')
+        fh.write('window.SUELOS=' + json.dumps(datos, ensure_ascii=False, separators=(',', ':'), default=float) + ';\n')
 
 def informe(m, filas):
     pc = lambda x: f'{x*100:+.0f} %'
