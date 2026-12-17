@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci --ignore-scripts",
+  "outputDirectory": "dist",
+  "regions": ["gru1"],
+  "functions": {"api/swing-history.js": {"maxDuration": 30}, "api/swing-weeks.js": {"maxDuration": 60}, "api/swing-market.js": {"maxDuration": 60}}
+}
