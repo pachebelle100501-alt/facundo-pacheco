@@ -119,3 +119,16 @@ S10 0km: el precio que nadie cree 🛻 Comentá S10 y te pasamos la info 👇
 
 #chevrolet #0km #rosario #planchevrolet #chevromax
 
+## Gancho "casi choque" — reel_gancho.mp4 (fecha a definir)
+
+¿Necesitás cambiar tu auto? 🚗💨
+
+🚗 Onix 0km $6.855.900
+🚙 Tracker 0km $8.436.580
+✨ O elegí el que más te guste de la familia Chevrolet
+
+✅ Entrega asegurada en cuota 3, 6 o 9
+🔥 Reservá desde nuestra web 👉 link en la bio
+📍 Chevromax Rosario
+
+#chevrolet #0km #rosario #planchevrolet #chevromax

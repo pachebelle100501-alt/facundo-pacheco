@@ -1,0 +1,376 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_gancho.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "¿Necesitás cambiar tu auto?",
+   "locucion": "[urgente] ¿Necesitás cambiar tu auto?",
+   "segundos": 2.532,
+   "clips": [
+    {
+     "src": "choque.mp4",
+     "desde": 3.0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Onix 0km $6.855.900",
+   "locucion": "[entusiasmo] Reservá hoy tu Onix cero kilómetro por seis millones ochocientos cincuenta y cinco mil.",
+   "segundos": 5.076,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Tracker 0km $8.436.580",
+   "locucion": "[entusiasmo] Tu Tracker, por ocho millones cuatrocientos treinta y seis mil.",
+   "segundos": 3.948,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c161224.mp4",
+     "desde": 1
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "O elegí tu Chevrolet favorito",
+   "locucion": "[complice] O elegí el que más te guste de la familia Chevrolet.",
+   "segundos": 4.068,
+   "clips": [
+    {
+     "src": "c160632.mp4",
+     "desde": 2
+    },
+    {
+     "src": "c161252.mp4",
+     "desde": 3
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá en nuestra web: link en la bio",
+   "locucion": "[urgente] Reservalo desde nuestra web. Link en la bio.",
+   "segundos": 4.404,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 5
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Necesitás",
+   "i": 0.096,
+   "f": 0.587,
+   "escena": 0
+  },
+  {
+   "p": "cambiar",
+   "i": 0.618,
+   "f": 0.864,
+   "escena": 0
+  },
+  {
+   "p": "tu",
+   "i": 0.925,
+   "f": 1.007,
+   "escena": 0
+  },
+  {
+   "p": "auto",
+   "i": 1.018,
+   "f": 1.335,
+   "escena": 0
+  },
+  {
+   "p": "Reservá",
+   "i": 2.625,
+   "f": 3.082,
+   "escena": 1
+  },
+  {
+   "p": "hoy",
+   "i": 3.125,
+   "f": 3.202,
+   "escena": 1
+  },
+  {
+   "p": "tu",
+   "i": 3.267,
+   "f": 3.343,
+   "escena": 1
+  },
+  {
+   "p": "Onix",
+   "i": 3.365,
+   "f": 3.604,
+   "escena": 1
+  },
+  {
+   "p": "cero",
+   "i": 3.604,
+   "f": 3.832,
+   "escena": 1
+  },
+  {
+   "p": "kilómetro",
+   "i": 3.897,
+   "f": 4.299,
+   "escena": 1
+  },
+  {
+   "p": "por",
+   "i": 4.365,
+   "f": 4.441,
+   "escena": 1
+  },
+  {
+   "p": "seis",
+   "i": 4.462,
+   "f": 4.615,
+   "escena": 1
+  },
+  {
+   "p": "millones",
+   "i": 4.647,
+   "f": 5.028,
+   "escena": 1
+  },
+  {
+   "p": "ochocientos",
+   "i": 5.039,
+   "f": 5.462,
+   "escena": 1
+  },
+  {
+   "p": "cincuenta",
+   "i": 5.473,
+   "f": 5.832,
+   "escena": 1
+  },
+  {
+   "p": "y",
+   "i": 5.843,
+   "f": 5.865,
+   "escena": 1
+  },
+  {
+   "p": "cinco",
+   "i": 5.875,
+   "f": 6.136,
+   "escena": 1
+  },
+  {
+   "p": "mil",
+   "i": 6.169,
+   "f": 6.397,
+   "escena": 1
+  },
+  {
+   "p": "Tu",
+   "i": 7.701,
+   "f": 7.81,
+   "escena": 2
+  },
+  {
+   "p": "Tracker",
+   "i": 7.865,
+   "f": 8.169,
+   "escena": 2
+  },
+  {
+   "p": "por",
+   "i": 8.332,
+   "f": 8.441,
+   "escena": 2
+  },
+  {
+   "p": "ocho",
+   "i": 8.451,
+   "f": 8.647,
+   "escena": 2
+  },
+  {
+   "p": "millones",
+   "i": 8.669,
+   "f": 8.984,
+   "escena": 2
+  },
+  {
+   "p": "cuatrocientos",
+   "i": 9.028,
+   "f": 9.571,
+   "escena": 2
+  },
+  {
+   "p": "treinta",
+   "i": 9.625,
+   "f": 9.864,
+   "escena": 2
+  },
+  {
+   "p": "y",
+   "i": 9.886,
+   "f": 9.908,
+   "escena": 2
+  },
+  {
+   "p": "seis",
+   "i": 9.919,
+   "f": 10.082,
+   "escena": 2
+  },
+  {
+   "p": "mil",
+   "i": 10.115,
+   "f": 10.365,
+   "escena": 2
+  },
+  {
+   "p": "O",
+   "i": 11.655,
+   "f": 11.778,
+   "escena": 3
+  },
+  {
+   "p": "elegí",
+   "i": 11.79,
+   "f": 12.145,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 12.157,
+   "f": 12.268,
+   "escena": 3
+  },
+  {
+   "p": "que",
+   "i": 12.305,
+   "f": 12.39,
+   "escena": 3
+  },
+  {
+   "p": "más",
+   "i": 12.415,
+   "f": 12.586,
+   "escena": 3
+  },
+  {
+   "p": "te",
+   "i": 12.672,
+   "f": 12.746,
+   "escena": 3
+  },
+  {
+   "p": "guste",
+   "i": 12.782,
+   "f": 13.064,
+   "escena": 3
+  },
+  {
+   "p": "de",
+   "i": 13.089,
+   "f": 13.15,
+   "escena": 3
+  },
+  {
+   "p": "la",
+   "i": 13.175,
+   "f": 13.26,
+   "escena": 3
+  },
+  {
+   "p": "familia",
+   "i": 13.285,
+   "f": 13.689,
+   "escena": 3
+  },
+  {
+   "p": "Chevrolet",
+   "i": 13.738,
+   "f": 14.265,
+   "escena": 3
+  },
+  {
+   "p": "Reservalo",
+   "i": 15.715,
+   "f": 16.186,
+   "escena": 4
+  },
+  {
+   "p": "desde",
+   "i": 16.217,
+   "f": 16.391,
+   "escena": 4
+  },
+  {
+   "p": "nuestra",
+   "i": 16.422,
+   "f": 16.647,
+   "escena": 4
+  },
+  {
+   "p": "web",
+   "i": 16.668,
+   "f": 16.903,
+   "escena": 4
+  },
+  {
+   "p": "Link",
+   "i": 17.832,
+   "f": 18.077,
+   "escena": 4
+  },
+  {
+   "p": "en",
+   "i": 18.077,
+   "f": 18.139,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 18.139,
+   "f": 18.231,
+   "escena": 4
+  },
+  {
+   "p": "bio",
+   "i": 18.262,
+   "f": 18.436,
+   "escena": 4
+  }
+ ]
+}
