@@ -3,31 +3,15 @@
  "voz": "musica_mitad.wav",
  "escenas": [
   {
-   "tipo": "clip",
-   "seg": 2.6,
-   "clip": "c103248.mp4",
-   "desde": 0,
-   "vel": 1.0,
-   "zoom": [
-    1.12,
-    1.0
-   ],
-   "titulo": "",
-   "gancho": "Hace un mes, retirar un Onix costaba $13.000.000 😳",
-   "ganchoY": 300,
-   "cine": true
-  },
-  {
    "tipo": "mitad",
-   "seg": 4.6,
-   "cambia": 1.5,
+   "seg": 4.2,
+   "cambia": 1.4,
    "modelo": "ONIX",
    "antes": "$13.000.000",
    "precio": "$6.855.900",
    "auto": "autos/onix.png",
    "clip": "c103236.mp4",
-   "desde": 0,
-   "sello": true
+   "desde": 0
   },
   {
    "tipo": "clip",
@@ -92,9 +76,9 @@
     1.1
    ],
    "kicker": "SOLO HASTA EL 24/12",
-   "titulo": "Reservá el tuyo",
-   "cta": "RESERVÁ CON $1.000.000|desde nuestra web",
-   "cta2": "👉 LINK EN LA BIO",
+   "titulo": "Te regalamos",
+   "cta": "$1.000.000|de bonificación",
+   "cta2": "👉 RESERVÁ DESDE LA WEB · LINK EN LA BIO",
    "pos": "centro"
   }
  ],

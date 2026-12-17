@@ -18,6 +18,7 @@ Correcciones de Facundo. Leer antes de cada reel. Sumar cada cambio nuevo.
 
 ## Contenido
 - Precios exactos en pantalla, nunca redondeados hacia abajo.
+- El $1.000.000 es una BONIFICACIÓN de regalo (no una seña): "Te regalamos $1.000.000 de bonificación".
 - "Reservá hoy", no "retirá hoy" (la entrega es en cuota 3, 6 o 9).
 - En el reel gancho no mencionar la S10: Onix y Tracker son los que más salen.
 
@@ -28,3 +29,4 @@ Correcciones de Facundo. Leer antes de cada reel. Sumar cada cambio nuevo.
 - Facundo aprobó el estilo de media/chevromax-navidad (Navidad.tsx): fondo oscuro con rayos, autos recortados (public/autos/*.png), precio en pastilla dorada, nieve, barra "CHEVROMAX · HASTA EL 24/12", carrusel de la familia, CTA dorado. Usar SIEMPRE esa plantilla.
 - Las tomas de Facundo son material, no el video final: mejorarlas, sin escenas repetidas.
 - Escena "mitad": precio de antes tachado en rojo → precio de hoy + sello "HOY: LA MITAD".
+- No repetir el mismo dato o toma (ej. el $13.000.000 del Onix una sola vez).
