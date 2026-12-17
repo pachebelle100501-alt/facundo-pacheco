@@ -1287,12 +1287,15 @@ async function suelosTick(env, config, getJ2, send2, setConfig) {
     await setConfig(env, "suelos_top", JSON.stringify(top));
   }
   const px = {};
-  for (const t of await getJ2("https://data-api.binance.vision/api/v3/ticker/price")) if (t.symbol.endsWith("USDT")) px[t.symbol.slice(0, -4)] = +t.price;
+  // Binance bloquea a Cloudflare (403): MEXC primero, Binance de respaldo. Mismo formato [{symbol, price}].
+  let tk;
+  try { tk = await getJ2("https://api.mexc.com/api/v3/ticker/price"); } catch { tk = await getJ2("https://data-api.binance.vision/api/v3/ticker/price"); }
+  for (const t of tk) if (t.symbol.endsWith("USDT")) px[t.symbol.slice(0, -4)] = +t.price;
   const sent = parse(config.suelos_sent, {}), next = {}, rotas = [];
   for (const r of top.rows) {
     if (sent[r.m] === r.min) next[r.m] = r.min;
     const p = px[r.m];
-    if (p > 0 && r.min > 0 && p < r.min * 0.995 && sent[r.m] !== r.min) { rotas.push({ ...r, p }); next[r.m] = r.min; }
+    if (p > r.min * 0.5 && r.min > 0 && p < r.min * 0.995 && sent[r.m] !== r.min) { rotas.push({ ...r, p }); next[r.m] = r.min; }
   }
   if (JSON.stringify(next) !== JSON.stringify(sent)) await setConfig(env, "suelos_sent", JSON.stringify(next));
   if (!rotas.length) return 0;
