@@ -1,0 +1,103 @@
+{
+ "fps": 30,
+ "voz": "musica_mitad.wav",
+ "escenas": [
+  {
+   "tipo": "clip",
+   "seg": 2.6,
+   "clip": "c103248.mp4",
+   "desde": 0,
+   "vel": 1.0,
+   "zoom": [
+    1.12,
+    1.0
+   ],
+   "titulo": "",
+   "gancho": "Hace un mes, retirar un Onix costaba $13.000.000 😳",
+   "ganchoY": 300,
+   "cine": true
+  },
+  {
+   "tipo": "mitad",
+   "seg": 4.6,
+   "cambia": 1.5,
+   "modelo": "ONIX",
+   "antes": "$13.000.000",
+   "precio": "$6.855.900",
+   "auto": "autos/onix.png",
+   "clip": "c103236.mp4",
+   "desde": 0,
+   "sello": true
+  },
+  {
+   "tipo": "clip",
+   "seg": 1.6,
+   "clip": "c103148.mp4",
+   "desde": 0,
+   "vel": 1.3,
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "titulo": "¿Y la Tracker?",
+   "pos": "centro",
+   "sello": true
+  },
+  {
+   "tipo": "mitad",
+   "seg": 4.6,
+   "cambia": 1.5,
+   "modelo": "TRACKER",
+   "antes": "$18.000.000",
+   "precio": "$8.436.580",
+   "etiqueta": "HOY: MENOS DE LA MITAD",
+   "auto": "autos/tracker.png",
+   "clip": "c162200.mp4",
+   "desde": 4,
+   "sello": true
+  },
+  {
+   "tipo": "clip",
+   "seg": 3.0,
+   "clip": "c160606.mp4",
+   "desde": 0,
+   "vel": 1.0,
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "kicker": "RETIRALO SÍ O SÍ",
+   "titulo": "Entrega asegurada",
+   "sub": "en cuota 3, 6 o 9",
+   "pos": "abajo",
+   "sello": true
+  },
+  {
+   "tipo": "familia",
+   "seg": 4.2,
+   "titulo": "Libre cambio de modelo",
+   "sub": "a toda la familia Chevrolet",
+   "kicker": "Y LO MEJOR",
+   "fondo": "fondo-salon.jpg",
+   "sello": true
+  },
+  {
+   "tipo": "clip",
+   "seg": 4.4,
+   "clip": "c160504.mp4",
+   "desde": 0.8,
+   "vel": 1.0,
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "kicker": "SOLO HASTA EL 24/12",
+   "titulo": "Reservá el tuyo",
+   "cta": "RESERVÁ CON $1.000.000|desde nuestra web",
+   "cta2": "👉 LINK EN LA BIO",
+   "pos": "centro"
+  }
+ ],
+ "apertura": "",
+ "tono": ""
+}

@@ -23,3 +23,8 @@ Correcciones de Facundo. Leer antes de cada reel. Sumar cada cambio nuevo.
 
 ## Entrega
 - Cada video que se publica va a /mnt/project-files/chevromax/resultados/ con su caption.
+
+## Plantilla buena (17/12)
+- Facundo aprobó el estilo de media/chevromax-navidad (Navidad.tsx): fondo oscuro con rayos, autos recortados (public/autos/*.png), precio en pastilla dorada, nieve, barra "CHEVROMAX · HASTA EL 24/12", carrusel de la familia, CTA dorado. Usar SIEMPRE esa plantilla.
+- Las tomas de Facundo son material, no el video final: mejorarlas, sin escenas repetidas.
+- Escena "mitad": precio de antes tachado en rojo → precio de hoy + sello "HOY: LA MITAD".
