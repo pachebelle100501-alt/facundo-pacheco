@@ -147,7 +147,7 @@
   form.addEventListener('submit',e=>{e.preventDefault();analyze();});
   const tabs=Array.from(document.querySelectorAll('.app-tabs [role=tab]'));
   function selectTab() {
-    const active=Math.max(0,['#alertas','#trading-latino','#bitlobo','#canales','#estrategias'].indexOf(location.hash==='#latino'?'#trading-latino':location.hash));
+    const active=Math.max(0,['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias'].indexOf(location.hash==='#latino'?'#trading-latino':location.hash));
     tabs.forEach((tab,i)=>{
       tab.setAttribute('aria-selected',String(i===active));
       tab.tabIndex=i===active?0:-1;
@@ -160,7 +160,7 @@
   tabs.forEach((tab,i)=>{
     tab.addEventListener('click',()=>{
       if(tab.getAttribute('aria-selected')==='true') return;
-      history.pushState(null,'',['#alertas','#trading-latino','#bitlobo','#canales','#estrategias'][i]);
+      history.pushState(null,'',['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias'][i]);
       selectTab();
     });
     tab.addEventListener('keydown',e=>{

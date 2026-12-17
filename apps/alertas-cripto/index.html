@@ -143,6 +143,10 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
 .cs-f button{align-self:end}.cs-del{margin-top:10px;font-size:14px}
 .cs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
 .cs-top form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.mn-ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.mn-ctl select,.mn-ctl button{min-height:36px;font-size:14px;padding:4px 8px}
+.mn-big{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;margin:10px 0 2px}
+.mn-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}.mn-step{font-size:11px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}.mn-step.on{font-weight:700;border-color:transparent}
+.mn-warn{color:var(--dn);font-weight:700;margin:6px 0}
 </style>
 </head>
 <body>
@@ -156,12 +160,22 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
 </header>
 <nav class="band app-tabs" role="tablist" aria-label="Secciones de Alertas cripto">
   <button type="button" id="tabAlertas" role="tab" aria-controls="alertas" aria-selected="true">Alertas</button>
+  <button type="button" id="tabMonedas" role="tab" aria-controls="monedas" aria-selected="false" tabindex="-1">Mis monedas</button>
   <button type="button" id="tabLatino" role="tab" aria-controls="latino" aria-selected="false" tabindex="-1">Trading Latino</button>
   <button type="button" id="tabLobo" role="tab" aria-controls="bitlobo" aria-selected="false" tabindex="-1">BitLobo</button>
   <button type="button" id="tabCanales" role="tab" aria-controls="canales" aria-selected="false" tabindex="-1">Canales</button>
   <button type="button" id="tabEstrategias" role="tab" aria-controls="estrategias" aria-selected="false" tabindex="-1">Estrategias</button>
 </nav>
 <main>
+  <section class="band" id="monedas" role="tabpanel" aria-labelledby="tabMonedas" hidden>
+    <div class="cs-top">
+      <div><h2 style="margin:0">Mis monedas</h2><p class="note" id="mnStatus" role="status"></p></div>
+      <form id="mnAdd"><label>Moneda<input name="sym" required maxlength="20" placeholder="SOL" autocapitalize="characters" autocomplete="off"></label><label>Tu posición<select name="pos"><option value="0">Sin posición</option><option value="1">Long</option><option value="-1">Short</option></select></label><button class="pri">Seguir</button></form>
+      <button id="mnRefresh">Actualizar</button>
+    </div>
+    <div class="cs-list" id="mnList"></div>
+    <p class="note">Lectura para la próxima hora en 5 niveles. Combina 1 h (40 %), 4 h (30 %), diario (20 %) y semanal (10 %): tendencia con EMA 9 y 21, impulso con RSI y MACD, y fuerza con ADX. Velas cerradas de futuros de Bitget (1 h y 4 h) y de Binance (diario y semanal). Se actualiza sola cada hora; si marcás tu posición y la lectura va en contra o es fuerte, te avisa con la app abierta. Una hora es muy poco tiempo: mirá el acierto medido de cada moneda antes de usarla.</p>
+  </section>
   <section class="band" id="latino" role="tabpanel" aria-labelledby="tabLatino" hidden>
     <div class="panel" id="tlPanel">
       <div class="tl-summary">Entradas y salidas <span class="tl-tag">Simulación</span></div>
@@ -308,6 +322,8 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
 <script src='./sim100.js'></script>
 <script src='./estrategias.js'></script>
 <script src='./canales-ui.js' defer></script>
+<script src='./monedas.js'></script>
+<script src='./monedas-ui.js' defer></script>
 <script>
 {
 const KEY='alertasCripto.v1';
