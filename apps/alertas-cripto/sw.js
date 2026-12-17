@@ -5,7 +5,7 @@ self.addEventListener('fetch',()=>{});
 self.addEventListener('push',e=>{
  let d={};try{d=e.data.json()}catch(x){d={title:'Alerta cripto',body:e.data?e.data.text():''}}
  e.waitUntil(self.registration.showNotification(d.title||'Alerta cripto',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',
-  vibrate:[400,150,400,150,400],tag:(d.title||'')+(d.body||''),requireInteraction:true,data:d}));
+  vibrate:d.priority?[900,200,900,200,900,200,900]:[400,150,400,150,400],tag:(d.title||'')+(d.body||''),renotify:!!d.priority,requireInteraction:true,data:d}));
 });
 // Si el aviso trae una página de la app (por ejemplo Trading Latino con un par), se abre ahí.
 self.addEventListener('notificationclick',e=>{

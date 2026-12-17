@@ -173,8 +173,9 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
       <form id="mnAdd"><label>Moneda<input name="sym" required maxlength="20" placeholder="SOL" autocapitalize="characters" autocomplete="off"></label><label>Tu posición<select name="pos"><option value="0">Sin posición</option><option value="1">Long</option><option value="-1">Short</option></select></label><button class="pri">Seguir</button></form>
       <button id="mnRefresh">Actualizar</button>
     </div>
+    <label class="cs-sw" style="margin:0 0 12px"><input type="checkbox" id="mnFlujo" checked> Alertas prioritarias de movimiento brusco (volumen e interés abierto disparados)</label>
     <div class="cs-list" id="mnList"></div>
-    <p class="note">Lectura para la próxima hora en 5 niveles. Combina 1 h (40 %), 4 h (30 %), diario (20 %) y semanal (10 %): tendencia con EMA 9 y 21, impulso con RSI y MACD, y fuerza con ADX. Velas cerradas de futuros de Bitget (1 h y 4 h) y de Binance (diario y semanal). Se actualiza sola cada hora; si marcás tu posición y la lectura va en contra o es fuerte, te avisa con la app abierta. Una hora es muy poco tiempo: mirá el acierto medido de cada moneda antes de usarla.</p>
+    <p class="note">Lectura para la próxima hora en 5 niveles. Combina 1 h (40 %), 4 h (30 %), diario (20 %) y semanal (10 %): tendencia con EMA 9 y 21, impulso con RSI y MACD, y fuerza con ADX. Velas cerradas de futuros de Bitget (1 h y 4 h) y de Binance (diario y semanal). Se actualiza sola cada hora. Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte, si va en contra de la posición que marcaste y, con prioridad, si en la última hora el volumen se dispara (5 veces el promedio, 3 en tus monedas) y el interés abierto sube fuerte (4 % en 1 h, 3 % en tus monedas). Máximo 6 alertas bruscas por día. Una hora es muy poco tiempo: mirá el acierto medido de cada moneda antes de usarla.</p>
   </section>
   <section class="band" id="latino" role="tabpanel" aria-labelledby="tabLatino" hidden>
     <div class="panel" id="tlPanel">

@@ -760,6 +760,11 @@ async function latinoTick(env, config, getJ2, send2, setConfig) {
     try {
       sent += await bitloboTick(env, config, dataMap, send2, setConfig, now);
     } catch {}
+    try {
+      sent += await flowTick(env, config, dataMap, (s) => source.load(s), getJ2, send2, setConfig, now);
+    } catch (e) {
+      console.error("flujo", String(e?.message || e));
+    }
   }
   if (!chosen.length) return sent;
   const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
@@ -1034,6 +1039,76 @@ const Estrategias=(()=>{
   return {LIST,prep,regime,signal,backtest,tune};
 })();
 if(typeof module!=='undefined')module.exports=Estrategias;
+// monedas.js
+// Lectura de la próxima hora en 5 niveles combinando 1 h, 4 h, diario y semanal.
+// Solo velas cerradas. Educativo: no envía órdenes.
+const Monedas=(()=>{
+  const TF=[{k:'1h',bg:'1H',bn:'1h',w:0.4,name:'1 h'},{k:'4h',bg:'4H',bn:'4h',w:0.3,name:'4 h'},{k:'1d',bg:'1D',bn:'1d',w:0.2,name:'Diario'},{k:'1w',bg:'1W',bn:'1w',w:0.1,name:'Semanal'}];
+  const LEVELS=[
+    {id:-2,name:'Fuerte baja',color:'var(--dn)'},{id:-1,name:'Baja',color:'#ff9b9b'},{id:0,name:'Rango',color:'var(--hot)'},
+    {id:1,name:'Subida',color:'#9be8bd'},{id:2,name:'Fuerte subida',color:'var(--up)'}];
+  const level=s=>s<=-1?-2:s<=-0.35?-1:s<0.35?0:s<1?1:2;
+  const clip=(v,a=1)=>Math.max(-a,Math.min(a,v));
+
+  // rows: [abre, apertura, máximo, mínimo, cierre, ...]; dur: duración de la vela en ms.
+  function indicators(rows,dur){
+    const c=rows.map(r=>({at:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]})).filter(x=>x.c>0).sort((a,b)=>a.at-b.at);
+    const k=n=>2/(n+1);let g=0,l=0,atr=0,pdm=0,mdm=0,adx=0,e12,e26,sig;
+    c.forEach((x,i)=>{
+      x.end=x.at+dur;const p=c[i-1];
+      x.e9=p?p.e9+k(9)*(x.c-p.e9):x.c;x.e21=p?p.e21+k(21)*(x.c-p.e21):x.c;
+      e12=p?e12+k(12)*(x.c-e12):x.c;e26=p?e26+k(26)*(x.c-e26):x.c;const m=e12-e26;sig=p?sig+k(9)*(m-sig):m;x.hist=m-sig;
+      if(!p)return;
+      const ch=x.c-p.c,tr=Math.max(x.h,p.c)-Math.min(x.l,p.c),up=x.h-p.h,dn=p.l-x.l,pd=up>dn&&up>0?up:0,md=dn>up&&dn>0?dn:0;
+      const n=Math.min(i,14);
+      g=(g*(n-1)+Math.max(ch,0))/n;l=(l*(n-1)+Math.max(-ch,0))/n;atr=(atr*(n-1)+tr)/n;pdm=(pdm*(n-1)+pd)/n;mdm=(mdm*(n-1)+md)/n;
+      const dx=pdm+mdm?100*Math.abs(pdm-mdm)/(pdm+mdm):0;adx=(adx*(n-1)+dx)/n;
+      x.rsi=l===0?100:100-100/(1+g/l);x.atr=atr;x.adx=adx;
+    });
+    return c;
+  }
+  // Puntaje de una vela cerrada: tendencia (precio y EMA 9 contra EMA 21) e impulso (RSI y MACD). Rango -2 a 2.
+  function score(c,i){
+    const x=c[i],p=c[i-1];
+    if(!x||!p||x.rsi==null||i<10)return null;
+    const trend=(Math.sign(x.c-x.e21)+Math.sign(x.e9-x.e21))/2;
+    const mom=clip((x.rsi-50)/25)*0.6+Math.sign(x.hist-p.hist)*0.4;
+    let s=trend*1.2+mom*0.8;
+    if(x.adx<18)s*=0.6; // sin fuerza de tendencia: se acerca a rango
+    return {s,trend,rsi:x.rsi,adx:x.adx};
+  }
+  // Ubica la última vela cerrada de cada marco al momento t.
+  const lastClosed=(c,t)=>{let lo=0,hi=c.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(c[m].end<=t){r=m;lo=m+1}else hi=m-1}return r};
+  function combine(frames,t){
+    let s=0,w=0;const parts={};
+    for(const f of TF){const c=frames[f.k];if(!c)continue;const r=score(c,lastClosed(c,t));if(!r)continue;parts[f.k]=r;s+=r.s*f.w;w+=f.w}
+    return w?{s:s/w,parts}:null;
+  }
+  // Prueba sobre las últimas horas: qué pasó en la hora siguiente a cada lectura.
+  function backtest(frames){
+    const h=frames['1h'];if(!h)return null;
+    const byLevel={};for(const L of LEVELS)byLevel[L.id]={n:0,ok:0};
+    for(let i=60;i<h.length-1;i++){
+      const r=combine(frames,h[i].end);if(!r)continue;
+      const lv=level(r.s),mv=(h[i+1].c-h[i].c)/(h[i].atr||1),b=byLevel[lv];
+      b.n++;
+      if(lv===0?Math.abs(mv)<0.5:lv>0?mv>0:mv<0)b.ok++;
+    }
+    return byLevel;
+  }
+  function read(frames){
+    const h=frames['1h'];if(!h?.length)return null;
+    const x=h.at(-1),r=combine(frames,x.end);if(!r)return null;
+    const lv=level(r.s);
+    const day=h.slice(-24);
+    return {level:lv,score:r.s,parts:r.parts,price:x.c,until:x.end+3600000,atr:x.atr,
+      hi24:Math.max(...day.map(y=>y.h)),lo24:Math.min(...day.map(y=>y.l)),e21_4h:frames['4h']?.at(-1)?.e21};
+  }
+  const DUR={'1h':3600000,'4h':4*3600000,'1d':86400000,'1w':7*86400000};
+  return {TF,LEVELS,DUR,level,indicators,score,combine,backtest,read};
+})();
+if(typeof module!=='undefined')module.exports=Monedas;
+
 // canales: preferencias por suscripción (null = como antes: Trading Latino sí, el resto no)
 var chOn = (s, k) => { const c = parse(s.channels, null); if (!c) return k === "latino"; return k === "latino" ? c.latino !== false : c[k] === true; };
 var BL_WATCH = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"];
@@ -1092,6 +1167,111 @@ async function estrategiasTick(env, config, getJ2, send2, setConfig) {
     if (await send2(env, config, s, msg) === "ok") n++;
   }
   return n;
+}
+
+// Mis monedas y movimientos bruscos (cada hora, al cierre de la vela de 1 h).
+var FLOW = { volTop: 5, oiTop: 0.04, volMine: 3, oiMine: 0.03, maxDay: 6, quiet: 6 * H };
+var onFlow = (s) => { const c = parse(s.channels, null); return !c || c.flujo !== false; };
+var mineOf = (s) => { const c = parse(s.channels, null); return Array.isArray(c?.monedas) ? c.monedas : []; };
+var pct = (v) => (v >= 0 ? "+" : "") + (v * 100).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " %";
+function closedRows(rows, dur, now) {
+  return (rows || []).map((r) => [+r[0], +r[1], +r[2], +r[3], +r[4], +r[5], +r[6]]).filter((r) => r[0] + dur <= now).sort((a, b) => a[0] - b[0]);
+}
+function aggregate(rows, dur) {
+  const out = new Map();
+  for (const r of rows) {
+    const k = Math.floor(r[0] / dur) * dur, o = out.get(k);
+    if (!o) out.set(k, [k, r[1], r[2], r[3], r[4], r[5], r[6]]);
+    else { o[2] = Math.max(o[2], r[2]); o[3] = Math.min(o[3], r[3]); o[4] = r[4]; o[5] += r[5]; o[6] += r[6]; }
+  }
+  return [...out.values()];
+}
+async function framesFor(data, sym, getJ2, now) {
+  const D = Monedas.DUR, f = {};
+  const h1 = closedRows(data.minor, D["1h"], now), h4 = closedRows(data.major, D["4h"], now);
+  f["1h"] = Monedas.indicators(h1, D["1h"]);
+  f["4h"] = Monedas.indicators(h4, D["4h"]);
+  for (const [k, bn] of [["1d", "1d"], ["1w", "1w"]]) {
+    let rows = null;
+    try { rows = await getJ2(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${bn}&limit=300`); } catch {}
+    if (!Array.isArray(rows) || !rows.length) rows = aggregate(h4, k === "1d" ? D["1d"] : D["1w"]);
+    f[k] = Monedas.indicators(closedRows(rows, D[k], now), D[k]);
+  }
+  return f;
+}
+function volSpike(data, now) {
+  const m = closedRows(data?.minor, H, now);
+  if (m.length < 26) return null;
+  const last = m.at(-1), prev = m.slice(-25, -1), q = (r) => r[6] || r[5] * r[4];
+  const avg = prev.reduce((a, r) => a + q(r), 0) / prev.length;
+  return avg > 0 ? { ratio: q(last) / avg, move: last[4] / last[1] - 1, price: last[4], at: last[0] } : null;
+}
+async function flowTick(env, config, dataMap, load, getJ2, send2, setConfig, now) {
+  const hour = Math.floor(now / H);
+  if (+config.flow_hour === hour) return 0;
+  await setConfig(env, "flow_hour", String(hour));
+  const { results } = await env.DB.prepare("SELECT endpoint, keys, channels FROM cripto_subs").all();
+  // Interés abierto de todos los futuros USDT de Bitget, guardado cada hora para comparar.
+  let oi = {};
+  try {
+    const t = await getJ2(VERCEL + "bitget-tickers");
+    for (const x of t.data || []) { const v = Number(x.holdingAmount) * Number(x.markPrice || x.lastPr); if (v > 0) oi[x.symbol] = v; }
+  } catch {}
+  const snaps = parse(config.flow_oi, []).filter((s) => now - s.at < 5 * H);
+  const prev = snaps.filter((s) => now - s.at >= 40 * 6e4).at(-1);
+  if (Object.keys(oi).length) { snaps.push({ at: now, m: oi }); await setConfig(env, "flow_oi", JSON.stringify(snaps.slice(-5))); }
+  const mineSyms = new Set();
+  for (const s of results) for (const x of mineOf(s)) if (/^[A-Z0-9]{1,15}$/.test(x.sym)) mineSyms.add(x.sym + "USDT");
+  const datas = new Map(dataMap);
+  for (const sym of mineSyms) if (!datas.has(sym)) { try { datas.set(sym, await load(sym)); } catch {} }
+  let sent = 0;
+  // 1) Movimientos bruscos: volumen de la hora muy por encima del promedio y suba fuerte del interés abierto.
+  const quiet = Object.fromEntries(Object.entries(parse(config.flow_sent, {})).filter(([, t]) => t > now));
+  const day = new Date(now).toISOString().slice(0, 10), count = parse(config.flow_day, {});
+  const hits = [];
+  for (const [sym, data] of datas) {
+    if (quiet[sym]) continue;
+    const v = volSpike(data, now), o0 = prev?.m?.[sym], o1 = oi[sym];
+    if (!v || !o0 || !o1) continue;
+    const doi = o1 / o0 - 1, mine = mineSyms.has(sym);
+    if ((v.ratio >= FLOW.volTop && doi >= FLOW.oiTop) || (mine && v.ratio >= FLOW.volMine && doi >= FLOW.oiMine)) hits.push({ sym, v, doi, mine, w: v.ratio * doi + (mine ? 100 : 0) });
+  }
+  hits.sort((a, b) => b.w - a.w);
+  let left = FLOW.maxDay - (count.day === day ? count.n : 0);
+  for (const x of hits) {
+    if (left <= 0) break;
+    left--; quiet[x.sym] = now + FLOW.quiet;
+    const dir = x.v.move >= 0 ? "subi\xF3" : "baj\xF3";
+    const msg = {
+      title: `\u{1F6A8} Movimiento brusco \xB7 ${x.sym}`,
+      body: `Volumen de la \xFAltima hora ${x.v.ratio.toFixed(1).replace(".", ",")} veces el promedio y el inter\xE9s abierto ${pct(x.doi)} en 1 h. El precio ${dir} ${pct(Math.abs(x.v.move)).slice(1)} en la hora (${num(x.v.price)}). Puede venir un movimiento fuerte${x.mine ? ": est\xE1 en tus monedas, revis\xE1 tu stop" : ""}.`,
+      url: "./?" + new URLSearchParams({ par: x.sym, mercado: MARKET }) + "#trading-latino", priority: true
+    };
+    for (const s of results) if (onFlow(s) && (await send2(env, config, s, msg)) === "ok") sent++;
+  }
+  await setConfig(env, "flow_sent", JSON.stringify(quiet));
+  await setConfig(env, "flow_day", JSON.stringify({ day, n: FLOW.maxDay - left }));
+  // 2) Mis monedas: lectura de la próxima hora; avisa si es fuerte o va contra la posición marcada.
+  const reads = {};
+  for (const sym of mineSyms) {
+    const data = datas.get(sym);
+    if (!data) continue;
+    try { reads[sym] = Monedas.read(await framesFor(data, sym, getJ2, now)); } catch {}
+  }
+  for (const s of results) for (const x of mineOf(s)) {
+    const r = reads[x.sym + "USDT"], pos = Math.sign(+x.pos || 0);
+    if (!r) continue;
+    const against = pos && r.level * pos < 0;
+    if (!against && Math.abs(r.level) < 2) continue;
+    const L = Monedas.LEVELS.find((l) => l.id === r.level), arrow = (k) => { const p = r.parts[k]; return !p ? "\u2014" : p.s >= 0.35 ? "\u25B2" : p.s <= -0.35 ? "\u25BC" : "\u25C6"; };
+    const msg = {
+      title: `${x.sym} \xB7 ${L.name} (pr\xF3xima hora)${against ? " \xB7 en contra de tu " + (pos > 0 ? "long" : "short") : ""}`,
+      body: `Precio ${num(r.price)}. 1 h ${arrow("1h")} \xB7 4 h ${arrow("4h")} \xB7 Diario ${arrow("1d")} \xB7 Semanal ${arrow("1w")}. Rango probable ${num(+(r.price - r.atr).toPrecision(6))} a ${num(+(r.price + r.atr).toPrecision(6))}.${against ? " Revis\xE1 tu stop." : ""} Lectura orientativa.`,
+      url: "./#monedas", priority: !!against
+    };
+    if ((await send2(env, config, s, msg)) === "ok") sent++;
+  }
+  return sent;
 }
 
 // worker.js
@@ -1593,7 +1773,7 @@ async function api(req, env) {
         JSON.stringify(fired),
         b.rsi ? 1 : 0,
         (/* @__PURE__ */ new Date()).toISOString(),
-        b.channels && typeof b.channels === "object" ? JSON.stringify({ latino: b.channels.latino !== false, bitlobo: !!b.channels.bitlobo, estrategias: !!b.channels.estrategias }) : null
+        b.channels && typeof b.channels === "object" ? JSON.stringify({ latino: b.channels.latino !== false, bitlobo: !!b.channels.bitlobo, estrategias: !!b.channels.estrategias, flujo: b.channels.flujo !== false, monedas: (Array.isArray(b.channels.monedas) ? b.channels.monedas : []).slice(0, 20).map((x) => ({ sym: String(x?.sym || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 15), pos: Math.sign(+x?.pos || 0) })).filter((x) => x.sym) }) : null
       ).run();
       return json({ fired });
     }

@@ -8,7 +8,10 @@
   const getJ=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
   let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!S||!Array.isArray(S.list))S={list:[]};
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+  // La lista y las posiciones van al servidor (con los canales) para que avise aunque la app esté cerrada.
+  const toServer=()=>{const a=window.alertasApp;if(!a)return;a.S.ch=a.S.ch||{};const m=S.list.map(({sym,pos})=>({sym,pos:pos||0}));
+    if(JSON.stringify(a.S.ch.monedas)!==JSON.stringify(m)){a.S.ch.monedas=m;a.save()}};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};toServer()};
   const cache={},busy={};
 
   // 1 h y 4 h de futuros de Bitget (lo que operás); diario y semanal de Binance por tener más historia.
@@ -37,10 +40,12 @@
     const key=r.until+':'+r.level;
     if((Math.abs(r.level)===2||against)&&item.last!==key){
       item.last=key;save();
-      if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+      // Con avisos del servidor activos, avisa el servidor; si no, avisa la app abierta.
+      const pushOn=navigator.serviceWorker?.getRegistration().then(g=>g?.pushManager?.getSubscription()).catch(()=>null);
+      Promise.resolve(pushOn).then(sub=>{if(sub||typeof Notification==='undefined'||Notification.permission!=='granted')return;
         const body=`${L.name} para la hora hasta las ${hhmm(r.until)}. Precio ${num(r.price)}.${against?' Va en contra de tu '+(item.pos>0?'long':'short')+'.':''}`;
         navigator.serviceWorker?.getRegistration().then(g=>g?g.showNotification(item.sym+' · '+L.name,{body,icon:'icon-192.png',tag:'mon-'+item.sym}):new Notification(item.sym+' · '+L.name,{body})).catch(()=>{});
-      }
+      });
     }
   }
 
@@ -94,6 +99,9 @@
     $('mnList').addEventListener('change',e=>{const s=e.target.dataset.mpos;if(!s)return;const it=S.list.find(x=>x.sym===s);if(it){it.pos=+e.target.value;it.last='';save();paint()}});
     $('mnList').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.mdel;if(!s)return;S.list=S.list.filter(x=>x.sym!==s);save();paint()});
     $('mnRefresh').onclick=()=>refresh(true);
+    const fl=$('mnFlujo'),a=window.alertasApp;
+    if(fl&&a){fl.checked=a.S.ch?.flujo!==false;fl.onchange=()=>{a.S.ch=a.S.ch||{};a.S.ch.flujo=fl.checked;a.save()}}
+    toServer();
     document.addEventListener('alertas-tab',()=>{if(!$('monedas').hidden)refresh(false)});
     setInterval(()=>refresh(false),60000);
     paint();refresh(false);
