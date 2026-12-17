@@ -123,7 +123,7 @@
 
   // ---------- Pantalla ----------
   const metrics=r=>!r?'<p class="note">Sin datos todavía.</p>':`<div class="cs-m">
-    <div><span>Acierto</span><b class="${r.rate>=50?'u':'d'}">${r.rate==null?'—':r.rate.toFixed(0)+' %'}</b><small>${r.wins}/${r.total} cerradas</small></div>
+    <div><span>Acierto</span><b>${r.rate==null?'—':r.rate.toFixed(0)+' %'}</b><small>${r.wins}/${r.total} cerradas</small></div>
     <div><span>Cuenta de 100 USDT</span><b class="${r.final>=100?'u':'d'}">${r.final.toFixed(2)}</b><small>${r.pnl>=0?'+':''}${r.pnl.toFixed(1)} %</small></div>
     <div><span>Peor caída</span><b>${r.dd.toFixed(1)} %</b><small>desde ${Number.isFinite(r.from)?day(r.from):'—'}</small></div></div>`;
   const sw=(key,on,label='Avisos')=>`<label class="cs-sw"><input type="checkbox" data-ch="${esc(key)}" ${on?'checked':''}> ${label}</label>`;
