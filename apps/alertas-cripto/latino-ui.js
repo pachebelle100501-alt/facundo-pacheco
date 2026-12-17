@@ -145,6 +145,18 @@
     status.textContent='Presioná Analizar para consultar el par.';
   });
   form.addEventListener('submit',e=>{e.preventDefault();analyze();});
+  // Pestaña Suelos: se agrega acá para no tocar index.html; el contenido lo arma suelos-ui.js.
+  if(!document.getElementById('tabSuelos')){
+    const b=document.createElement('button');
+    b.type='button';b.id='tabSuelos';b.textContent='Suelos';b.tabIndex=-1;
+    b.setAttribute('role','tab');b.setAttribute('aria-controls','suelos');b.setAttribute('aria-selected','false');
+    document.querySelector('.app-tabs').append(b);
+    const s=document.createElement('section');
+    s.className='band';s.id='suelos';s.hidden=true;
+    s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby','tabSuelos');
+    document.getElementById('estrategias').after(s);
+    const js=document.createElement('script');js.src='./suelos-ui.js';document.body.append(js);
+  }
   const tabs=Array.from(document.querySelectorAll('.app-tabs [role=tab]'));
   function selectTab() {
     const active=Math.max(0,['#alertas','#monedas','#trading-latino','#bitlobo','#canales','#estrategias','#suelos'].indexOf(location.hash==='#latino'?'#trading-latino':location.hash));

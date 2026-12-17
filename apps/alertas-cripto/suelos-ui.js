@@ -1,10 +1,40 @@
 // Pestaña Suelos: ranking semanal de altcoins cerca del suelo con precio en vivo de Binance.
 // El ranking lo genera cada domingo automatizaciones/suelo-altcoins/actualizar.py y se lee del repo público.
+// latino-ui.js agrega la pestaña y la sección vacía; acá se arma el contenido (así index.html no cambia).
 (async()=>{
   const URL_DATOS='https://raw.githubusercontent.com/pachebelle100501-alt/facundo-pacheco/claude/beautiful-wozniak-gpmvda/apps/alertas-cripto/suelos-data.json';
   const $=id=>document.getElementById(id);
+  const sec=$('suelos');
+  if(!sec)return;
+  const css=document.createElement('style');
+  css.textContent=`#suelos .sl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+#slFiltros{display:flex;flex-wrap:wrap;gap:6px}
+#slFiltros button[aria-pressed=true]{border-color:var(--up);color:var(--up)}
+#suelos .sl-busca{flex:1 1 160px}
+#suelos .tabla{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+#suelos table{border-spacing:0;font-size:14px;text-align:left;font-variant-numeric:tabular-nums;width:100%}
+#suelos td,#suelos th{padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:top}
+#suelos tbody th{position:sticky;left:0;background:#192a22;z-index:1}
+#suelos thead th{position:sticky;top:0;background:#22392e;z-index:2}
+#suelos thead th:first-child{left:0;z-index:3}
+#suelos small{display:block;font-size:12px;color:var(--mut)}
+#suelos .sl-rompio small{color:var(--dn)}
+.sl-p.ok{color:var(--up)}.sl-p.min{color:var(--hot)}.sl-p.mid{color:var(--ink)}
+`;
+  document.head.append(css);
+  sec.innerHTML=`    <h2 style="margin:0">Altcoins cerca del suelo</h2>
+    <p class="note" id="slMercado"></p>
+    <p class="note" id="slStatus" role="status"></p>
+    <div class="sl-bar"><div id="slFiltros" role="group" aria-label="Filtrar ranking"><button type="button" data-f="50" aria-pressed="true">Top 50</button><button type="button" data-f="80" aria-pressed="false">51–80</button><button type="button" data-f="hecho" aria-pressed="false">Suelo hecho</button><button type="button" data-f="todas" aria-pressed="false">Todas</button></div>
+      <label class="sl-busca">Buscar moneda<input id="slBusca" maxlength="20" placeholder="SOL" autocapitalize="characters" autocomplete="off"></label></div>
+    <div class="tabla" id="slList"></div>
+    <details class="panel"><summary>Cómo se calcula</summary><div class="inside">
+      <p class="note"><b>Probabilidad</b>: chance de que la moneda ya haya hecho su suelo o esté a menos de 20 % de hacerlo, en los próximos 12 meses. Es decir, que no pierda su mínimo de 12 meses o que no caiga más de 20 % desde el precio del cierre semanal. Está calibrada con lo que pasó en los mercados bajistas de 2018 y 2022 (unas 9.000 situaciones de moneda y fecha).</p>
+      <p class="note"><b>Suelo hecho</b>: rebotó 30 % o más desde un mínimo de hace más de 90 días. En 2022, ese mínimo se sostuvo un 63–68 % de las veces, aunque puede haber retrocesos fuertes en el camino. <b>En mínimos</b>: está a menos de 15 % de su mínimo de 12 meses. Lo más probable es que marque uno algo más bajo, pero entre un 33 y un 40 % no cayó más de 20 %. Más caída desde el ATH no dio más seguridad.</p>
+      <p class="note">Se descuentan 5 puntos a las monedas con menos de 3 M USD de volumen diario y 10 a las de menos de 1 M, porque la base histórica no incluye las monedas deslistadas. El mercado manda: si BTC cierra una semana bajo su mínimo de 12 meses, todas las probabilidades bajan. Datos de Binance spot. No es una recomendación de inversión.</p>
+    </div></details>
+`;
   const box=$('slList'),status=$('slStatus');
-  if(!box)return;
   let D;
   try{const r=await fetch(URL_DATOS,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);D=await r.json()}
   catch(e){status.textContent='No se pudo cargar el ranking semanal. Probá de nuevo en unos minutos.';return}
