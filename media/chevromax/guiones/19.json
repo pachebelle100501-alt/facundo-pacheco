@@ -1,0 +1,429 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_19.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Así se retira un 0km en cuota 3",
+   "locucion": "[misterio] Te explico cómo se retira un cero kilómetro... en la cuota tres.",
+   "segundos": 6.444,
+   "clips": [
+    {
+     "src": "c132358.mp4",
+     "desde": 0,
+     "blur": true
+    },
+    {
+     "src": "c132358.mp4",
+     "desde": 3,
+     "blur": true
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Pagás tu cuota mensual",
+   "locucion": "[calma] Entrás al plan y pagás tu cuota todos los meses.",
+   "segundos": 4.164,
+   "clips": [
+    {
+     "src": "c132358.mp4",
+     "desde": 6,
+     "blur": true
+    },
+    {
+     "src": "c160614.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega asegurada en cuota 3, 6 o 9",
+   "locucion": "[entusiasmo] Con la entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 4.02,
+   "clips": [
+    {
+     "src": "c160632.mp4",
+     "desde": 3
+    },
+    {
+     "src": "c160606.mp4",
+     "desde": 2
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Retirás tu Chevrolet 0km",
+   "locucion": "[sorpresa] Y te llevás la llave de tu Chevrolet cero kilómetro.",
+   "segundos": 3.732,
+   "clips": [
+    {
+     "src": "c161224.mp4",
+     "desde": 2
+    },
+    {
+     "src": "c161252.mp4",
+     "desde": 5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá con $1.000.000: link en la bio",
+   "locucion": "[urgente] Reservá con un millón hasta el veinticuatro. Link en la bio.",
+   "segundos": 5.004,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 6
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 0
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Te",
+   "i": 0.104,
+   "f": 0.254,
+   "escena": 0
+  },
+  {
+   "p": "explico",
+   "i": 0.254,
+   "f": 0.743,
+   "escena": 0
+  },
+  {
+   "p": "cómo",
+   "i": 0.824,
+   "f": 1.042,
+   "escena": 0
+  },
+  {
+   "p": "se",
+   "i": 1.055,
+   "f": 1.191,
+   "escena": 0
+  },
+  {
+   "p": "retira",
+   "i": 1.232,
+   "f": 1.612,
+   "escena": 0
+  },
+  {
+   "p": "un",
+   "i": 1.64,
+   "f": 1.762,
+   "escena": 0
+  },
+  {
+   "p": "cero",
+   "i": 1.776,
+   "f": 2.047,
+   "escena": 0
+  },
+  {
+   "p": "kilómetro",
+   "i": 2.129,
+   "f": 2.713,
+   "escena": 0
+  },
+  {
+   "p": "en",
+   "i": 3.967,
+   "f": 4.09,
+   "escena": 0
+  },
+  {
+   "p": "la",
+   "i": 4.09,
+   "f": 4.212,
+   "escena": 0
+  },
+  {
+   "p": "cuota",
+   "i": 4.293,
+   "f": 4.551,
+   "escena": 0
+  },
+  {
+   "p": "tres",
+   "i": 4.606,
+   "f": 5.0,
+   "escena": 0
+  },
+  {
+   "p": "Entrás",
+   "i": 6.546,
+   "f": 6.963,
+   "escena": 1
+  },
+  {
+   "p": "al",
+   "i": 6.963,
+   "f": 7.054,
+   "escena": 1
+  },
+  {
+   "p": "plan",
+   "i": 7.145,
+   "f": 7.314,
+   "escena": 1
+  },
+  {
+   "p": "y",
+   "i": 7.34,
+   "f": 7.392,
+   "escena": 1
+  },
+  {
+   "p": "pagás",
+   "i": 7.471,
+   "f": 7.744,
+   "escena": 1
+  },
+  {
+   "p": "tu",
+   "i": 7.835,
+   "f": 7.9,
+   "escena": 1
+  },
+  {
+   "p": "cuota",
+   "i": 7.978,
+   "f": 8.265,
+   "escena": 1
+  },
+  {
+   "p": "todos",
+   "i": 8.343,
+   "f": 8.512,
+   "escena": 1
+  },
+  {
+   "p": "los",
+   "i": 8.551,
+   "f": 8.642,
+   "escena": 1
+  },
+  {
+   "p": "meses",
+   "i": 8.681,
+   "f": 9.215,
+   "escena": 1
+  },
+  {
+   "p": "Con",
+   "i": 10.701,
+   "f": 10.843,
+   "escena": 2
+  },
+  {
+   "p": "la",
+   "i": 10.854,
+   "f": 10.93,
+   "escena": 2
+  },
+  {
+   "p": "entrega",
+   "i": 10.93,
+   "f": 11.278,
+   "escena": 2
+  },
+  {
+   "p": "asegurada",
+   "i": 11.278,
+   "f": 11.756,
+   "escena": 2
+  },
+  {
+   "p": "en",
+   "i": 11.767,
+   "f": 11.788,
+   "escena": 2
+  },
+  {
+   "p": "la",
+   "i": 11.788,
+   "f": 11.886,
+   "escena": 2
+  },
+  {
+   "p": "cuota",
+   "i": 11.941,
+   "f": 12.158,
+   "escena": 2
+  },
+  {
+   "p": "tres",
+   "i": 12.212,
+   "f": 12.495,
+   "escena": 2
+  },
+  {
+   "p": "seis",
+   "i": 12.723,
+   "f": 13.017,
+   "escena": 2
+  },
+  {
+   "p": "o",
+   "i": 13.038,
+   "f": 13.071,
+   "escena": 2
+  },
+  {
+   "p": "nueve",
+   "i": 13.104,
+   "f": 13.397,
+   "escena": 2
+  },
+  {
+   "p": "Y",
+   "i": 14.723,
+   "f": 14.826,
+   "escena": 3
+  },
+  {
+   "p": "te",
+   "i": 14.871,
+   "f": 14.939,
+   "escena": 3
+  },
+  {
+   "p": "llevás",
+   "i": 14.951,
+   "f": 15.235,
+   "escena": 3
+  },
+  {
+   "p": "la",
+   "i": 15.269,
+   "f": 15.394,
+   "escena": 3
+  },
+  {
+   "p": "llave",
+   "i": 15.405,
+   "f": 15.633,
+   "escena": 3
+  },
+  {
+   "p": "de",
+   "i": 15.667,
+   "f": 15.701,
+   "escena": 3
+  },
+  {
+   "p": "tu",
+   "i": 15.758,
+   "f": 15.826,
+   "escena": 3
+  },
+  {
+   "p": "Chevrolet",
+   "i": 15.883,
+   "f": 16.258,
+   "escena": 3
+  },
+  {
+   "p": "cero",
+   "i": 16.28,
+   "f": 16.53,
+   "escena": 3
+  },
+  {
+   "p": "kilómetro",
+   "i": 16.598,
+   "f": 17.076,
+   "escena": 3
+  },
+  {
+   "p": "Reservá",
+   "i": 18.451,
+   "f": 18.851,
+   "escena": 4
+  },
+  {
+   "p": "con",
+   "i": 18.912,
+   "f": 19.004,
+   "escena": 4
+  },
+  {
+   "p": "un",
+   "i": 19.025,
+   "f": 19.086,
+   "escena": 4
+  },
+  {
+   "p": "millón",
+   "i": 19.107,
+   "f": 19.383,
+   "escena": 4
+  },
+  {
+   "p": "hasta",
+   "i": 19.394,
+   "f": 19.558,
+   "escena": 4
+  },
+  {
+   "p": "el",
+   "i": 19.558,
+   "f": 19.609,
+   "escena": 4
+  },
+  {
+   "p": "veinticuatro",
+   "i": 19.629,
+   "f": 20.152,
+   "escena": 4
+  },
+  {
+   "p": "Link",
+   "i": 21.168,
+   "f": 21.413,
+   "escena": 4
+  },
+  {
+   "p": "en",
+   "i": 21.413,
+   "f": 21.475,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 21.475,
+   "f": 21.567,
+   "escena": 4
+  },
+  {
+   "p": "bio",
+   "i": 21.598,
+   "f": 21.772,
+   "escena": 4
+  }
+ ]
+}

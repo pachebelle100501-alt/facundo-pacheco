@@ -1,0 +1,368 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_22.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "S10 0km $18.238.893",
+   "locucion": "[sorpresa] S diez cero kilómetro... dieciocho millones doscientos treinta y ocho mil.",
+   "segundos": 6.012,
+   "clips": [
+    {
+     "src": "c161019.mp4",
+     "desde": 2
+    },
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega asegurada en cuota 3, 6 o 9",
+   "locucion": "[entusiasmo] Con entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 3.924,
+   "clips": [
+    {
+     "src": "c160614.mp4",
+     "desde": 1.5
+    },
+    {
+     "src": "c160632.mp4",
+     "desde": 7
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Libre cambio de modelo",
+   "locucion": "[complice] Y si querés otro Chevrolet, cambiás de modelo.",
+   "segundos": 3.78,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c161224.mp4",
+     "desde": 3
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá con $1.000.000 hasta el 24/12",
+   "locucion": "[urgente] Reservala con un millón. Solo hasta el veinticuatro.",
+   "segundos": 4.38,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 12
+    },
+    {
+     "src": "c160648.mp4",
+     "desde": 1.5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Comentá S10",
+   "locucion": "[entusiasmo] Comentá S diez y te pasamos la info.",
+   "segundos": 3.156,
+   "clips": [
+    {
+     "src": "c161252.mp4",
+     "desde": 5
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "S",
+   "i": 0.095,
+   "f": 0.345,
+   "escena": 0
+  },
+  {
+   "p": "diez",
+   "i": 0.38,
+   "f": 0.561,
+   "escena": 0
+  },
+  {
+   "p": "cero",
+   "i": 0.561,
+   "f": 0.845,
+   "escena": 0
+  },
+  {
+   "p": "kilómetro",
+   "i": 0.914,
+   "f": 1.38,
+   "escena": 0
+  },
+  {
+   "p": "dieciocho",
+   "i": 2.471,
+   "f": 3.028,
+   "escena": 0
+  },
+  {
+   "p": "millones",
+   "i": 3.051,
+   "f": 3.426,
+   "escena": 0
+  },
+  {
+   "p": "doscientos",
+   "i": 3.426,
+   "f": 3.903,
+   "escena": 0
+  },
+  {
+   "p": "treinta",
+   "i": 3.971,
+   "f": 4.233,
+   "escena": 0
+  },
+  {
+   "p": "y",
+   "i": 4.256,
+   "f": 4.29,
+   "escena": 0
+  },
+  {
+   "p": "ocho",
+   "i": 4.301,
+   "f": 4.494,
+   "escena": 0
+  },
+  {
+   "p": "mil",
+   "i": 4.517,
+   "f": 4.767,
+   "escena": 0
+  },
+  {
+   "p": "Con",
+   "i": 6.105,
+   "f": 6.258,
+   "escena": 1
+  },
+  {
+   "p": "entrega",
+   "i": 6.258,
+   "f": 6.616,
+   "escena": 1
+  },
+  {
+   "p": "asegurada",
+   "i": 6.616,
+   "f": 7.095,
+   "escena": 1
+  },
+  {
+   "p": "en",
+   "i": 7.095,
+   "f": 7.127,
+   "escena": 1
+  },
+  {
+   "p": "la",
+   "i": 7.127,
+   "f": 7.225,
+   "escena": 1
+  },
+  {
+   "p": "cuota",
+   "i": 7.279,
+   "f": 7.497,
+   "escena": 1
+  },
+  {
+   "p": "tres",
+   "i": 7.551,
+   "f": 7.823,
+   "escena": 1
+  },
+  {
+   "p": "seis",
+   "i": 8.019,
+   "f": 8.312,
+   "escena": 1
+  },
+  {
+   "p": "o",
+   "i": 8.334,
+   "f": 8.366,
+   "escena": 1
+  },
+  {
+   "p": "nueve",
+   "i": 8.399,
+   "f": 8.692,
+   "escena": 1
+  },
+  {
+   "p": "Y",
+   "i": 10.035,
+   "f": 10.145,
+   "escena": 2
+  },
+  {
+   "p": "si",
+   "i": 10.158,
+   "f": 10.268,
+   "escena": 2
+  },
+  {
+   "p": "querés",
+   "i": 10.329,
+   "f": 10.611,
+   "escena": 2
+  },
+  {
+   "p": "otro",
+   "i": 10.623,
+   "f": 10.807,
+   "escena": 2
+  },
+  {
+   "p": "Chevrolet",
+   "i": 10.856,
+   "f": 11.359,
+   "escena": 2
+  },
+  {
+   "p": "cambiás",
+   "i": 11.567,
+   "f": 11.873,
+   "escena": 2
+  },
+  {
+   "p": "de",
+   "i": 11.898,
+   "f": 11.959,
+   "escena": 2
+  },
+  {
+   "p": "modelo",
+   "i": 11.984,
+   "f": 12.376,
+   "escena": 2
+  },
+  {
+   "p": "Reservala",
+   "i": 13.807,
+   "f": 14.289,
+   "escena": 3
+  },
+  {
+   "p": "con",
+   "i": 14.34,
+   "f": 14.432,
+   "escena": 3
+  },
+  {
+   "p": "un",
+   "i": 14.452,
+   "f": 14.514,
+   "escena": 3
+  },
+  {
+   "p": "millón",
+   "i": 14.524,
+   "f": 14.862,
+   "escena": 3
+  },
+  {
+   "p": "Solo",
+   "i": 15.823,
+   "f": 16.11,
+   "escena": 3
+  },
+  {
+   "p": "hasta",
+   "i": 16.12,
+   "f": 16.305,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 16.305,
+   "f": 16.356,
+   "escena": 3
+  },
+  {
+   "p": "veinticuatro",
+   "i": 16.376,
+   "f": 16.909,
+   "escena": 3
+  },
+  {
+   "p": "Comentá",
+   "i": 18.189,
+   "f": 18.592,
+   "escena": 4
+  },
+  {
+   "p": "S",
+   "i": 18.635,
+   "f": 18.787,
+   "escena": 4
+  },
+  {
+   "p": "diez",
+   "i": 18.82,
+   "f": 19.059,
+   "escena": 4
+  },
+  {
+   "p": "y",
+   "i": 19.103,
+   "f": 19.168,
+   "escena": 4
+  },
+  {
+   "p": "te",
+   "i": 19.211,
+   "f": 19.266,
+   "escena": 4
+  },
+  {
+   "p": "pasamos",
+   "i": 19.309,
+   "f": 19.581,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 19.613,
+   "f": 19.689,
+   "escena": 4
+  },
+  {
+   "p": "info",
+   "i": 19.733,
+   "f": 20.005,
+   "escena": 4
+  }
+ ]
+}

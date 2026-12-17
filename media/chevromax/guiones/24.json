@@ -1,0 +1,350 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_24.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Último día: tu 0km para estas fiestas",
+   "locucion": "[entusiasmo] Último día para reservar tu cero kilómetro para estas fiestas.",
+   "segundos": 4.14,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 4
+    },
+    {
+     "src": "c162200.mp4",
+     "desde": 10
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá con $1.000.000 solo hoy",
+   "locucion": "[urgente] Reservá con un millón. Solo hoy.",
+   "segundos": 4.284,
+   "clips": [
+    {
+     "src": "c160606.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c160632.mp4",
+     "desde": 4
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega asegurada en cuota 3, 6 o 9",
+   "locucion": "[entusiasmo] Con entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 3.924,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 0.5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Felices fiestas: Chevromax Rosario",
+   "locucion": "[calma] Felices fiestas te desea todo el equipo de Chevromax Rosario.",
+   "segundos": 4.932,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 13
+    },
+    {
+     "src": "c161224.mp4",
+     "desde": 4
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Link en la bio",
+   "locucion": "[urgente] Link en la bio. Hasta hoy.",
+   "segundos": 4.284,
+   "clips": [
+    {
+     "src": "c161252.mp4",
+     "desde": 4
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Último",
+   "i": 0.093,
+   "f": 0.43,
+   "escena": 0
+  },
+  {
+   "p": "día",
+   "i": 0.463,
+   "f": 0.637,
+   "escena": 0
+  },
+  {
+   "p": "para",
+   "i": 0.691,
+   "f": 0.822,
+   "escena": 0
+  },
+  {
+   "p": "reservar",
+   "i": 0.843,
+   "f": 1.191,
+   "escena": 0
+  },
+  {
+   "p": "tu",
+   "i": 1.267,
+   "f": 1.333,
+   "escena": 0
+  },
+  {
+   "p": "cero",
+   "i": 1.354,
+   "f": 1.55,
+   "escena": 0
+  },
+  {
+   "p": "kilómetro",
+   "i": 1.615,
+   "f": 2.006,
+   "escena": 0
+  },
+  {
+   "p": "para",
+   "i": 2.072,
+   "f": 2.191,
+   "escena": 0
+  },
+  {
+   "p": "estas",
+   "i": 2.202,
+   "f": 2.398,
+   "escena": 0
+  },
+  {
+   "p": "fiestas",
+   "i": 2.43,
+   "f": 2.92,
+   "escena": 0
+  },
+  {
+   "p": "Reservá",
+   "i": 4.231,
+   "f": 4.62,
+   "escena": 1
+  },
+  {
+   "p": "con",
+   "i": 4.682,
+   "f": 4.784,
+   "escena": 1
+  },
+  {
+   "p": "un",
+   "i": 4.805,
+   "f": 4.876,
+   "escena": 1
+  },
+  {
+   "p": "millón",
+   "i": 4.887,
+   "f": 5.225,
+   "escena": 1
+  },
+  {
+   "p": "Solo",
+   "i": 6.228,
+   "f": 6.463,
+   "escena": 1
+  },
+  {
+   "p": "hoy",
+   "i": 6.504,
+   "f": 6.648,
+   "escena": 1
+  },
+  {
+   "p": "Con",
+   "i": 8.517,
+   "f": 8.67,
+   "escena": 2
+  },
+  {
+   "p": "entrega",
+   "i": 8.67,
+   "f": 9.028,
+   "escena": 2
+  },
+  {
+   "p": "asegurada",
+   "i": 9.028,
+   "f": 9.507,
+   "escena": 2
+  },
+  {
+   "p": "en",
+   "i": 9.507,
+   "f": 9.539,
+   "escena": 2
+  },
+  {
+   "p": "la",
+   "i": 9.539,
+   "f": 9.637,
+   "escena": 2
+  },
+  {
+   "p": "cuota",
+   "i": 9.691,
+   "f": 9.909,
+   "escena": 2
+  },
+  {
+   "p": "tres",
+   "i": 9.963,
+   "f": 10.235,
+   "escena": 2
+  },
+  {
+   "p": "seis",
+   "i": 10.431,
+   "f": 10.724,
+   "escena": 2
+  },
+  {
+   "p": "o",
+   "i": 10.746,
+   "f": 10.778,
+   "escena": 2
+  },
+  {
+   "p": "nueve",
+   "i": 10.811,
+   "f": 11.104,
+   "escena": 2
+  },
+  {
+   "p": "Felices",
+   "i": 12.45,
+   "f": 13.036,
+   "escena": 3
+  },
+  {
+   "p": "fiestas",
+   "i": 13.049,
+   "f": 13.466,
+   "escena": 3
+  },
+  {
+   "p": "te",
+   "i": 13.518,
+   "f": 13.583,
+   "escena": 3
+  },
+  {
+   "p": "desea",
+   "i": 13.635,
+   "f": 13.974,
+   "escena": 3
+  },
+  {
+   "p": "todo",
+   "i": 14.065,
+   "f": 14.26,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 14.26,
+   "f": 14.312,
+   "escena": 3
+  },
+  {
+   "p": "equipo",
+   "i": 14.338,
+   "f": 14.703,
+   "escena": 3
+  },
+  {
+   "p": "de",
+   "i": 14.742,
+   "f": 14.833,
+   "escena": 3
+  },
+  {
+   "p": "Chevromax",
+   "i": 14.872,
+   "f": 15.341,
+   "escena": 3
+  },
+  {
+   "p": "Rosario",
+   "i": 15.341,
+   "f": 15.875,
+   "escena": 3
+  },
+  {
+   "p": "Link",
+   "i": 17.376,
+   "f": 17.621,
+   "escena": 4
+  },
+  {
+   "p": "en",
+   "i": 17.621,
+   "f": 17.683,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 17.683,
+   "f": 17.775,
+   "escena": 4
+  },
+  {
+   "p": "bio",
+   "i": 17.806,
+   "f": 17.98,
+   "escena": 4
+  },
+  {
+   "p": "Hasta",
+   "i": 19.368,
+   "f": 19.572,
+   "escena": 4
+  },
+  {
+   "p": "hoy",
+   "i": 19.624,
+   "f": 19.777,
+   "escena": 4
+  }
+ ]
+}

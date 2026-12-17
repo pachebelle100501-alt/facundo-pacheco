@@ -1,0 +1,392 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_21.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "3 dudas que nos preguntan siempre",
+   "locucion": "[complice] Las tres dudas que nos preguntan siempre.",
+   "segundos": 3.516,
+   "clips": [
+    {
+     "src": "c161019.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "¿Cuándo lo retiro? Cuota 3, 6 o 9",
+   "locucion": "[serio] Uno. ¿Cuándo lo retiro? Con entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 8.436,
+   "clips": [
+    {
+     "src": "c160606.mp4",
+     "desde": 1
+    },
+    {
+     "src": "c160632.mp4",
+     "desde": 6
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "¿Puedo cambiar de modelo? Sí",
+   "locucion": "[entusiasmo] Dos. ¿Puedo cambiar de modelo? Sí, a toda la familia Chevrolet.",
+   "segundos": 7.068,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 2.5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "¿Cuánto para reservar? $1.000.000",
+   "locucion": "[sorpresa] Tres. ¿Cuánto necesito para reservar? Un millón, hasta el veinticuatro.",
+   "segundos": 7.452,
+   "clips": [
+    {
+     "src": "c161224.mp4",
+     "desde": 3
+    },
+    {
+     "src": "c161252.mp4",
+     "desde": 5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "¿Otra duda? Escribinos",
+   "locucion": "[entusiasmo] ¿Te quedó otra duda? Escribinos por mensaje.",
+   "segundos": 4.476,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 3
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Las",
+   "i": 0.099,
+   "f": 0.32,
+   "escena": 0
+  },
+  {
+   "p": "tres",
+   "i": 0.381,
+   "f": 0.552,
+   "escena": 0
+  },
+  {
+   "p": "dudas",
+   "i": 0.577,
+   "f": 0.945,
+   "escena": 0
+  },
+  {
+   "p": "que",
+   "i": 1.006,
+   "f": 1.079,
+   "escena": 0
+  },
+  {
+   "p": "nos",
+   "i": 1.104,
+   "f": 1.19,
+   "escena": 0
+  },
+  {
+   "p": "preguntan",
+   "i": 1.263,
+   "f": 1.704,
+   "escena": 0
+  },
+  {
+   "p": "siempre",
+   "i": 1.729,
+   "f": 2.158,
+   "escena": 0
+  },
+  {
+   "p": "Uno",
+   "i": 3.616,
+   "f": 3.929,
+   "escena": 1
+  },
+  {
+   "p": "Cuándo",
+   "i": 5.608,
+   "f": 5.896,
+   "escena": 1
+  },
+  {
+   "p": "lo",
+   "i": 5.933,
+   "f": 6.008,
+   "escena": 1
+  },
+  {
+   "p": "retiro",
+   "i": 6.033,
+   "f": 6.458,
+   "escena": 1
+  },
+  {
+   "p": "Con",
+   "i": 7.624,
+   "f": 7.799,
+   "escena": 1
+  },
+  {
+   "p": "entrega",
+   "i": 7.799,
+   "f": 8.212,
+   "escena": 1
+  },
+  {
+   "p": "asegurada",
+   "i": 8.212,
+   "f": 8.761,
+   "escena": 1
+  },
+  {
+   "p": "en",
+   "i": 8.761,
+   "f": 8.799,
+   "escena": 1
+  },
+  {
+   "p": "la",
+   "i": 8.799,
+   "f": 8.912,
+   "escena": 1
+  },
+  {
+   "p": "cuota",
+   "i": 8.974,
+   "f": 9.224,
+   "escena": 1
+  },
+  {
+   "p": "tres",
+   "i": 9.287,
+   "f": 9.599,
+   "escena": 1
+  },
+  {
+   "p": "seis",
+   "i": 9.824,
+   "f": 10.162,
+   "escena": 1
+  },
+  {
+   "p": "o",
+   "i": 10.187,
+   "f": 10.224,
+   "escena": 1
+  },
+  {
+   "p": "nueve",
+   "i": 10.261,
+   "f": 10.599,
+   "escena": 1
+  },
+  {
+   "p": "Dos",
+   "i": 12.049,
+   "f": 12.375,
+   "escena": 2
+  },
+  {
+   "p": "Puedo",
+   "i": 14.037,
+   "f": 14.255,
+   "escena": 2
+  },
+  {
+   "p": "cambiar",
+   "i": 14.309,
+   "f": 14.57,
+   "escena": 2
+  },
+  {
+   "p": "de",
+   "i": 14.603,
+   "f": 14.668,
+   "escena": 2
+  },
+  {
+   "p": "modelo",
+   "i": 14.69,
+   "f": 15.016,
+   "escena": 2
+  },
+  {
+   "p": "Sí",
+   "i": 16.053,
+   "f": 16.336,
+   "escena": 2
+  },
+  {
+   "p": "a",
+   "i": 16.51,
+   "f": 16.586,
+   "escena": 2
+  },
+  {
+   "p": "toda",
+   "i": 16.651,
+   "f": 16.814,
+   "escena": 2
+  },
+  {
+   "p": "la",
+   "i": 16.836,
+   "f": 16.901,
+   "escena": 2
+  },
+  {
+   "p": "familia",
+   "i": 16.912,
+   "f": 17.271,
+   "escena": 2
+  },
+  {
+   "p": "Chevrolet",
+   "i": 17.314,
+   "f": 17.771,
+   "escena": 2
+  },
+  {
+   "p": "Tres",
+   "i": 19.117,
+   "f": 19.48,
+   "escena": 3
+  },
+  {
+   "p": "Cuánto",
+   "i": 21.107,
+   "f": 21.414,
+   "escena": 3
+  },
+  {
+   "p": "necesito",
+   "i": 21.448,
+   "f": 21.88,
+   "escena": 3
+  },
+  {
+   "p": "para",
+   "i": 21.937,
+   "f": 22.085,
+   "escena": 3
+  },
+  {
+   "p": "reservar",
+   "i": 22.107,
+   "f": 22.539,
+   "escena": 3
+  },
+  {
+   "p": "Un",
+   "i": 23.651,
+   "f": 23.765,
+   "escena": 3
+  },
+  {
+   "p": "millón",
+   "i": 23.799,
+   "f": 24.186,
+   "escena": 3
+  },
+  {
+   "p": "hasta",
+   "i": 24.322,
+   "f": 24.549,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 24.549,
+   "f": 24.595,
+   "escena": 3
+  },
+  {
+   "p": "veinticuatro",
+   "i": 24.617,
+   "f": 25.197,
+   "escena": 3
+  },
+  {
+   "p": "Te",
+   "i": 26.565,
+   "f": 26.663,
+   "escena": 4
+  },
+  {
+   "p": "quedó",
+   "i": 26.718,
+   "f": 26.913,
+   "escena": 4
+  },
+  {
+   "p": "otra",
+   "i": 26.924,
+   "f": 27.163,
+   "escena": 4
+  },
+  {
+   "p": "duda",
+   "i": 27.196,
+   "f": 27.457,
+   "escena": 4
+  },
+  {
+   "p": "Escribinos",
+   "i": 28.561,
+   "f": 29.083,
+   "escena": 4
+  },
+  {
+   "p": "por",
+   "i": 29.137,
+   "f": 29.224,
+   "escena": 4
+  },
+  {
+   "p": "mensaje",
+   "i": 29.256,
+   "f": 29.713,
+   "escena": 4
+  }
+ ]
+}

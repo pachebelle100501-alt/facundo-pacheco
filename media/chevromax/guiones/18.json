@@ -1,0 +1,452 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_18.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Onix 0km $6.855.900",
+   "locucion": "[sorpresa] ¿Un Onix cero kilómetro por seis millones ochocientos cincuenta y cinco mil pesos?",
+   "segundos": 5.1,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega asegurada en cuota 3, 6 o 9",
+   "locucion": "[entusiasmo] Sí. Y con entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 6.06,
+   "clips": [
+    {
+     "src": "c160606.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c160632.mp4",
+     "desde": 2
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Libre cambio de modelo",
+   "locucion": "[complice] ¿Preferís una Tracker o una S diez? Cambiás de modelo sin drama.",
+   "segundos": 5.844,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 2.5
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Reservá con $1.000.000 hasta el 24/12",
+   "locucion": "[urgente] Reservá con un millón desde el link de la bio. Solo hasta el veinticuatro.",
+   "segundos": 5.124,
+   "clips": [
+    {
+     "src": "c161224.mp4",
+     "desde": 1
+    },
+    {
+     "src": "c162200.mp4",
+     "desde": 2
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Comentá ONIX",
+   "locucion": "[entusiasmo] Comentá ONIX y te pasamos toda la info.",
+   "segundos": 3.252,
+   "clips": [
+    {
+     "src": "c161252.mp4",
+     "desde": 3
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Un",
+   "i": 0.095,
+   "f": 0.255,
+   "escena": 0
+  },
+  {
+   "p": "Onix",
+   "i": 0.277,
+   "f": 0.516,
+   "escena": 0
+  },
+  {
+   "p": "cero",
+   "i": 0.516,
+   "f": 0.755,
+   "escena": 0
+  },
+  {
+   "p": "kilómetro",
+   "i": 0.823,
+   "f": 1.255,
+   "escena": 0
+  },
+  {
+   "p": "por",
+   "i": 1.311,
+   "f": 1.391,
+   "escena": 0
+  },
+  {
+   "p": "seis",
+   "i": 1.414,
+   "f": 1.584,
+   "escena": 0
+  },
+  {
+   "p": "millones",
+   "i": 1.618,
+   "f": 2.016,
+   "escena": 0
+  },
+  {
+   "p": "ochocientos",
+   "i": 2.027,
+   "f": 2.482,
+   "escena": 0
+  },
+  {
+   "p": "cincuenta",
+   "i": 2.482,
+   "f": 2.891,
+   "escena": 0
+  },
+  {
+   "p": "y",
+   "i": 2.902,
+   "f": 2.936,
+   "escena": 0
+  },
+  {
+   "p": "cinco",
+   "i": 2.948,
+   "f": 3.22,
+   "escena": 0
+  },
+  {
+   "p": "mil",
+   "i": 3.255,
+   "f": 3.38,
+   "escena": 0
+  },
+  {
+   "p": "pesos",
+   "i": 3.459,
+   "f": 3.857,
+   "escena": 0
+  },
+  {
+   "p": "Sí",
+   "i": 5.197,
+   "f": 5.414,
+   "escena": 1
+  },
+  {
+   "p": "Y",
+   "i": 7.185,
+   "f": 7.283,
+   "escena": 1
+  },
+  {
+   "p": "con",
+   "i": 7.338,
+   "f": 7.446,
+   "escena": 1
+  },
+  {
+   "p": "entrega",
+   "i": 7.446,
+   "f": 7.827,
+   "escena": 1
+  },
+  {
+   "p": "asegurada",
+   "i": 7.827,
+   "f": 8.316,
+   "escena": 1
+  },
+  {
+   "p": "en",
+   "i": 8.316,
+   "f": 8.338,
+   "escena": 1
+  },
+  {
+   "p": "la",
+   "i": 8.338,
+   "f": 8.435,
+   "escena": 1
+  },
+  {
+   "p": "cuota",
+   "i": 8.49,
+   "f": 8.707,
+   "escena": 1
+  },
+  {
+   "p": "tres",
+   "i": 8.762,
+   "f": 9.044,
+   "escena": 1
+  },
+  {
+   "p": "seis",
+   "i": 9.251,
+   "f": 9.555,
+   "escena": 1
+  },
+  {
+   "p": "o",
+   "i": 9.577,
+   "f": 9.609,
+   "escena": 1
+  },
+  {
+   "p": "nueve",
+   "i": 9.642,
+   "f": 9.935,
+   "escena": 1
+  },
+  {
+   "p": "Preferís",
+   "i": 11.259,
+   "f": 11.725,
+   "escena": 2
+  },
+  {
+   "p": "una",
+   "i": 11.761,
+   "f": 11.908,
+   "escena": 2
+  },
+  {
+   "p": "Tracker",
+   "i": 11.982,
+   "f": 12.313,
+   "escena": 2
+  },
+  {
+   "p": "o",
+   "i": 12.337,
+   "f": 12.362,
+   "escena": 2
+  },
+  {
+   "p": "una",
+   "i": 12.386,
+   "f": 12.558,
+   "escena": 2
+  },
+  {
+   "p": "S",
+   "i": 12.607,
+   "f": 12.766,
+   "escena": 2
+  },
+  {
+   "p": "diez",
+   "i": 12.803,
+   "f": 13.171,
+   "escena": 2
+  },
+  {
+   "p": "Cambiás",
+   "i": 14.307,
+   "f": 14.687,
+   "escena": 2
+  },
+  {
+   "p": "de",
+   "i": 14.711,
+   "f": 14.785,
+   "escena": 2
+  },
+  {
+   "p": "modelo",
+   "i": 14.809,
+   "f": 15.14,
+   "escena": 2
+  },
+  {
+   "p": "sin",
+   "i": 15.153,
+   "f": 15.312,
+   "escena": 2
+  },
+  {
+   "p": "drama",
+   "i": 15.361,
+   "f": 15.655,
+   "escena": 2
+  },
+  {
+   "p": "Reservá",
+   "i": 17.095,
+   "f": 17.515,
+   "escena": 3
+  },
+  {
+   "p": "con",
+   "i": 17.577,
+   "f": 17.679,
+   "escena": 3
+  },
+  {
+   "p": "un",
+   "i": 17.7,
+   "f": 17.761,
+   "escena": 3
+  },
+  {
+   "p": "millón",
+   "i": 17.771,
+   "f": 18.048,
+   "escena": 3
+  },
+  {
+   "p": "desde",
+   "i": 18.089,
+   "f": 18.263,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 18.263,
+   "f": 18.304,
+   "escena": 3
+  },
+  {
+   "p": "link",
+   "i": 18.314,
+   "f": 18.509,
+   "escena": 3
+  },
+  {
+   "p": "de",
+   "i": 18.529,
+   "f": 18.581,
+   "escena": 3
+  },
+  {
+   "p": "la",
+   "i": 18.601,
+   "f": 18.673,
+   "escena": 3
+  },
+  {
+   "p": "bio",
+   "i": 18.704,
+   "f": 18.867,
+   "escena": 3
+  },
+  {
+   "p": "Solo",
+   "i": 19.855,
+   "f": 20.142,
+   "escena": 3
+  },
+  {
+   "p": "hasta",
+   "i": 20.152,
+   "f": 20.337,
+   "escena": 3
+  },
+  {
+   "p": "el",
+   "i": 20.337,
+   "f": 20.388,
+   "escena": 3
+  },
+  {
+   "p": "veinticuatro",
+   "i": 20.408,
+   "f": 20.941,
+   "escena": 3
+  },
+  {
+   "p": "Comentá",
+   "i": 22.221,
+   "f": 22.602,
+   "escena": 4
+  },
+  {
+   "p": "ONIX",
+   "i": 22.656,
+   "f": 22.939,
+   "escena": 4
+  },
+  {
+   "p": "y",
+   "i": 22.971,
+   "f": 23.037,
+   "escena": 4
+  },
+  {
+   "p": "te",
+   "i": 23.08,
+   "f": 23.134,
+   "escena": 4
+  },
+  {
+   "p": "pasamos",
+   "i": 23.178,
+   "f": 23.504,
+   "escena": 4
+  },
+  {
+   "p": "toda",
+   "i": 23.569,
+   "f": 23.732,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 23.754,
+   "f": 23.808,
+   "escena": 4
+  },
+  {
+   "p": "info",
+   "i": 23.852,
+   "f": 24.124,
+   "escena": 4
+  }
+ ]
+}

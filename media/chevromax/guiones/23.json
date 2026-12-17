@@ -1,0 +1,430 @@
+{
+ "fps": 30,
+ "ancho": 1080,
+ "alto": 1920,
+ "audio": "voz_23.wav",
+ "voz": "edge:es-AR-TomasNeural",
+ "usuario": "@chevroletrosario.arg",
+ "escenas": [
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Queda 1 día para reservar con $1.000.000",
+   "locucion": "[urgente] Queda un día. Un solo día para reservar con un millón.",
+   "segundos": 4.932,
+   "clips": [
+    {
+     "src": "c162200.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c160606.mp4",
+     "desde": 3
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Onix $6.855.900",
+   "locucion": "[entusiasmo] Onix, seis millones ochocientos cincuenta y cinco mil.",
+   "segundos": 4.02,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 0.8
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 1
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Tracker $8.436.580 · S10 $18.238.893",
+   "locucion": "[entusiasmo] Tracker, ocho millones cuatrocientos treinta y seis mil. S diez, dieciocho millones doscientos treinta y ocho mil.",
+   "segundos": 7.644,
+   "clips": [
+    {
+     "src": "c160504.mp4",
+     "desde": 1.8
+    },
+    {
+     "src": "c160648.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c161019.mp4",
+     "desde": 3
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Entrega en cuota 3, 6 o 9",
+   "locucion": "[serio] Entrega asegurada en la cuota tres, seis o nueve.",
+   "segundos": 4.356,
+   "clips": [
+    {
+     "src": "c160632.mp4",
+     "desde": 1
+    },
+    {
+     "src": "c160614.mp4",
+     "desde": 0
+    }
+   ]
+  },
+  {
+   "fondo": "#0b1d4a",
+   "acento": "#f2c230",
+   "icono": "",
+   "texto": "Link en la bio: hasta mañana",
+   "locucion": "[urgente] Entrá al link de la bio. Mañana se termina.",
+   "segundos": 4.38,
+   "clips": [
+    {
+     "src": "c161224.mp4",
+     "desde": 0
+    },
+    {
+     "src": "c161252.mp4",
+     "desde": 2
+    }
+   ]
+  }
+ ],
+ "palabras": [
+  {
+   "p": "Queda",
+   "i": 0.091,
+   "f": 0.306,
+   "escena": 0
+  },
+  {
+   "p": "un",
+   "i": 0.337,
+   "f": 0.409,
+   "escena": 0
+  },
+  {
+   "p": "día",
+   "i": 0.47,
+   "f": 0.685,
+   "escena": 0
+  },
+  {
+   "p": "Un",
+   "i": 2.083,
+   "f": 2.226,
+   "escena": 0
+  },
+  {
+   "p": "solo",
+   "i": 2.237,
+   "f": 2.442,
+   "escena": 0
+  },
+  {
+   "p": "día",
+   "i": 2.472,
+   "f": 2.636,
+   "escena": 0
+  },
+  {
+   "p": "para",
+   "i": 2.688,
+   "f": 2.821,
+   "escena": 0
+  },
+  {
+   "p": "reservar",
+   "i": 2.841,
+   "f": 3.2,
+   "escena": 0
+  },
+  {
+   "p": "con",
+   "i": 3.251,
+   "f": 3.343,
+   "escena": 0
+  },
+  {
+   "p": "un",
+   "i": 3.364,
+   "f": 3.415,
+   "escena": 0
+  },
+  {
+   "p": "millón",
+   "i": 3.415,
+   "f": 3.763,
+   "escena": 0
+  },
+  {
+   "p": "Onix",
+   "i": 5.025,
+   "f": 5.46,
+   "escena": 1
+  },
+  {
+   "p": "seis",
+   "i": 5.699,
+   "f": 5.906,
+   "escena": 1
+  },
+  {
+   "p": "millones",
+   "i": 5.939,
+   "f": 6.297,
+   "escena": 1
+  },
+  {
+   "p": "ochocientos",
+   "i": 6.308,
+   "f": 6.732,
+   "escena": 1
+  },
+  {
+   "p": "cincuenta",
+   "i": 6.732,
+   "f": 7.156,
+   "escena": 1
+  },
+  {
+   "p": "y",
+   "i": 7.167,
+   "f": 7.189,
+   "escena": 1
+  },
+  {
+   "p": "cinco",
+   "i": 7.21,
+   "f": 7.471,
+   "escena": 1
+  },
+  {
+   "p": "mil",
+   "i": 7.504,
+   "f": 7.732,
+   "escena": 1
+  },
+  {
+   "p": "Tracker",
+   "i": 9.045,
+   "f": 9.415,
+   "escena": 2
+  },
+  {
+   "p": "ocho",
+   "i": 9.502,
+   "f": 9.709,
+   "escena": 2
+  },
+  {
+   "p": "millones",
+   "i": 9.73,
+   "f": 10.056,
+   "escena": 2
+  },
+  {
+   "p": "cuatrocientos",
+   "i": 10.1,
+   "f": 10.654,
+   "escena": 2
+  },
+  {
+   "p": "treinta",
+   "i": 10.719,
+   "f": 10.959,
+   "escena": 2
+  },
+  {
+   "p": "y",
+   "i": 10.98,
+   "f": 11.002,
+   "escena": 2
+  },
+  {
+   "p": "seis",
+   "i": 11.013,
+   "f": 11.176,
+   "escena": 2
+  },
+  {
+   "p": "mil",
+   "i": 11.209,
+   "f": 11.459,
+   "escena": 2
+  },
+  {
+   "p": "S",
+   "i": 12.453,
+   "f": 12.693,
+   "escena": 2
+  },
+  {
+   "p": "diez",
+   "i": 12.725,
+   "f": 13.073,
+   "escena": 2
+  },
+  {
+   "p": "dieciocho",
+   "i": 13.323,
+   "f": 13.769,
+   "escena": 2
+  },
+  {
+   "p": "millones",
+   "i": 13.79,
+   "f": 14.106,
+   "escena": 2
+  },
+  {
+   "p": "doscientos",
+   "i": 14.106,
+   "f": 14.562,
+   "escena": 2
+  },
+  {
+   "p": "treinta",
+   "i": 14.627,
+   "f": 14.877,
+   "escena": 2
+  },
+  {
+   "p": "y",
+   "i": 14.899,
+   "f": 14.932,
+   "escena": 2
+  },
+  {
+   "p": "ocho",
+   "i": 14.943,
+   "f": 15.127,
+   "escena": 2
+  },
+  {
+   "p": "mil",
+   "i": 15.149,
+   "f": 15.377,
+   "escena": 2
+  },
+  {
+   "p": "Entrega",
+   "i": 16.696,
+   "f": 17.196,
+   "escena": 3
+  },
+  {
+   "p": "asegurada",
+   "i": 17.196,
+   "f": 17.746,
+   "escena": 3
+  },
+  {
+   "p": "en",
+   "i": 17.746,
+   "f": 17.784,
+   "escena": 3
+  },
+  {
+   "p": "la",
+   "i": 17.784,
+   "f": 17.896,
+   "escena": 3
+  },
+  {
+   "p": "cuota",
+   "i": 17.959,
+   "f": 18.209,
+   "escena": 3
+  },
+  {
+   "p": "tres",
+   "i": 18.271,
+   "f": 18.584,
+   "escena": 3
+  },
+  {
+   "p": "seis",
+   "i": 18.834,
+   "f": 19.159,
+   "escena": 3
+  },
+  {
+   "p": "o",
+   "i": 19.183,
+   "f": 19.221,
+   "escena": 3
+  },
+  {
+   "p": "nueve",
+   "i": 19.259,
+   "f": 19.596,
+   "escena": 3
+  },
+  {
+   "p": "Entrá",
+   "i": 21.043,
+   "f": 21.381,
+   "escena": 4
+  },
+  {
+   "p": "al",
+   "i": 21.453,
+   "f": 21.535,
+   "escena": 4
+  },
+  {
+   "p": "link",
+   "i": 21.535,
+   "f": 21.76,
+   "escena": 4
+  },
+  {
+   "p": "de",
+   "i": 21.781,
+   "f": 21.842,
+   "escena": 4
+  },
+  {
+   "p": "la",
+   "i": 21.863,
+   "f": 21.924,
+   "escena": 4
+  },
+  {
+   "p": "bio",
+   "i": 21.955,
+   "f": 22.129,
+   "escena": 4
+  },
+  {
+   "p": "Mañana",
+   "i": 23.131,
+   "f": 23.49,
+   "escena": 4
+  },
+  {
+   "p": "se",
+   "i": 23.5,
+   "f": 23.582,
+   "escena": 4
+  },
+  {
+   "p": "termina",
+   "i": 23.633,
+   "f": 23.981,
+   "escena": 4
+  }
+ ]
+}
