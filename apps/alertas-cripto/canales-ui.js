@@ -207,4 +207,9 @@
     paint();show();
   }
   mount();
+  // El importador de tarjetas de Bitget va dentro del panel del Guardián.
+  document.addEventListener('DOMContentLoaded',()=>{
+    const g=document.getElementById('guardian'),box=g?.lastElementChild,inside=g?.querySelector('.inside');
+    if(box&&inside&&box.tagName==='DIV'&&box.querySelector('input[type=file]')){box.style.marginTop='12px';inside.append(box)}
+  });
 })();

@@ -586,6 +586,7 @@ rsiLoad();
 render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
 window.alertasApp={S,save,render};
 mountGuardian(API, pushSub);
+document.getElementById('guardian')?.classList.add('band');
 }
 </script>
 <script type='module' src='./guardian-share-ui.mjs'></script>

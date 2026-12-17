@@ -3,7 +3,6 @@ function mountGuardian(apiUrl, pushSub) {
   'use strict';
   const pane = document.createElement('section');
   pane.id = 'guardian';
-  pane.className = 'band';
   pane.innerHTML = `
     <details class="panel"><summary>Ángel de la guarda · Mis operaciones</summary><div class="inside">
     <p>Revisá tus posiciones y los riesgos que detecta el Guardián.</p>
