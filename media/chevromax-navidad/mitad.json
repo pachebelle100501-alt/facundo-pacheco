@@ -1,11 +1,11 @@
 {
  "fps": 30,
- "voz": "musica_mitad.wav",
+ "voz": "voz_mitad_mix.wav",
  "escenas": [
   {
    "tipo": "mitad",
-   "seg": 4.2,
-   "cambia": 1.4,
+   "seg": 6.75,
+   "cambia": 2.75,
    "modelo": "ONIX",
    "antes": "$13.000.000",
    "precio": "$6.855.900",
@@ -14,23 +14,9 @@
    "desde": 0
   },
   {
-   "tipo": "clip",
-   "seg": 1.6,
-   "clip": "c103148.mp4",
-   "desde": 0,
-   "vel": 1.3,
-   "zoom": [
-    1.0,
-    1.15
-   ],
-   "titulo": "¿Y la Tracker?",
-   "pos": "centro",
-   "sello": true
-  },
-  {
    "tipo": "mitad",
-   "seg": 4.6,
-   "cambia": 1.5,
+   "seg": 4.4,
+   "cambia": 2.35,
    "modelo": "TRACKER",
    "antes": "$18.000.000",
    "precio": "$8.436.580",
@@ -42,14 +28,14 @@
   },
   {
    "tipo": "foto",
-   "seg": 3.0,
+   "seg": 3.6,
    "img": "cartel-oficial.jpg",
    "contener": true,
    "sello": true
   },
   {
    "tipo": "familia",
-   "seg": 4.2,
+   "seg": 3.95,
    "titulo": "Libre cambio de modelo",
    "sub": "a toda la familia Chevrolet",
    "kicker": "Y LO MEJOR",
@@ -59,18 +45,36 @@
   {
    "tipo": "clip",
    "seg": 4.4,
-   "clip": "c160504.mp4",
-   "desde": 0.8,
+   "clip": "c162200.mp4",
+   "desde": 2,
+   "vel": 1.0,
+   "zoom": [
+    1.05,
+    1.15
+   ],
+   "kicker": "ADEMÁS",
+   "titulo": "Te regalamos",
+   "cta": "$1.000.000|para el patentamiento",
+   "pos": "centro",
+   "entraTexto": 0.3,
+   "sello": true
+  },
+  {
+   "tipo": "clip",
+   "seg": 4.9,
+   "clip": "c161252.mp4",
+   "desde": 1,
    "vel": 1.0,
    "zoom": [
     1.0,
     1.1
    ],
-   "kicker": "SOLO HASTA EL 24/12",
-   "titulo": "Te regalamos",
-   "cta": "$1.000.000|de bonificación",
-   "cta2": "👉 RESERVÁ DESDE LA WEB · LINK EN LA BIO",
-   "pos": "centro"
+   "kicker": "Y DE REGALO",
+   "titulo": "Polarizado, alfombras y matafuegos",
+   "cta": "RESERVÁ DESDE LA WEB|solo hasta el 24/12",
+   "cta2": "👉 LINK EN LA BIO",
+   "pos": "centro",
+   "entraTexto": 0.15
   }
  ],
  "apertura": "",

@@ -289,7 +289,7 @@ const Mitad: React.FC<{e: Escena}> = ({e}) => {
           <Img src={staticFile(e.auto!)} style={{width: 960, filter: `drop-shadow(0 30px 40px #000) drop-shadow(0 0 ${post >= 0 ? 50 : 0}px #f5c54266)`}} />
         </div>
         <div style={{position: 'absolute', top: 1300, textAlign: 'center', transform: `translateY(${antesY}px) scale(${antesS})`, opacity: pa}}>
-          <div style={{color: '#fff', fontWeight: 600, fontSize: 40, letterSpacing: 6, marginBottom: 6, opacity: 0.85}}>HACE UN MES</div>
+          <div style={{color: '#fff', fontWeight: 600, fontSize: 40, letterSpacing: 6, marginBottom: 6, opacity: 0.85}}>ANTES</div>
           <div style={{position: 'relative', display: 'inline-block', color: '#fff', fontWeight: 900, fontSize: 130, letterSpacing: -3, textShadow: '0 10px 30px #000'}}>
             {e.antes}
             <div style={{position: 'absolute', left: -10, top: '50%', height: 18, width: `calc(${linea}% + 20px)`, background: ROJO, borderRadius: 9, transform: 'rotate(-7deg)', boxShadow: '0 0 20px #c1121f'}} />
