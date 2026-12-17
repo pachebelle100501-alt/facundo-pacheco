@@ -28,3 +28,14 @@ Así el CRM del piloto te dice qué gancho trae más **contactos**, no solo clic
 ## Importante
 - No publiques las 6 en el feed el mismo día: Instagram las va a mostrar menos entre sí porque compiten por el mismo público. Usá Reels de prueba o anuncios.
 - Mismo texto y hashtags de `descripcion.txt` sirven para todas; cambiá solo la primera línea para que acompañe el gancho.
+
+## Publicación orgánica (Reels normales, vía vidIQ)
+| Variante | Fecha (ART) | Estado |
+|---|---|---|
+| v2-precio | 16/12 | Publicada: https://www.instagram.com/reel/DhB50hupKBX/ |
+| v3-leiste-bien | 17/12 08:30 | Programada |
+| v4-urgencia | 17/12 12:30 | Programada |
+| v5-regalos | 17/12 16:30 | Programada |
+| v6-s10 | 17/12 20:30 | Programada |
+
+Comparar reproducciones y retención a las 48 h para elegir el gancho ganador.
