@@ -13,3 +13,9 @@ La herramienta de Vercel corta los archivos largos, así que estos no se pudiero
 - `package-lock.json`. Se regenera con `npm install`.
 
 **Importante:** publicá siempre desde esta carpeta. Publicar la versión vieja borró la app completa por unos minutos el 17/12.
+
+## Pestaña Suelos
+- La agrega `latino-ui.js` (botón y sección) y el contenido lo arma `suelos-ui.js`. `index.html` no se tocó.
+- El ranking se lee de `suelos-data.json` **desde GitHub** (rama `claude/beautiful-wozniak-gpmvda`, repo público), así que la actualización semanal no necesita volver a publicar la app. Si esa rama se borra o se renombra, hay que cambiar `URL_DATOS` en `suelos-ui.js`.
+- Lo genera `automatizaciones/suelo-altcoins/actualizar.py`. Una tarea programada lo corre los domingos a las 21:37 (hora de Argentina).
+- Publicado el 17/12/2026 (deploy `dpl_FLhFv52bbCs71M2uDa4edf1Mzha7`).
