@@ -12,7 +12,7 @@
   const toServer=()=>{const a=window.alertasApp;if(!a)return;a.S.ch=a.S.ch||{};const m=S.list.map(({sym,pos})=>({sym,pos:pos||0}));
     if(JSON.stringify(a.S.ch.monedas)!==JSON.stringify(m)){a.S.ch.monedas=m;a.save()}};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};toServer()};
-  const cache={},busy={};
+  const cache={},busy={},open=new Set();
 
   // 1 h y 4 h de futuros de Bitget (lo que operás); diario y semanal de Binance por tener más historia.
   async function rowsFor(sym,t){
@@ -50,10 +50,11 @@
   }
 
   function card(item,st){
-    const head=`<div class="cs-h"><div><h2>${esc(item.sym)}</h2><p class="note">Futuros USDT${st?.read?' · '+num(st.read.price)+' USDT':''}</p></div>
-      <div class="mn-ctl"><select data-mpos="${esc(item.sym)}" aria-label="Tu posición en ${esc(item.sym)}"><option value="0"${!item.pos?' selected':''}>Sin posición</option><option value="1"${item.pos>0?' selected':''}>Estoy en long</option><option value="-1"${item.pos<0?' selected':''}>Estoy en short</option></select>
-      <button data-mdel="${esc(item.sym)}">Quitar</button></div></div>`;
-    if(!st)return `<article class="panel cs-card">${head}<p class="note">${item.err?esc(item.err):'Calculando…'}</p></article>`;
+    const posName=item.pos>0?'Long':item.pos<0?'Short':'Sin posición';
+    const wrap=(tag,body)=>`<details class="panel mn-coin" data-msym="${esc(item.sym)}"${open.has(item.sym)?' open':''}><summary><span class="mn-s"><span>${esc(item.sym)}</span><small>${posName}${st?.read?' · '+num(st.read.price)+' USDT':''}</small></span>${tag}</summary><div class="inside">${body}</div></details>`;
+    const head=`<div class="mn-ctl"><select data-mpos="${esc(item.sym)}" aria-label="Tu posición en ${esc(item.sym)}"><option value="0"${!item.pos?' selected':''}>Sin posición</option><option value="1"${item.pos>0?' selected':''}>Estoy en long</option><option value="-1"${item.pos<0?' selected':''}>Estoy en short</option></select>
+      <button data-mdel="${esc(item.sym)}">Quitar</button></div>`;
+    if(!st)return wrap(`<span class="mn-tag" style="background:var(--line);color:var(--mut)">${item.err?'Error':'…'}</span>`,`${head}<p class="note">${item.err?esc(item.err):'Calculando…'}</p>`);
     const r=st.read,L=Monedas.LEVELS.find(x=>x.id===r.level),against=item.pos&&r.level*item.pos<0;
     const bar=Monedas.LEVELS.map(x=>`<span class="mn-step${x.id===r.level?' on':''}" style="${x.id===r.level?'background:'+x.color+';color:#0f1714':''}">${x.name}</span>`).join('');
     const tf=Monedas.TF.map(t=>{const p=r.parts[t.k];if(!p)return `<li><span><b>${t.name}</b>: sin datos</span></li>`;
@@ -62,7 +63,7 @@
     const h1=r.parts['1h'],ext=h1&&(h1.rsi<25?'El RSI de 1 h está muy bajo: suele haber rebotes cortos aunque la tendencia siga bajista.':h1.rsi>75?'El RSI de 1 h está muy alto: suele haber retrocesos cortos aunque la tendencia siga alcista.':'');
     const t=st.test?.[r.level],acc=t?.n?`${Math.round(100*t.ok/t.n)} % (${t.ok} de ${t.n} horas)`:'sin casos';
     const accAll=Monedas.LEVELS.map(x=>{const v=st.test?.[x.id];return v?.n?`${x.name} ${Math.round(100*v.ok/v.n)} %`:null}).filter(Boolean).join(' · ');
-    return `<article class="panel cs-card"${against?' style="border-color:var(--dn);box-shadow:0 0 0 2px var(--dn)"':''}>${head}
+    return wrap(`<span class="mn-tag" style="background:${against?'var(--dn)':L.color}">${against?'⚠ ':''}${L.name}</span>`,`${head}
       <p class="mn-big" style="color:${L.color}">${L.name}</p>
       <p class="note">Próxima hora, hasta las ${hhmm(r.until)} (Argentina). Puntaje ${r.score.toFixed(2).replace('.',',')} de −2 a 2.</p>
       <div class="mn-bar">${bar}</div>
@@ -72,11 +73,17 @@
       <div><span>Últimas 24 h</span><b>${num(r.lo24)} – ${num(r.hi24)}</b></div>
       <div><span>EMA 21 de 4 h</span><b>${num(r.e21_4h)}</b></div></div>
       ${ext?`<p class="note">${ext}</p>`:''}
-      <p class="note">Cuando esta moneda marcó «${L.name}», la hora siguiente fue en ese sentido el ${acc}. Todas: ${accAll}. Medido en las últimas ~40 días de velas de 1 h.</p>
-    </article>`;
+      <p class="note">Cuando esta moneda marcó «${L.name}», la hora siguiente fue en ese sentido el ${acc}. Todas: ${accAll}. Medido en los últimos ~40 días de velas de 1 h.</p>`);
+  }
+  function totals(){
+    const ops=S.list.filter(x=>x.pos),lg=ops.filter(x=>x.pos>0).length;
+    const bad=ops.filter(x=>{const r=cache[x.sym]?.read;return r&&r.level*x.pos<0}).length;
+    $('mnTotal').innerHTML=`<div><b>${ops.length}</b><span>Operaciones</span></div><div><b>${lg}</b><span>Long</span></div><div><b>${ops.length-lg}</b><span>Short</span></div><div><b style="color:${bad?'var(--dn)':'inherit'}">${bad}</b><span>En contra</span></div>`;
   }
   function paint(){
     $('mnList').innerHTML=S.list.length?S.list.map(it=>card(it,cache[it.sym])).join(''):'<p class="note">Agregá una moneda que estés operando, por ejemplo SOL.</p>';
+    totals();
+    if(!S.list.length)$('mnAddBox').open=true;
   }
   async function refresh(force){
     if($('monedas').hidden&&!S.list.some(it=>it.pos))return; // en segundo plano solo se siguen las que tienen posición
@@ -94,10 +101,11 @@
       const sym=f.sym.value.trim().toUpperCase().replace(/[\s/\-]/g,'').replace(/USDT$/,'');
       if(!/^[A-Z0-9]{1,15}$/.test(sym)){$('mnStatus').textContent='Escribí una moneda, por ejemplo SOL.';return}
       if(!S.list.some(x=>x.sym===sym))S.list.push({sym,pos:+f.pos.value||0});
-      save();e.target.reset();paint();refresh(true);
+      open.add(sym);save();e.target.reset();$('mnAddBox').open=false;paint();refresh(true);
     });
     $('mnList').addEventListener('change',e=>{const s=e.target.dataset.mpos;if(!s)return;const it=S.list.find(x=>x.sym===s);if(it){it.pos=+e.target.value;it.last='';save();paint()}});
     $('mnList').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.mdel;if(!s)return;S.list=S.list.filter(x=>x.sym!==s);save();paint()});
+    $('mnList').addEventListener('toggle',e=>{const s=e.target.dataset?.msym;if(s)e.target.open?open.add(s):open.delete(s)},true);
     $('mnRefresh').onclick=()=>refresh(true);
     const fl=$('mnFlujo'),a=window.alertasApp;
     if(fl&&a){fl.checked=a.S.ch?.flujo!==false;fl.onchange=()=>{a.S.ch=a.S.ch||{};a.S.ch.flujo=fl.checked;a.save()}}

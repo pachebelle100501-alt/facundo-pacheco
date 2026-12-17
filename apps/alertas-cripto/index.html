@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Alertas cripto</title>
 <meta name="claude:search" content="App de alertas de precios cripto con precios en vivo de Binance y CoinGecko. Muestra cada moneda con su precio, la variación del día y una escalera de zonas de precio; avisa con notificación, sonido y vibración cuando el precio cruza una zona. Parecido a un monitor de precios o a las alertas de un exchange.">
 <meta name="theme-color" content="#0f1714">
@@ -147,6 +147,23 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
 .mn-big{font:700 30px/1.1 "Inter Tight",Inter,sans-serif;margin:10px 0 2px}
 .mn-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}.mn-step{font-size:11px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}.mn-step.on{font-weight:700;border-color:transparent}
 .mn-warn{color:var(--dn);font-weight:700;margin:6px 0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+body{overscroll-behavior-x:none}
+.mn-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mn-head button{min-height:38px;font-size:14px;padding:6px 12px}
+.mn-total{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+.mn-total div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.mn-total b{display:block;font:700 22px/1.1 "Inter Tight",Inter,sans-serif}.mn-total span{font-size:11px;color:var(--mut)}
+#monedas details.panel>summary{font-size:16px;padding:14px;align-items:center}
+#monedas form{grid-template-columns:1fr 1fr;gap:8px}#monedas form button{grid-column:1/-1}
+.mn-coin>summary .mn-s{display:flex;flex-direction:column;gap:2px;flex:1}
+.mn-coin>summary small{font-size:13px;font-weight:500;color:var(--mut)}
+.mn-tag{font-size:13px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap;color:#0f1714}
+.mn-sw{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600;margin:4px 0 8px}
+.mn-sw input{flex:none;width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--up)}
+#monedas .cs-m{grid-template-columns:1fr 1fr}#monedas .cs-m b{font-size:16px;overflow-wrap:anywhere}#monedas .cs-m div:first-child{grid-column:1/-1}
+#monedas .mn-ctl{justify-content:flex-start;margin:4px 0 6px}
+@media(max-width:400px){.mn-step{font-size:10px;padding:6px 1px}}
 </style>
 </head>
 <body>
@@ -168,14 +185,19 @@ header .bar{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
 </nav>
 <main>
   <section class="band" id="monedas" role="tabpanel" aria-labelledby="tabMonedas" hidden>
-    <div class="cs-top">
-      <div><h2 style="margin:0">Mis monedas</h2><p class="note" id="mnStatus" role="status"></p></div>
+    <div class="mn-head"><h2 style="margin:0">Mis monedas</h2><button id="mnRefresh">Actualizar</button></div>
+    <p class="note" id="mnStatus" role="status"></p>
+    <div class="mn-total" id="mnTotal"></div>
+    <details class="panel" id="mnAddBox"><summary>Agregar moneda</summary><div class="inside">
       <form id="mnAdd"><label>Moneda<input name="sym" required maxlength="20" placeholder="SOL" autocapitalize="characters" autocomplete="off"></label><label>Tu posición<select name="pos"><option value="0">Sin posición</option><option value="1">Long</option><option value="-1">Short</option></select></label><button class="pri">Seguir</button></form>
-      <button id="mnRefresh">Actualizar</button>
-    </div>
-    <label class="cs-sw" style="margin:0 0 12px"><input type="checkbox" id="mnFlujo" checked> Alertas prioritarias de movimiento brusco (volumen e interés abierto disparados)</label>
-    <div class="cs-list" id="mnList"></div>
-    <p class="note">Lectura para la próxima hora en 5 niveles. Combina 1 h (40 %), 4 h (30 %), diario (20 %) y semanal (10 %): tendencia con EMA 9 y 21, impulso con RSI y MACD, y fuerza con ADX. Velas cerradas de futuros de Bitget (1 h y 4 h) y de Binance (diario y semanal). Se actualiza sola cada hora. Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte, si va en contra de la posición que marcaste y, con prioridad, si en la última hora el volumen se dispara (5 veces el promedio, 3 en tus monedas) y el interés abierto sube fuerte (4 % en 1 h, 3 % en tus monedas). Máximo 6 alertas bruscas por día. Una hora es muy poco tiempo: mirá el acierto medido de cada moneda antes de usarla.</p>
+    </div></details>
+    <div id="mnList"></div>
+    <details class="panel"><summary>Avisos y cómo se calcula</summary><div class="inside">
+      <label class="mn-sw"><input type="checkbox" id="mnFlujo" checked><span>Alertas prioritarias de movimiento brusco (volumen e interés abierto disparados)</span></label>
+      <p class="note">Lectura para la próxima hora en 5 niveles. Combina 1 h (40 %), 4 h (30 %), diario (20 %) y semanal (10 %): tendencia con EMA 9 y 21, impulso con RSI y MACD, y fuerza con ADX. Velas cerradas de futuros de Bitget (1 h y 4 h) y de Binance (diario y semanal). Se actualiza sola cada hora.</p>
+      <p class="note">Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte, si va en contra de la posición que marcaste y, con prioridad, si en la última hora el volumen se dispara (5 veces el promedio, 3 en tus monedas) y el interés abierto sube fuerte (4 % en 1 h, 3 % en tus monedas). Máximo 6 alertas bruscas por día.</p>
+      <p class="note">Una hora es muy poco tiempo: mirá el acierto medido de cada moneda antes de usarla.</p>
+    </div></details>
   </section>
   <section class="band" id="latino" role="tabpanel" aria-labelledby="tabLatino" hidden>
     <div class="panel" id="tlPanel">
@@ -602,6 +624,8 @@ else $('xxi').hidden=true;
 rsiLoad();
 render();poll();sync().then(()=>{if(srv)$('perm').textContent='Avisos activados (app cerrada también)'});
 window.alertasApp={S,save,render};
+// Pantalla fija en el celular: sin zoom con dos dedos (iPhone ignora user-scalable).
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 mountGuardian(API, pushSub);
 document.getElementById('guardian')?.classList.add('band');
 }
