@@ -1,0 +1,17 @@
+{
+  "cliente": "ejemplo",
+  "usuario": "@mi_cuenta",
+  "nicho": "curiosidades de tecnología",
+  "publico": "personas de 18 a 40 años en Latinoamérica",
+  "tono": "cómplice, curioso, con humor; habla de vos",
+  "voz": "edge:es-AR-TomasNeural",
+  "emocion_base": "normal",
+  "paleta": {"fondos": ["#1b1f3b", "#0f3d3e", "#3d0f2e"], "acentos": ["#ffd166", "#06d6a0", "#ef476f"]},
+  "duracion_objetivo_s": [20, 45],
+  "cierre": "Seguime para más datos que nadie te cuenta",
+  "temas_prohibidos": ["política", "salud con promesas", "datos sin fuente"],
+  "plataformas": ["instagram", "youtube"],
+  "frecuencia": "1 por día",
+  "horarios": ["19:00"],
+  "aprobacion": "manual"
+}

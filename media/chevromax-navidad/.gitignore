@@ -1,0 +1,6 @@
+# Videos y audios pesados: quedan fuera del repo
+*.mp4
+*.wav
+*.m4a
+*.mp3
+*.jpg
