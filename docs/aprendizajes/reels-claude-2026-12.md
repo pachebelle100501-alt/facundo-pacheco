@@ -22,14 +22,14 @@ Privacidad · términos · secretos fuera del front · HTTPS · aviso de cookies
 ## 3. "Cuatricombo" (DhCsyl-Be_B)
 | Herramienta | Qué hace | ¿Instalado aquí? |
 |---|---|---|
-| gstack (Garry Tan) | El agente cuestiona ideas, autoaudita, prueba la app, revisa antes de publicar | No |
-| pstack (Lauren Tan, @poteto) — en video aparece `cursor/plugins/pstack` | Menos código, contra el "código basura" | No (similar: `ponytail`, `karpathy-guidelines`, `coding-efficient`) |
+| gstack (Garry Tan) | El agente cuestiona ideas, autoaudita, prueba la app, revisa antes de publicar | **Sí** (global, `scripts/instalar-gstack.sh`; repetir en cada entorno nuevo) |
+| pstack (Lauren Tan, @poteto) — en video aparece `cursor/plugins/pstack` | Menos código, contra el "código basura" | **Sí**: `unslop` (solo invocación manual) |
 | Skills de Matt Pocock: `/grill-me` | Te interroga antes de construir para entender el objetivo | **Sí** (`grill-me`) |
-| LLM Wiki (Andrej Karpathy) | Arma una wiki del proyecto para no olvidar contexto | No (similar: `project-memory`, `planning-with-files`) |
+| LLM Wiki (Andrej Karpathy) | Arma una wiki del proyecto para no olvidar contexto | **Sí**: `llm-wiki` (envoltorio del gist) |
 
 ## 4. Webs con Claude (DhDeoblT4yX)
 1. "Taste": referencias reales de diseño.
-2. Skills de Emil Kowalski e "Impeccable": espaciado, párrafos, tipografía, jerarquía.
+2. Skills de Emil Kowalski e "Impeccable" — **instaladas**: `emil-design-eng`, `impeccable`; "taste" como `design-taste-frontend` (sin la carpeta `assets/` de 112 MB): espaciado, párrafos, tipografía, jerarquía.
 3. Figma MCP: acceso a diseños actuales y pasados (aquí requiere autorizar el conector).
 4. Playwright: probar la web en tiempo real (botones, formularios) — **ya disponible** en este entorno.
 
