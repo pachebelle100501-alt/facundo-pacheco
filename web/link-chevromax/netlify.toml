@@ -1,0 +1,21 @@
+[build]
+  publish = "public"
+  command = ""
+
+[[redirects]]
+  from = "/navidad"
+  to = "/?a=reel-navidad"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/privacidad"
+  to = "/privacidad.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "https://plan-chevrolet-piloto.pachebelle100501.workers.dev/:splat"
+  status = 200
+  force = true

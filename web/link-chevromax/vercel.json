@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/navidad", "destination": "/?a=reel-navidad", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://plan-chevrolet-piloto.pachebelle100501.workers.dev/$1" }
+  ]
+}
