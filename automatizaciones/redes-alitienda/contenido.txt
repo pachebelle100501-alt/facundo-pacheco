@@ -1,0 +1,170 @@
+# Banco de contenido de Alitienda. Una pieza por línea, campos separados por " | ".
+# Se puede editar a mano: agregar líneas alarga el ciclo, borrar lo acorta.
+# Sin precios de planes, sin prometer factura ARCA, sin nombrar competidores.
+
+[consejo]
+# título | punto 1 | punto 2 | punto 3 | cierre del texto
+3 pasos para que la caja cierre siempre | Contá el efectivo inicial antes de abrir y anotalo | Separá efectivo, tarjeta y transferencia desde la primera venta | Cerrá por turno, no una vez por día | Si la diferencia aparece por turno, sabés dónde buscar.
+Cómo poner precio sin perder plata | Partí del costo de hoy, no del que pagaste el mes pasado | Sumá los gastos del local, no solo la mercadería | Revisá primero los 20 productos que más vendés | El precio viejo es la pérdida que no se ve.
+Fiado sin dolores de cabeza | Anotalo en el momento, con nombre y fecha | Poné un tope por cliente | Acordá un día fijo de pago | Fiar es confianza; anotar también.
+Margen y recargo no son lo mismo | Costo $1.000 + 40% de recargo = vendés a $1.400 | Tu margen real es $400 sobre $1.400: 28,6% | Si querés 40% de margen, vendé a $1.667 | Para saber el precio, dividí el costo por 0,60.
+Vencimientos: que no terminen en la basura | Lo que vence primero va adelante | Revisá lácteos y fiambres dos veces por semana | A 7 días de vencer, armá un combo | Mejor vender con menos ganancia que tirar.
+Qué mirar cada lunes en 10 minutos | Cuánto vendiste la semana pasada | Qué se está por terminar | Quién te debe y desde cuándo | Diez minutos el lunes te ordenan la semana.
+Antes de pedirle al proveedor | Mirá cuánto vendiste, no cuánto te parece | Fijate qué te quedó del pedido anterior | Compará el precio con la última factura | Comprar de más también es perder plata.
+Tu plata y la del negocio, separadas | Ponete un sueldo fijo, aunque sea chico | Anotá cada retiro como retiro | No pagues cuentas de casa desde la caja | Si se mezclan, nunca sabés si el negocio gana.
+Combos que sí dejan ganancia | Juntá uno que se vende solo con uno que se mueve poco | Calculá el costo del combo completo antes del precio | Ponele fecha de fin | Un combo sin cuentas es un regalo.
+Cómo saber qué producto te da de comer | Listá los 10 que más vendés | Al lado, cuánto te queda por unidad | Multiplicá: ventas por ganancia | A veces el que más sale no es el que más deja.
+Plata parada en la estantería | Marcá lo que no se vendió en 60 días | Ponelo a la vista o en un combo | No lo vuelvas a pedir hasta que salga | El stock quieto es plata que no podés usar.
+Mejores fotos de producto con el celular | Luz de ventana, sin flash | Fondo liso: una cartulina alcanza | Un producto por foto, bien de cerca | Una foto clara evita diez preguntas.
+Pedidos por WhatsApp sin lío | Pedí todo junto: productos, nombre y horario | Confirmá el total antes de preparar | Avisá cuando está listo | Un pedido claro se arma una sola vez.
+Que el cliente vuelva | Saludalo por el nombre | Acordate de lo que lleva siempre | Dale un motivo para la próxima compra | Vender otra vez al mismo cuesta menos que buscar uno nuevo.
+Si te falta plata en la caja | Buscá primero vueltos y ventas sin anotar | Revisá retiros y pagos a proveedores | Compará turno por turno, no el día entero | Casi siempre es un olvido que nadie anotó.
+Inventario sin cerrar el local | Contá una góndola por día | Empezá por lo más caro | Corregí la diferencia en el momento | En dos semanas contaste todo sin perder una venta.
+Cuando aumenta un proveedor | Actualizá el costo el mismo día | Remarcá antes de reponer | Avisale a quien atiende | Un día de demora se paga con tu ganancia.
+Una vidriera que vende | Un solo mensaje, no diez carteles | Precio grande y legible desde la vereda | Cambiala cada 15 días | Si no se entiende en 3 segundos, no se lee.
+Atender rápido en hora pico | Lo más pedido, al alcance de la mano | Cambio preparado antes de abrir | Una persona cobra y otra arma | La fila larga también espanta ventas.
+Gastos chicos que suman | Anotá bolsas, hielo, fletes y propinas | Sumalos a fin de mes | Metelos en la cuenta del precio | Lo que no se anota parece que no existe.
+Qué decir cuando no tenés un producto | Ofrecé la alternativa más parecida | Preguntale si lo quiere para mañana | Anotalo: si lo piden 3 veces, traelo | Cada "no hay" es un dato gratis.
+Horarios que convienen | Mirá las ventas por franja, no por costumbre | Fijate qué hora no paga la luz | Probá un cambio durante 2 semanas | Abrir más horas no siempre es vender más.
+Si atiende otra persona | Una lista corta para abrir y cerrar | Cada uno con su turno de caja | Precios cargados, no de memoria | El negocio tiene que andar aunque no estés.
+Ordená tus proveedores | Un listado con teléfono y día de entrega | Qué te vende cada uno y a qué precio | Cuánto le debés y cuándo vence | Con todo a la vista, negociás mejor.
+Promos que no te comen la ganancia | Calculá cuánto te queda con el descuento puesto | Ponele tope de unidades o de días | Compará con una semana normal | Vender más y ganar menos no es una promo.
+Tu catálogo en Instagram | Destacá una historia con precios actualizados | Poné dirección y horario en la bio | Un solo link para hacer el pedido | Que comprarte sea más fácil que preguntarte.
+Señales de que el cuaderno no da más | No sabés cuánto vendiste ayer | Buscás una deuda y tardás 10 minutos | Solo vos entendés la letra | Si te pasaron dos de tres, es hora de cambiar.
+Cómo pedir una reseña | Pedila justo después de una buena compra | Mandá el link directo por WhatsApp | Agradecé todas, también las malas | Las reseñas atienden a quien todavía no te conoce.
+Compra grande: ¿conviene? | Dividí el total por lo que vendés por semana | Si tarda más de un mes en salir, pensalo | Mirá el vencimiento antes que el descuento | El descuento se gana recién cuando vendés todo.
+Efectivo en el local, con cuidado | Hacé retiros durante el día, no al cierre | Anotá cada retiro con hora | Que el fondo de caja sea siempre el mismo | Orden y seguridad van juntos.
+La temporada se prepara antes | Mirá qué vendiste el año pasado en esta época | Pedí con tiempo lo que siempre falta | Dejá margen para lo que no salga | Quien anota un año, compra mejor el siguiente.
+Balanza y decimales | Controlá la balanza una vez por mes | Cargá el precio por kilo, no por bolsa | Descontá la merma del costo | En lo que va por peso, los gramos son ganancia.
+Primeros 5 minutos del día | Contá el fondo de caja | Mirá qué falta reponer | Revisá los pedidos que entraron a la noche | Arrancar ordenado cuesta 5 minutos.
+Últimos 5 minutos del día | Contá el efectivo y comparalo con las ventas | Anotá lo que se terminó | Dejá listo el cambio de mañana | Lo que no cerrás hoy, lo buscás mañana.
+Cobrar deudas sin pelearte | Mandá el saldo con el detalle | Proponé pagar en dos partes | Hablá en privado, nunca en el mostrador | Con números claros no hay discusión.
+Tu comercio en el mapa | Cargá tu negocio en Google con fotos propias | Mantené el horario al día, feriados incluidos | Respondé las preguntas | Mucha gente te busca antes de caminar.
+
+[dolor]
+# hoy | con Alitienda | texto
+Anotás ventas en un cuaderno y a fin de mes no sabés cuánto ganaste | Cada venta suma sola y ves el resumen del mes en el celu | El cuaderno guarda ventas. No te dice cuánto te quedó.
+Te enterás de que no hay yerba cuando te la piden | La app te avisa antes de que se termine | Una venta perdida por falta de stock no figura en ningún lado, pero duele igual.
+Pasás los pedidos de WhatsApp a mano, uno por uno | El pedido te llega armado, con total y horario de retiro | Menos mensajes de ida y vuelta, más tiempo para atender.
+El cliente compra una vez y no vuelve | Ves quién dejó de venir y le escribís con un toque | Un mensaje a tiempo puede traerlo de vuelta.
+Cargás todo dos veces porque tus sistemas no se hablan | Cargás una vez y se actualiza todo | Caja, stock y tienda online con los mismos datos.
+La caja no cierra y nadie sabe por qué | Cada turno queda con su efectivo, sus ventas y su responsable | Buscar una diferencia en un turno es mucho más fácil que en una semana.
+"¿Cuánto me debía Raúl?" y a revolver papeles | El fiado queda a nombre de cada cliente | Sabés cuánto te deben sin abrir el cajón de los papelitos.
+Vendiste online algo que ya no tenías | Mostrador y tienda usan el mismo stock | Lo que se vende en un lado se descuenta en el otro.
+Encontrás el yogur vencido cuando ya no sirve | Los vencimientos te aparecen a tiempo para venderlo | Lo que está por vencer todavía se puede mover.
+Te preguntan 50 veces "¿qué tenés?" | Mandás un link y ven todo el catálogo | Que miren tranquilos mientras vos atendés.
+No te acordás cuánto le debés al distribuidor | Deudas y pedidos de cada proveedor en un lugar | Llegás a la visita del proveedor sabiendo los números.
+Solo vos sabés los precios | Precios cargados: cobra cualquiera del equipo | Un día libre no debería depender de tu memoria.
+Remarcás a ojo cuando te aumentan | Costo y precio de cada producto a la vista | Cuando sube el costo, ves al toque qué precio quedó viejo.
+Te vas de vacaciones y llamás cada dos horas | Mirás ventas y caja desde el celular | El resumen del día, estés donde estés.
+Hacés promos y no sabés si sirvieron | Creás cupones y ves las ventas del día en el resumen | Una promo que no se mira es una apuesta.
+Perdés las facturas de los proveedores | Les sacás una foto y quedan cargadas | Menos papeles en el cajón, más orden a fin de mes.
+Para saber cómo venís tenés que esperar al contador | Ingresos, gastos y caja diaria, hoy mismo | El contador te sirve más cuando ya llegás con los números.
+
+[rubro]
+# rubro | clave de la demo | punto 1 | punto 2 | punto 3
+Almacén | almacen | Fiado anotado por cliente | Aviso cuando se termina la yerba | Catálogo para mandar por WhatsApp
+Kiosco | kiosco | Caja separada por turno | Alertas de lo que más sale | Combos a la vista en tu tienda
+Verdulería | verduleria | Precio por kilo siempre al día | El bolsón de la semana en tu tienda | Pedidos para retirar, ya armados
+Carnicería | carniceria | Fiado a nombre de cada cliente | Pedidos del finde que llegan armados | Puntos para los de siempre
+Panadería | panaderia | Lo recién horneado, en tu tienda online | Pedidos para retirar, con horario | Cierre de caja por turno
+Rotisería | rotiseria | Menú del día en un link | Pedidos que llegan con el total hecho | Ventas de la semana de un vistazo
+Pet shop | mascotas | Alertas antes de que falte alimento | Escribile a quien hace rato no viene | Stock único: local y online
+Ferretería | ferreteria | Stock al día sin contar cajones | Cuenta de cada cliente a mano | Pedidos y deudas por proveedor
+Librería | libreria | Catálogo online para la vuelta a clases | Aviso de lo que se está terminando | Precios actualizados en un lugar
+Dietética | dietetica | Control de vencimientos | Cupones para que vuelvan | Tu catálogo por WhatsApp
+Almacén de barrio | almacen | Sabés cuánto vendiste hoy | Sabés quién te debe | Sabés qué hay que pedir
+Kiosco con varios turnos | kiosco | Cada turno con su efectivo inicial | Quién estuvo y cómo cerró | El resumen del día en tu celu
+Verdulería con reparto | verduleria | Un link con lo que entró hoy | El pedido llega con total | El stock baja solo
+Panadería y confitería | panaderia | Fotos de lo que sale del horno | Clientes con puntos | Gastos e ingresos ordenados
+Pet shop de barrio | mascotas | Ficha de cada cliente | Mensaje cuando deja de venir | Pedido al proveedor a tiempo
+Rotisería de fin de semana | rotiseria | Recibí pedidos mientras cocinás | El total ya viene sumado | Caja cerrada en el momento
+Tu rubro no está en la lista | otro | Cargamos tus productos | La tienda lleva tu logo y colores | Te enseñamos a usarla en una hora
+
+[pregunta]
+# pregunta | opción A | opción B | texto
+¿Cómo anotás las ventas hoy? | Cuaderno | Sistema | Contanos en los comentarios. Sin vergüenza: casi todos empezamos con el cuaderno.
+¿Qué te cuesta más? | Cerrar la caja | Controlar el stock | ¿Cuál te roba más tiempo?
+¿Fiás en tu negocio? | Sí, a los de siempre | No, a nadie | Y si fiás, ¿cómo lo anotás?
+¿Cuándo hacés el pedido? | Un día fijo | Cuando falta algo | Leemos cómo se organiza cada uno.
+¿Qué día vendés más? | Entre semana | Sábado y domingo | Decinos tu rubro y tu mejor día.
+¿Quién atiende tu negocio? | Yo solo | Somos varios | Contanos cómo se reparten el día.
+¿Vendés online? | Ya vendo | Todavía no | Si todavía no, ¿qué te frena?
+¿Cómo te piden más? | En persona | Por WhatsApp | ¿Cuántos mensajes contestás por día?
+¿Cada cuánto cambiás precios? | Todas las semanas | Cuando avisa el proveedor | Queremos saber cómo hacen ustedes.
+¿Qué te piden siempre y no tenés? | Lo anoto y lo traigo | Se me pasa | Dejanos el producto más raro que te pidieron.
+¿Sabés cuánto ganaste ayer? | Sí, exacto | Más o menos | Ojo: vender mucho y ganar bien no son lo mismo.
+¿Cómo te pagan más? | Efectivo | Billetera o tarjeta | ¿Cambió mucho en el último año?
+¿Hacés inventario? | Seguido | Una vez al año | ¿Cuánto tardás en contar todo?
+¿Feriados abrís? | Siempre | Me lo tomo | ¿Vale la pena en tu barrio?
+¿Tu negocio tiene Instagram? | Sí, y lo uso | Lo tengo abandonado | Dejanos tu usuario y te visitamos.
+¿Cuántos años tiene tu negocio? | Menos de 5 | Más de 5 | Contanos cómo empezó.
+¿Qué harías con una hora más por día? | Descansar | Vender más | Decinos qué tarea te la come.
+
+[funcion]
+# nombre | qué hace | texto
+Cierre de caja por turno | Efectivo inicial, ventas y quién estuvo. Se ve si dio justo. | Ideal si atienden varias personas.
+Alertas de stock | Te avisa cuando un producto está por terminarse. | Vos definís desde qué cantidad.
+Tienda online con tu marca | Tu logo, tus colores y tus productos en un link. | La compartís por Instagram y WhatsApp. Desde el plan Negocio.
+Un solo stock | Lo que vendés en el mostrador también se descuenta online. | Se terminó vender lo que no hay.
+Puntos para tus clientes | Suman con cada compra y tienen un motivo para volver. | Desde el plan Negocio.
+Cupones por WhatsApp | Creás el cupón, elegís a quién y lo mandás. | Vos decidís a quién escribirle. Desde el plan Negocio.
+Fiado ordenado | Cuánto te debe cada cliente, siempre a mano. | Sin papelitos en el cajón.
+Pedidos a proveedores | Pedidos, precios y deudas de cada uno en un lugar. | Sabés qué pedir y cuánto debés.
+Factura con una foto | Sacale una foto a la factura del proveedor y queda cargada. | Menos tipeo, menos errores.
+Control de vencimientos | Ves qué está por vencer mientras todavía lo podés vender. | Menos mercadería a la basura.
+Resumen por Telegram | Cómo te fue en el día, en un mensaje. | Lo leés cuando ya cerraste.
+Ideas con IA | Sugerencias de promos, precios y reposición según tus ventas. | Disponible en el plan Pro.
+Funciona en el celu | Celular, tablet o compu. Sin instalar nada. | Entrás desde el navegador.
+Te lo dejamos listo | Cargamos tus productos y te enseñamos a usarlo en una hora. | No hace falta saber de computación.
+Clientes que dejaron de venir | Ves quién no pasa hace semanas y le escribís con un toque. | A veces solo falta un mensaje.
+Copias de seguridad | Tus datos guardados, aunque se rompa la compu. | El cuaderno no tiene copia.
+Usuarios para tu equipo | Cada persona entra con lo suyo y los turnos quedan separados. | Hasta 3 usuarios en el plan Negocio.
+
+[frase]
+# frase (domingo) | texto
+Atrás de cada persiana que se levanta hay alguien que madrugó. | Buen domingo a quienes sostienen el barrio.
+El negocio de barrio sabe tu nombre. Eso no se copia. | Etiquetá a tu comercio de confianza.
+Ordenar los números no es de grandes empresas. Es de quien quiere dormir tranquilo. | Que descanses, mañana arrancamos.
+Vender mucho cansa. Ganar bien descansa. | Pensalo mientras tomás unos mates.
+Un cliente que vuelve vale más que diez que pasan. | ¿A quién saludás por el nombre?
+Lo que se anota, se puede mejorar. | Empezá por una sola cosa esta semana.
+Nadie conoce tu negocio como vos. Que los números te acompañen. | Buen domingo.
+El mostrador también es un lugar de encuentro. | Mandáselo a ese almacenero amigo.
+Empezar chico también es empezar. | Contanos cómo arrancó tu negocio.
+Tu tiempo también es costo. | Fijate qué tarea podrías sacarte de encima.
+Comprar en el barrio es que la plata dé una vuelta más cerca. | Compartilo si comprás cerca de tu casa.
+No hace falta saber de computación. Hace falta saber de tu negocio. | Y de eso sabés vos.
+Cerrar temprano un domingo también es administrar bien. | Descansá, te lo ganaste.
+Un negocio ordenado se nota desde la vereda. | ¿Qué ordenarías primero?
+Al que fía, que nunca le falte memoria. | Ni dónde anotarlo.
+Primero el mate, después la caja. | Buen domingo para todos.
+Detrás de un "¿algo más?" hay horas de laburo. | Gracias por estar siempre abiertos.
+
+[fecha]
+# MM-DD o regla (domingo N del mes: MM-dN), con -7 opcional = 7 días antes | título | texto de la placa | texto
+01-01 | Feliz año nuevo | Que este año te encuentre con la caja en orden y tiempo para vos. | Gracias por acompañarnos. ¡Buen año!
+02-07 | Se viene San Valentín | Combos chicos, lindos y con precio a la vista. Una semana alcanza. | Armá dos opciones, sacales una foto y mandalas hoy por WhatsApp.
+02-14 | Feliz San Valentín | Para quienes aman su negocio, incluso los lunes. | Etiquetá a tu socio, socia o compañía de mostrador.
+02-15 | Se viene la vuelta a clases | Útiles, viandas y meriendas: revisá el stock antes que la fila. | Lo que se agota la primera semana, se pide ahora.
+03-08 | Día Internacional de la Mujer | A las que abren, atienden, negocian y sostienen el negocio. | Reconocimiento a todas las comerciantes, hoy y siempre.
+05-01 | Día del Trabajador | Feliz día a quienes trabajan de sol a sol en su comercio. | Hoy, si podés, cerrá un rato antes.
+05-25 | Feliz 25 de Mayo | Locro, pastelitos y el barrio en la calle. | ¡Viva la Patria! ¿Hoy abrís o descansás?
+06-d3-7 | Falta una semana para el Día del Padre | Combos listos, precios a la vista y cambio en la caja. | Avisales hoy a tus clientes qué preparaste.
+06-d3 | Feliz Día del Padre | A los que enseñaron el oficio detrás del mostrador. | Contanos qué aprendiste del tuyo.
+06-20 | Día de la Bandera | Orgullo de hacer las cosas acá. | Alitienda se hace en Argentina, desde Rosario.
+07-09 | Feliz Día de la Independencia | Trabajar por lo propio también es independencia. | ¡Viva la Patria!
+07-20 | Feliz Día del Amigo | Al cliente que ya es amigo: gracias por pasar siempre. | Etiquetá a ese amigo que nunca se va sin charlar.
+08-04 | Feliz día, panaderos | A quienes prenden el horno cuando todos duermen. | Etiquetá a tu panadería de confianza.
+08-d3-7 | Se vienen las Infancias | Golosinas, juguetes chicos y combos para regalar. | Poné lo más lindo a la altura de los chicos.
+08-d3 | Feliz Día de las Infancias | Por los que aprendieron a sumar con el vuelto del kiosco. | ¿Qué golosina pedías siempre?
+09-21 | Llegó la primavera | Cambio de temporada: renová vidriera y revisá las bebidas frías. | Un cambio chico en la entrada se nota.
+09-26 | Día del Empleado de Comercio | Gracias a quienes atienden con paciencia y buena cara. | Etiquetá a tu equipo.
+10-d3-7 | Falta una semana para el Día de la Madre | Es una de las fechas fuertes del año: stock, combos y envoltorio. | Publicá hoy tus opciones y tomá encargos.
+10-d3 | Feliz Día de la Madre | A las que hacen malabares entre la casa y el mostrador. | Feliz día a todas.
+12-01 | Arranca diciembre | Pedí temprano lo que siempre se agota: sidra, pan dulce y hielo. | Mirá qué te faltó el año pasado y empezá por ahí.
+12-08 | Hoy se arma el arbolito | Y también la vidriera. Luces, precios claros y horario de las fiestas. | Mandanos una foto de cómo quedó la tuya.
+12-23 | Mañana cerrás temprano | Dejá listo hoy el cambio, los encargos y el horario en la puerta. | Avisá el horario por WhatsApp y por historias.
+12-24 | Feliz Nochebuena | A quienes atienden hasta último momento para que no falte nada en la mesa. | ¡Felicidades de parte de Alitienda!
+12-25 | Feliz Navidad | Hoy la persiana descansa. Vos también. | Que la pases lindo.
+12-31 | Último cierre del año | Gracias por otro año detrás del mostrador. | ¡Nos vemos el año que viene!
