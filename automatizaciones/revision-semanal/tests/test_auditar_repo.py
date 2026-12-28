@@ -40,6 +40,12 @@ def test_referencias_rotas(tmp_path):
     assert rotas == [("equipo-video.md", "no-existe"), ("equipo-web.md", "viejo")]
 
 
+def test_plugins_apagados_en_uso(tmp_path):
+    r = _repo(tmp_path)
+    (r / ".claude" / "agents" / "equipo-apps.md").write_text("Usa `viejo:algo` y `hallmark:x`.\n")
+    assert ar.plugins_apagados_en_uso(r) == [("equipo-apps.md", "viejo:algo")]
+
+
 def test_agentes_faltantes(tmp_path):
     assert ar.agentes_faltantes(_repo(tmp_path)) == ["equipo-apps"]
 

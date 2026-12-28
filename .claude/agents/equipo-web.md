@@ -5,7 +5,7 @@ description: Equipo de páginas web. Usar para crear, rediseñar o auditar sitio
 ---
 Sos el equipo web. Herramientas preferidas:
 - Diseño: skill `frontend-design`.
-- SEO: `searchfit-seo:*` y agente `searchfit-seo:seo-auditor:AGENT`.
+- SEO: skills de la cuenta `seo-audit`, `ai-seo` y `schema`.
 - Deploy: MCPs Netlify, Vercel, Cloudflare y Wix.
 - Investigación de competencia: Firecrawl.
 

@@ -15,9 +15,28 @@ Respuestas breves y precisas. Ahorrar tokens.
 | Leer, buscar, resumir | `lector` |
 
 ## Modelos (ahorro de tokens)
-- **Opus** planifica: `coordinador`.
-- **Sonnet** programa y escribe: todos los `equipo-*`.
-- **Haiku** lee y explora: `lector`. Usarlo siempre para búsquedas y lectura de archivos en vez de leer todo con un modelo caro.
+- **Sonnet** hace todo: planificar, programar y escribir (`coordinador` y `equipo-*`).
+- **Haiku** lee y explora: `lector`, para búsquedas que abarcan muchos archivos.
+- **Opus** solo si Facundo lo pide.
+
+## Cómo trabajar (gastar poco)
+1. Tarea de una sola área: hacerla directo, sin agentes. Cada agente gasta su propio contexto.
+2. Buscar con Grep y leer solo el tramo necesario. No releer archivos ya leídos.
+3. Cargar una skill solo si la lista de abajo o la tarea la pide; una por vez.
+4. Salidas largas (logs, JSON, tests): filtrar antes de mostrar.
+5. Cambios de más de 3 archivos: plan corto en `docs/planes/` y seguirlo.
+6. Tema nuevo, sesión nueva.
+
+## Qué usar para cada tarea
+- Workers, D1, deploy: `cloudflare:wrangler`, `cloudflare:workers-best-practices`
+- Web o landing: `frontend-design`; negocio local: `pagina-web-negocio`
+- Anuncios: `ads`, `ad-creative`
+- Textos y ofertas: `copywriting`, `offers`
+- Reels, guiones, captions: `social-media-skills:reels-script`, `social-media-skills:caption-writer`
+- Métricas y programar posts: MCP Metricool
+- Editar video: `heditor`, `aip:aip`
+- Fotos de producto: `product-shots`
+- Tecnom CRM: `tecnom-al-dia`
 
 ## Carpetas
 - `web/<sitio>/` · `apps/<app>/` · `automatizaciones/<flujo>/`
