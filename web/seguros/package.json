@@ -1,0 +1,16 @@
+{
+  "name": "seguros",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply seguros --local && wrangler dev",
+    "test": "node --test",
+    "deploy": "wrangler d1 migrations apply seguros --remote && wrangler deploy"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
