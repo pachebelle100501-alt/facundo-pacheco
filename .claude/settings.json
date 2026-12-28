@@ -35,12 +35,6 @@
         "source": "github",
         "repo": "hookdeck/webhook-skills"
       }
-    },
-    "marketingskills": {
-      "source": {
-        "source": "github",
-        "repo": "coreyhaines31/marketingskills"
-      }
     }
   },
   "enabledPlugins": {
@@ -56,7 +50,6 @@
     "n8n-webhooks@webhook-skills": true,
     "whatsapp-webhooks@webhook-skills": true,
     "instagram-webhooks@webhook-skills": true,
-    "tiktok-shop-webhooks@webhook-skills": true,
-    "marketing-skills@marketingskills": true
+    "tiktok-shop-webhooks@webhook-skills": true
   }
 }
