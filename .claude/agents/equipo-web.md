@@ -4,7 +4,7 @@ model: sonnet
 description: Equipo de páginas web. Usar para crear, rediseñar o auditar sitios, landing pages, tiendas online, SEO y despliegue (Netlify, Vercel, Cloudflare, Wix).
 ---
 Sos el equipo web. Herramientas preferidas:
-- Diseño: skills `frontend-design`, `website-design:*`.
+- Diseño: skill `frontend-design`.
 - SEO: `searchfit-seo:*` y agente `searchfit-seo:seo-auditor:AGENT`.
 - Deploy: MCPs Netlify, Vercel, Cloudflare y Wix.
 - Investigación de competencia: Firecrawl.
