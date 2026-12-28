@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Retiro y Seguros</title>
-<meta name="claude:search" content="Sitio informativo de seguros en Argentina: retiro, autos, vida, hogar y otros. Trae un simulador de ahorro para el retiro, un comparador de coberturas de auto, rendimientos contra inflación, preguntas frecuentes y un formulario que arma la consulta. Portada ilustrada con sierras, ruta y carteles viales. También: página de productor de seguros, landing de seguros.">
+<meta name="claude:search" content="Sitio informativo de seguros en Argentina: retiro, autos, vida, hogar y otros. Trae un simulador deslizable de ahorro para el retiro, un comparador de coberturas de auto, un caso de ahorro, preguntas frecuentes y un formulario que arma la consulta. Portada amarilla ilustrada con sierras, un árbol que crece con el ahorro, ruta y carteles viales. También: página de productor de seguros, landing de seguros.">
 <meta name="description" content="Seguro de retiro, auto, vida, hogar y comercio en Argentina: qué cubre cada uno, qué preguntar antes de contratar y cómo consultar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0c1f28);--ink:light-dark(#10303b,#e8f3f5);--soft:light-dark(#46636d,#a9c3cb);--line:light-dark(#c9dbe0,#2a4652);
---sky:light-dark(#bfe6f2,#0f2c3b);--sky2:light-dark(#eaf8f6,#1d4a5b);--sun:light-dark(#ffd257,#f3ead0);
---h1:light-dark(#93c4d4,#23566a);--h2:light-dark(#5796ac,#1b4557);--h3:light-dark(#2f6f86,#153746);
+--sky:light-dark(#ffc933,#0b2532);--sky2:light-dark(#ffe58f,#1d4a5b);--sun:light-dark(#fff8dc,#f3ead0);
+--h1:light-dark(#69b3bd,#23566a);--h2:light-dark(#2f8a9d,#1b4557);--h3:light-dark(#17627a,#153746);
 --g1:light-dark(#4c9a6c,#1f5a45);--g2:light-dark(#2f7d5b,#184a3a);--road:light-dark(#3d4650,#222a31);
 --sign:#0b6b4b;--red:light-dark(#c93420,#ff7a63);--btn:#c93420;--deep:#123f50}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -17,7 +17,7 @@
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
-h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(30px,3.8vw,44px)}h3{font-size:22px}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.02}h2{font-size:clamp(30px,3.8vw,44px)}h3{font-size:22px}
 p{margin:0;max-width:66ch}a{color:inherit}ul{margin:0;padding-left:1.2em}li{margin:6px 0}
 .band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1180px;margin:auto;display:grid;gap:clamp(24px,3.5vw,44px)}
 .two{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -29,12 +29,25 @@ small,.note{font-size:14.5px;color:var(--soft)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;gap:20px;align-items:center;justify-content:space-between}
 header b{font-weight:800;font-size:20px;white-space:nowrap}
 nav{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:11px;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
-#aviso{background:var(--sun);color:#10303b;padding:8px max(5vw,16px);font-size:15px}
+#aviso{background:#10303b;color:#fff;padding:8px max(5vw,16px);font-size:15px}
 .hero{background:linear-gradient(var(--sky),var(--sky2));padding-top:clamp(28px,4vw,52px)}
 .hero>div{padding:0 max(5vw,16px)}.hero .in{gap:16px;padding:0}.hero p{font-size:20px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
-.hero svg{display:block;width:100%;height:clamp(300px,34vw,470px);margin-top:4px}
-.hero svg a text{fill:#fff;font:800 27px Overpass,sans-serif}.hero svg a:hover rect{fill:#0e8a61}
+.hero>svg{display:block;width:100%;height:clamp(300px,34vw,470px);margin-top:4px}
+.hero>svg a text{fill:#fff;font:800 27px Overpass,sans-serif}.hero>svg a:hover rect{fill:#0e8a61}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,60px);align-items:center;max-width:1180px;margin:auto}
+.top>div:first-child{display:grid;gap:20px}
+#simulador{background:light-dark(#fff,#0c1f28);border-radius:14px;padding:clamp(20px,2.6vw,32px);display:grid;gap:16px;box-shadow:0 14px 0 #10303b26}
+#simulador p{font-size:16px}#simulador .big{color:var(--red);font-size:clamp(42px,5.6vw,68px)}
+.sl{display:grid;gap:4px}.sl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.sl output{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;min-height:44px;padding:0;margin:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--btn) var(--p,0%),light-dark(#d5e3e7,#2a4652) var(--p,0%))}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--btn) var(--p,0%),light-dark(#d5e3e7,#2a4652) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#fff;border:9px solid var(--btn);box-shadow:0 2px 5px #0005}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:34px;height:34px;border-radius:50%;background:#fff;border:9px solid var(--btn);box-shadow:0 2px 5px #0005}
+#area{display:block;width:100%;height:110px}.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:var(--c)}
+#arbol{transform-origin:445px 402px;transition:transform .35s}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);padding-top:24px}.nums b{display:block;font-size:clamp(24px,3.6vw,42px);line-height:1.1}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;border-top:4px solid var(--ink)}
 .steps li{padding:18px 24px 0 0;margin:0}.steps h3{margin-bottom:6px}
 .deep{background:var(--deep);color:#fff;--ink:#fff;--soft:#c4dde5;--line:#3b6b7d;--red:#ff9c88}
@@ -59,16 +72,24 @@ dl{margin:0;display:grid}dl div{display:grid;grid-template-columns:minmax(0,11em
 details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{padding:16px 0;font-weight:600;font-size:19px;cursor:pointer}details p{padding-bottom:18px}
 #msg{white-space:pre-wrap;padding:16px;background:#0d3140;border-radius:6px}
 footer a{display:inline-block;padding:4px 0}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap;gap:0}nav{width:100%;margin-left:-11px}}
-@media(max-width:600px){.steps,.list,.f3{grid-template-columns:minmax(0,1fr)}.steps li{padding-right:0}.bar{grid-template-columns:7em minmax(0,1fr)}th,td{padding:11px 4px;font-size:14.5px}thead th{font-size:15px}thead small{font-size:13px}dl div{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap;gap:0}nav{width:100%;margin-left:-11px}}
+@media(max-width:600px){.nums{gap:8px}.nums b{font-size:19px}.steps,.list,.f3{grid-template-columns:minmax(0,1fr)}.steps li{padding-right:0}.bar{grid-template-columns:7em minmax(0,1fr)}th,td{padding:11px 4px;font-size:14.5px}thead th{font-size:15px}thead small{font-size:13px}dl div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#arbol{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
 <div id="aviso" hidden></div>
 <header><b data-c="nombre"></b><nav aria-label="Secciones"><a href="#retiro">Retiro</a><a href="#autos">Autos</a><a href="#vida">Vida</a><a href="#otros">Otros</a><a href="#preguntas">Preguntas</a><a href="#consulta">Consultar</a></nav></header>
 <main>
-<section class="hero"><div><div class="in"><h1>Seguros de retiro, auto y vida, explicados en claro</h1>
-<p>Qué cubre cada uno, qué letra chica mirar y cuánto podrías juntar para tu retiro. Tocá un cartel o empezá por el simulador.</p>
-<div class="acts"><a class="btn" href="#simulador">Simular mi retiro</a><a class="btn alt" href="#consulta">Hacer una consulta</a></div></div></div>
+<section class="hero"><div><div class="top"><div><h1>Empezá hoy con $50.000 por mes</h1>
+<p>Armá un capital propio para tu retiro y viví más tranquilo cuando dejes de trabajar. Deslizá y mirá cómo crece.</p>
+<div class="acts"><a class="btn alt" href="#retiro">Cómo funciona</a><a class="btn alt" href="#autos">Busco otro seguro</a></div></div>
+<div id="simulador"><h3>Simulá tu retiro</h3>
+<div class="sl"><label for="aporte">Aporte por mes<output id="oAporte" for="aporte"></output></label><input id="aporte" type="range" min="50000" max="1000000" step="10000" value="50000"></div>
+<div class="sl"><label for="anios">Años de ahorro<output id="oAnios" for="anios"></output></label><input id="anios" type="range" min="5" max="40" step="1" value="30"></div>
+<div><p id="r1"></p><div class="big" id="r2"></div><p id="r4"></p></div>
+<svg id="area" aria-hidden="true"></svg><div class="key"><span style="--c:var(--h2)">Tu aporte: <b id="kA"></b></span><span style="--c:var(--btn)">Rendimiento estimado: <b id="kR"></b></span></div>
+<fieldset><legend>Rendimiento anual por encima de la inflación</legend><div class="chips"><label><input type="radio" name="esc" id="esc-0" value="0"><span>0%</span></label><label><input type="radio" name="esc" id="esc-2" value="2" checked><span>2%</span></label><label><input type="radio" name="esc" id="esc-3" value="3"><span>3%</span></label></div></fieldset>
+<a class="btn" id="quiero" href="#consulta">Quiero mi plan</a>
+<p class="note" style="font-size:14.5px">Estimación en pesos de hoy, con aportes actualizados por inflación. El rendimiento es un supuesto, no está garantizado: puede ser menor, incluso inferior a la inflación. No descuenta gastos ni impuestos.</p></div></div></div>
 <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Sierras con una ruta, una casa, una familia y una pareja mayor bajo un árbol">
 <circle cx="1010" cy="96" r="46" fill="var(--sun)"/>
 <path d="M0 250Q160 120 330 200T640 150T930 190T1200 130T1440 220V520H0Z" fill="var(--h1)"/>
@@ -77,8 +98,8 @@ footer a{display:inline-block;padding:4px 0}
 <path d="M0 385Q360 335 720 365T1440 360V520H0Z" fill="var(--g1)"/><path d="M0 412Q400 385 760 402T1440 398V520H0Z" fill="var(--g2)"/>
 <g fill="var(--g2)"><ellipse cx="180" cy="352" rx="46" ry="40"/><ellipse cx="236" cy="366" rx="34" ry="28"/><ellipse cx="1240" cy="350" rx="52" ry="42"/><ellipse cx="1310" cy="362" rx="36" ry="28"/></g>
 <!-- árbol, banco y pareja -->
-<path d="M424 402Q432 330 420 280L438 292Q440 260 436 240H450Q450 280 454 296L474 274Q456 330 462 402Z" fill="#6b4a38"/>
-<g fill="#23694b"><ellipse cx="400" cy="246" rx="56" ry="42"/><ellipse cx="490" cy="240" rx="58" ry="44"/><ellipse cx="445" cy="212" rx="66" ry="46"/></g><g fill="#3d8f63"><ellipse cx="392" cy="234" rx="38" ry="24"/><ellipse cx="438" cy="196" rx="46" ry="24"/><ellipse cx="490" cy="224" rx="36" ry="20"/></g>
+<g id="arbol"><path d="M424 402Q432 330 420 280L438 292Q440 260 436 240H450Q450 280 454 296L474 274Q456 330 462 402Z" fill="#6b4a38"/>
+<g fill="#23694b"><ellipse cx="400" cy="246" rx="56" ry="42"/><ellipse cx="490" cy="240" rx="58" ry="44"/><ellipse cx="445" cy="212" rx="66" ry="46"/></g><g fill="#3d8f63"><ellipse cx="392" cy="234" rx="38" ry="24"/><ellipse cx="438" cy="196" rx="46" ry="24"/><ellipse cx="490" cy="224" rx="36" ry="20"/></g></g>
 <ellipse cx="530" cy="408" rx="68" ry="7" fill="#0003"/>
 <g fill="#8a5a3c"><path d="M480 346h102v7H480zM480 360h102v7H480zM474 380h114v8H474z"/><path d="M484 388h7v18h-7zM572 388h7v18h-7z"/></g>
 <path d="M494 382V352q0-14 14-14t14 14v30h12v24h-9v-15h-31z" fill="#f2f6f7"/><path d="M536 382V352q0-14 14-14t14 14v30h8v24h-9v-15h-27z" fill="#ffd257"/>
@@ -111,7 +132,7 @@ footer a{display:inline-block;padding:4px 0}
 <ol class="steps"><li><h3>Aportás</h3><p>Una cuota mensual en pesos o en dólares, según el plan. En muchos planes podés subirla, bajarla, pausarla o sumar aportes extra.</p></li><li><h3>Se invierte</h3><p>La aseguradora invierte los fondos y acredita el rendimiento en tu cuenta individual. Suele haber una tasa mínima garantizada.</p></li><li><h3>Cobrás</h3><p>A la edad que elegiste, retirás el capital o lo convertís en una renta mensual.</p></li></ol>
 <div class="two"><div class="head"><h3>Las formas de cobrar una renta</h3><dl>
 <div><dt>Vitalicia</dt><dd>Un ingreso mensual mientras vivas.</dd></div><div><dt>Garantizada</dt><dd>Si fallecés antes de 5, 10 o 15 años, tu beneficiario cobra hasta completar ese plazo.</dd></div><div><dt>Extensible</dt><dd>Después de tu fallecimiento, otra persona sigue cobrando una parte o el total.</dd></div><div><dt>Temporaria</dt><dd>Se cobra durante un período fijo, hasta agotar el fondo.</dd></div></dl><small>Las opciones y los plazos cambian según la compañía.</small></div>
-<div class="head"><h3>Preguntá esto antes de firmar</h3><ul>
+<div class="head"><h3>Antes de firmar, revisá esto</h3><ul>
 <li><b>¿Cuánto de mi cuota se invierte?</b> Una parte paga gastos de adquisición, administración y coberturas. Pedí el porcentaje por escrito.</li>
 <li><b>¿Qué quita hay si retiro antes?</b> Suele ser más alta en los primeros años y baja con la antigüedad.</li>
 <li><b>¿Qué parte del rendimiento me transfieren?</b> Depende del plan.</li>
@@ -119,23 +140,14 @@ footer a{display:inline-block;padding:4px 0}
 </div></section>
 
 <section class="band deep"><div class="in">
-<div class="head"><h2>En pesos, el ahorro creció, pero los precios crecieron más</h2><p>Rendimiento acumulado de Federación Patronal Seguros de Retiro a noviembre de 2026, comparado con la inflación del mismo período.</p></div>
-<div class="two"><div class="bars" id="rend"></div>
-<div class="head"><h3>El caso de Fede</h3><p>Empezó en septiembre de 2021 con $10.000 por mes y actualizó su aporte cada seis meses por inflación. Hoy aporta $149.527.</p><div id="fede"></div><p class="note">Ejemplo publicado por la aseguradora con datos reales del período. Son pesos de cada momento, sin ajustar por inflación.</p>
-<p>Por eso conviene mirar también en qué invierte el fondo y si hay un plan en dólares.</p></div></div>
+<div class="head"><h2>El ejemplo de Fede: empezó con $10.000 por mes</h2><p>Arrancó en septiembre de 2021 con Federación Patronal Seguros de Retiro y actualizó su aporte cada seis meses por inflación. Hoy aporta $149.527.</p></div>
+<div class="two"><div>Aportó en total<div class="big">$3.827.511</div></div><div>Tiene en su cuenta<div class="big" style="color:#ffd257">$7.298.734</div></div></div>
+<p class="note">Ejemplo publicado por la aseguradora con datos reales del período, a noviembre de 2026. Son pesos nominales de cada momento, sin descontar la inflación.</p>
+<div class="head"><h3>Rendimiento nominal acumulado en pesos, a noviembre de 2026</h3><div class="nums" id="rend"></div><p class="note">Los rendimientos pasados no garantizan rendimientos futuros y estos porcentajes no descuentan la inflación. Es el promedio ponderado de las carteras de cada plan; lo asignado varía según el esquema de capitalización y el porcentaje de transferencia.</p></div>
 <div class="two"><div><h3>En qué está invertido</h3><div id="inst"></div></div><div><h3>Cómo se ajusta</h3><div id="ajus"></div></div></div>
-<p class="note">Los rendimientos pasados no garantizan rendimientos futuros. El dato es el promedio ponderado de las carteras de cada plan que gestiona la aseguradora; lo asignado varía según el esquema de capitalización y el porcentaje de transferencia. Inflación: IPC nacional del INDEC, noviembre contra noviembre.</p>
 </div></section>
 
-<section class="band tint" id="simulador"><div class="in">
-<div class="head"><h2>¿Cuánto podrías juntar?</h2><p>El resultado está en pesos de hoy: supone que actualizás tu aporte por inflación.</p></div>
-<div class="two"><div class="calc"><div class="f3"><label for="edad">Tu edad<input id="edad" type="number" inputmode="numeric" min="18" max="69" value="35"></label><label for="retiroEdad">Edad de retiro<input id="retiroEdad" type="number" inputmode="numeric" min="19" max="80" value="65"></label><label for="aporte">Aporte mensual<input id="aporte" type="text" inputmode="numeric" value="100.000"></label></div>
-<fieldset><legend>¿Cómo le va al fondo contra la inflación?</legend><div class="chips"><label><input type="radio" name="esc" id="esc-pierde" value="-3"><span>Pierde 3% por año</span></label><label><input type="radio" name="esc" id="esc-empata" value="0" checked><span>Empata</span></label><label><input type="radio" name="esc" id="esc-gana" value="2"><span>Gana 2% por año</span></label></div></fieldset>
-<p class="note">Perder 3% por año equivale a lo que pasó en los últimos cinco años con el rendimiento de arriba.</p></div>
-<div class="head" aria-live="polite"><p id="r1"></p><div class="big" id="r2"></div><div id="r3"></div><p id="r4"></p></div></div>
-<p class="note">Cálculo orientativo, no es una oferta. No descuenta gastos, coberturas, quitas ni impuestos, que bajan el resultado.</p>
-<div class="two"><div class="head"><h3>Beneficio en Ganancias</h3><p>Si pagás Ganancias, podés deducir lo que aportás a un seguro de retiro hasta <b>$753.472,14 por año</b> en 2026. El seguro de vida tiene otro tope igual, aparte. Con monotributo no hay deducción.</p></div><div class="head"><h3>Si te pasa algo</h3><p>El fondo acumulado va a los beneficiarios que hayas elegido. Podés cambiarlos durante la vigencia y repartir porcentajes entre varios.</p></div></div>
-</div></section>
+<section class="band tint"><div class="in two"><div class="head"><h2>Pagás menos Ganancias</h2><p>Si pagás Ganancias, podés deducir lo que aportás a un seguro de retiro hasta <b>$753.472,14 por año</b> en 2026. El seguro de vida tiene otro tope igual, aparte. Con monotributo no hay deducción.</p></div><div class="head"><h2>El ahorro queda para los tuyos</h2><p>Si fallecés antes de retirarte, el fondo acumulado va a los beneficiarios que hayas elegido. Podés cambiarlos durante la vigencia y repartir porcentajes entre varios.</p></div></div></section>
 
 <section class="band" id="autos"><div class="in">
 <div class="head"><h2>Seguro de auto: elegí según lo que no podrías pagar</h2><p>Para circular, el seguro contra terceros es obligatorio. El resto depende del valor del auto y de tu bolsillo.</p></div>
@@ -150,7 +162,7 @@ footer a{display:inline-block;padding:4px 0}
 <section class="band tint" id="vida"><div class="in">
 <div class="head"><h2>Seguro de vida: proteger a otros, y también ahorrar</h2><p>Hay dos tipos. El de riesgo paga un capital a tus beneficiarios si fallecés, y puede sumar invalidez o enfermedades graves. El que incluye ahorro, además, arma un fondo que podés usar en vida.</p></div>
 <div class="two"><div class="head"><h3>Life Planning, de SMG LIFE</h3><p>Es un programa de ahorro a largo plazo de Swiss Medical Seguros. Según su folleto, sirve para:</p><ul><li>Complementar una futura jubilación.</li><li>Dejar un capital a tus hijos o seres queridos.</li><li>Cubrir imprevistos, como una enfermedad, una mudanza o una reparación, con rescates o préstamos sobre tu cuenta.</li><li>Armar un fondo para tu independencia financiera.</li></ul></div>
-<div class="head"><h3>Tasa mínima garantizada</h3><div style="display:flex;gap:40px;flex-wrap:wrap"><div><div class="big">4%</div>anual en pesos</div><div><div class="big">2%</div>anual en dólares</div></div><p>Es un piso, no lo que vas a ganar. En pesos, un 4% anual queda muy por debajo de la inflación, que fue de 31,9% en los últimos doce meses. La rentabilidad real se puede consultar a la compañía durante toda la vigencia.</p><small>Datos del folleto de la compañía. Las condiciones que valen son las de la póliza.</small></div></div>
+<div class="head"><h3>Tasa mínima garantizada</h3><div style="display:flex;gap:40px;flex-wrap:wrap"><div><div class="big">4%</div>anual en pesos</div><div><div class="big">2%</div>anual en dólares</div></div><p>Es un piso, no lo que vas a ganar. La rentabilidad real se puede consultar a la compañía durante toda la vigencia.</p><small>Datos del folleto de la compañía. Las condiciones que valen son las de la póliza.</small></div></div>
 <dl><div><dt>Beneficiarios</dt><dd>Los elegís vos. Si no designás a nadie, cobran tus herederos legales.</dd></div><div><dt>En el trabajo</dt><dd>En relación de dependencia existe un seguro colectivo de vida obligatorio, que contrata el empleador. Un seguro propio se suma a ese.</dd></div><div><dt>Más de uno</dt><dd>Podés tener varios seguros de vida a la vez. Contale a alguien de confianza dónde está la póliza.</dd></div></dl>
 </div></section>
 
@@ -160,7 +172,7 @@ footer a{display:inline-block;padding:4px 0}
 <details open><summary>¿Seguro de retiro y seguro de vida son lo mismo?</summary><p>No. El de retiro está pensado para que cobres vos cuando dejes de trabajar. El de vida protege a tus beneficiarios si fallecés. Algunos seguros de vida también incluyen ahorro.</p></details>
 <details><summary>¿Puedo sacar la plata antes de jubilarme?</summary><p>En general sí, en forma parcial o total, con las condiciones de cada póliza. Puede haber una quita y la ganancia puede tributar. Pedí la tabla de rescates antes de contratar.</p></details>
 <details><summary>¿Cuál es el aporte mínimo?</summary><p>Lo fija cada compañía y cambia seguido, por eso no lo publicamos. Consultanos y te pasamos el valor vigente.</p></details>
-<details><summary>¿Conviene en pesos o en dólares?</summary><p>Depende de en qué moneda ganás y gastás, y de cuánto falta para tu retiro. En pesos, el riesgo principal es perder contra la inflación. En dólares, el rendimiento suele ser menor y la cuota se mueve con el tipo de cambio.</p></details>
+<details><summary>¿Conviene en pesos o en dólares?</summary><p>Depende de en qué moneda ganás y gastás, y de cuánto falta para tu retiro. En pesos, importa cuánto rinde el fondo después de la inflación. En dólares, la tasa suele ser menor y la cuota se mueve con el tipo de cambio.</p></details>
 <details><summary>¿Qué necesito para cotizar el auto?</summary><p>Marca, modelo, versión y año, código postal, uso particular o comercial, si tiene GNC y dónde duerme el auto.</p></details>
 <details><summary>¿Cómo verifico a una aseguradora o a un productor?</summary><p>La Superintendencia de Seguros de la Nación publica las compañías autorizadas y el registro de productores. Atiende consultas en el 0800-666-8400.</p></details></div></div></section>
 
@@ -170,7 +182,7 @@ footer a{display:inline-block;padding:4px 0}
 <div class="head" style="align-content:start"><h3>Tu mensaje</h3><div id="msg"></div><div class="acts"><a class="btn" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn alt" type="button" id="copiar">Copiar mensaje</button></div><p class="note" id="estado" role="status"></p></div></form></div></section>
 </main>
 <footer class="band"><div class="in"><div class="two"><div class="head"><h3 data-c="nombre"></h3><p id="legal"></p><p>Superintendencia de Seguros de la Nación: 0800-666-8400<br><a href="https://www.argentina.gob.ar/ssn">www.argentina.gob.ar/ssn</a></p></div>
-<div class="head"><h3>De dónde salen los datos</h3><p class="note">Rendimientos: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p class="note"><a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">Límites de responsabilidad civil 2027</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">Siniestros de autos, SSN</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">Seguro de vida, SSN</a> · <a href="https://inflacion.app/ipc/ipc-historico-mensual/">Serie de inflación</a> · <a href="https://farello.com.ar/simulador-ganancias/">Topes de Ganancias 2026</a></p></div></div>
+<div class="head"><h3>De dónde salen los datos</h3><p class="note">Rendimientos: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p class="note"><a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">Límites de responsabilidad civil 2027</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">Siniestros de autos, SSN</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">Seguro de vida, SSN</a> · <a href="https://farello.com.ar/simulador-ganancias/">Topes de Ganancias 2026</a></p></div></div>
 <p class="note">Información general, actualizada al 28 de diciembre de 2026. No es una oferta ni reemplaza las condiciones de cada póliza.</p></div></footer>
 <script>
 {
@@ -180,9 +192,7 @@ const CONFIG = {
   productor: "",                // nombre y apellido del productor
   matricula: "",                // matrícula SSN
   whatsapp: "",                 // con 549 y característica, sin 0 ni 15. Ej: 5493510000000
-  rendimiento: [                // [período, rendimiento %, inflación %]
-    ["1 año", 25.82, 31.90], ["3 años", 350.09, 360.95], ["5 años", 1890.21, 2214.18]
-  ],
+  rendimiento: [["1 año", 25.82], ["3 años", 350.09], ["5 años", 1890.21]], // nominal acumulado, en %
   instrumentos: [["Títulos públicos nacionales",37.74],["Fondos comunes",29.40],["Títulos provinciales",8.59],["Plazo fijo",8.58],["Obligaciones negociables",8.32],["Acciones sin cotización",7.37]],
   ajuste: [["Pesos",31.31],["Dólar",25.56],["CER (inflación)",21.76],["TAMAR",12.01],["Dólar linked",4.47],["UVA",4.19],["Badlar",0.69]],
   otros: [
@@ -200,24 +210,32 @@ const bar=(t,v,max,c,txt)=>`<div class="bar"><span>${t}</span><div style="--c:${
 document.querySelectorAll('[data-c]').forEach(e=>e.textContent=CONFIG[e.dataset.c]);
 $('legal').textContent=CONFIG.matricula?`${CONFIG.productor}, productor asesor de seguros. Matrícula SSN ${CONFIG.matricula}.`:'Productor asesor de seguros. Matrícula SSN: a completar.';
 if(!CONFIG.matricula||!CONFIG.whatsapp){$('aviso').hidden=false;$('aviso').textContent='Vista previa: faltan el nombre definitivo, la matrícula y el WhatsApp.'}
-$('rend').innerHTML=CONFIG.rendimiento.map(([p,r,i])=>`<div><h3>${p}</h3>${bar('Rendimiento',r,Math.max(r,i),'#ffd257',n(r)+'%')}${bar('Inflación',i,Math.max(r,i),'#ff8a73',n(i,1)+'%')}</div>`).join('');
-$('fede').innerHTML=bar('Aportó',3827511,7298734,'#8fc7da','$3.827.511')+bar('Tiene',7298734,7298734,'#ffd257','$7.298.734');
+$('rend').innerHTML=CONFIG.rendimiento.map(([p,v])=>`<div><b>${n(v)}%</b>${p}</div>`).join('');
 for(const [id,k] of [['inst','instrumentos'],['ajus','ajuste']])$(id).innerHTML=CONFIG[k].map(([t,v])=>bar(t,v,CONFIG[k][0][1],'#8fc7da',n(v)+'%')).join('');
 $('lista').innerHTML=CONFIG.otros.map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p><a href="#consulta" data-t="${t}">Consultar</a></div>`).join('');
 // simulador
-const num=s=>+String(s).replace(/\D/g,'');
+let visto=0,anim=0;
 function sim(){
-  const e=+$('edad').value,r=+$('retiroEdad').value,a=num($('aporte').value),t=+document.querySelector('[name=esc]:checked').value;
-  if(!(e>=18&&r>e&&r<=80&&a>0)){$('r1').textContent='Revisá los datos: la edad de retiro tiene que ser mayor que la tuya (hasta 80) y el aporte, mayor que cero.';$('r2').textContent='';$('r3').innerHTML='';$('r4').textContent='';return}
-  const m=(r-e)*12,i=Math.pow(1+t/100,1/12)-1,f=i?a*(Math.pow(1+i,m)-1)/i:a*m,p=a*m,mx=Math.max(f,p);
-  $('r1').textContent=`En ${r-e} ${r-e===1?'año':'años'}, a los ${r}, tendrías`;$('r2').textContent=pesos(f);
-  $('r3').innerHTML=bar('Aportás',p,mx,'var(--h2)',pesos(p))+bar('Juntás',f,mx,'var(--red)',pesos(f));
-  $('r4').textContent=`Repartido en 20 años de retiro, son unos ${pesos(f/240)} por mes en pesos de hoy.`;
+  const a=+$('aporte').value,y=+$('anios').value,t=+document.querySelector('[name=esc]:checked').value;
+  const i=Math.pow(1+t/100,1/12)-1,cap=m=>i?a*(Math.pow(1+i,m)-1)/i:a*m,f=cap(y*12),ap=a*y*12;
+  for(const e of [$('aporte'),$('anios')])e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');
+  $('oAporte').textContent=pesos(a);$('oAnios').textContent=y;$('aporte').setAttribute('aria-valuetext',pesos(a));$('anios').setAttribute('aria-valuetext',`${y} años, capital estimado ${pesos(f)}`);
+  $('r1').textContent=`En ${y} años podrías tener, en pesos de hoy, un estimado de`;
+  $('r4').textContent=`Equivale a unos ${pesos(f/240)} por mes durante 20 años de retiro.`;
+  $('kA').textContent=pesos(ap);$('kR').textContent=pesos(f-ap);
+  $('arbol').style.transform=`scale(${.55+.6*Math.min(1,y/40)*(.75+.25*Math.min(1,a/500000))})`;
+  // área: aporte abajo, rendimiento arriba
+  const w=$('area').clientWidth,h=110,px=k=>(k/y*w).toFixed(1),py=v=>(h-v/f*(h-6)).toFixed(1),ks=[...Array(y+1).keys()];
+  const A=ks.map(k=>`${px(k)} ${py(a*12*k)}`),C=ks.map(k=>`${px(k)} ${py(cap(k*12))}`);
+  $('area').innerHTML=`<path d="M${C.join('L')}L${w} ${h}L0 ${h}Z" fill="var(--btn)"/><path d="M${A.join('L')}L${w} ${h}L0 ${h}Z" fill="var(--h2)"/>`;
+  // número que sube
+  cancelAnimationFrame(anim);const d=visto,t0=performance.now();
+  if(!d||matchMedia('(prefers-reduced-motion:reduce)').matches){visto=f;$('r2').textContent=pesos(f)}
+  else{const paso=q=>{const z=Math.min(1,Math.max(0,(q-t0)/300));visto=d+(f-d)*(1-Math.pow(1-z,3));$('r2').textContent=pesos(visto);if(z<1)anim=requestAnimationFrame(paso)};anim=requestAnimationFrame(paso)}
 }
-for(const i of ['edad','retiroEdad'])$(i).addEventListener('input',sim);
+for(const k of ['aporte','anios'])$(k).addEventListener('input',sim);
 document.querySelectorAll('[name=esc]').forEach(e=>e.addEventListener('change',sim));
-$('aporte').addEventListener('input',()=>{const v=num($('aporte').value);$('aporte').value=v?n(v,0):'';sim()});
-sim();
+const roArea=new ResizeObserver(sim);roArea.observe($('area'));sim();
 // coberturas de auto
 const filas=[["Daños a otras personas y autos","sí","sí","sí","sí"],["Robo e incendio total","no","sí","sí","sí"],["Destrucción total por accidente","no","sí","sí","sí"],["Robo e incendio parcial","no","no","sí","sí"],["Arreglos de tu auto por un choque","no","no","no","con franquicia"]];
 $('cob').tBodies[0].innerHTML=filas.map(f=>`<tr><td>${f[0]}</td>${f.slice(1).map(c=>`<td class="${c==='no'?'n':'y'}">${c[0].toUpperCase()+c.slice(1)}</td>`).join('')}</tr>`).join('');
@@ -236,6 +254,7 @@ if(!CONFIG.whatsapp){$('wa').hidden=true;$('wa').style.display='none';$('estado'
 $('form').addEventListener('input',arma);$('form').addEventListener('change',arma);$('form').addEventListener('submit',e=>e.preventDefault());
 $('lista').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;$(t==='Moto'?'tipo-1':/Hogar|Comercio/.test(t)?'tipo-3':'tipo-4').checked=true;if(!$('detalle').value&&!/Hogar|Moto/.test(t))$('detalle').value=t+': ';arma()});
 $('copiar').addEventListener('click',()=>navigator.clipboard.writeText(texto).then(()=>$('estado').textContent='Mensaje copiado.',()=>$('estado').textContent='No se pudo copiar. Seleccioná el texto y copialo a mano.'));
+$('quiero').addEventListener('click',()=>{$('tipo-0').checked=true;$('detalle').value=`Simulé ${pesos(+$('aporte').value)} por mes durante ${$('anios').value} años y quiero ver planes.`;arma()});
 arma();
 }
 </script>
