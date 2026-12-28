@@ -87,7 +87,16 @@ dl{display:grid}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax
 /* consulta */
 .campo{display:grid;gap:7px;font-weight:500}.campo input,.campo textarea{width:100%;min-height:52px;padding:13px 16px;border:1.5px solid #4b8374;border-radius:12px;background:#0a4a3d;color:#fff;font:400 17px Onest,sans-serif}
 .osc .seg span{border-color:#4b8374}.osc .seg input:checked+span{background:#fff;color:var(--ink);border-color:#fff}
-#msg{white-space:pre-wrap;background:#fff;color:var(--ink);padding:18px 20px;border-radius:18px 18px 18px 4px;font-size:18px}
+.btn.c{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px #9db5ad}.btn.c:hover{background:var(--mint)}.btn[disabled]{opacity:.6;cursor:wait}
+[hidden]{display:none!important}
+#alta{width:min(520px,100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;padding:28px 24px 24px;color:var(--ink);background:#fff}
+#alta::backdrop{background:#052e26b8}#alta[open]{animation:sube .3s cubic-bezier(.2,.8,.2,1)}@keyframes sube{from{transform:translateY(28px);opacity:0}}
+#alta h3{font-size:27px;padding-right:44px;outline:0}#alta form,#p2{display:grid;gap:16px;margin-top:18px}.res-plan{margin-top:8px;color:var(--soft)}.res-plan:empty{display:none}
+#alta .campo input,#alta .campo select{background:#fff;color:var(--ink);border-color:#8fa9a1}.campo select{width:100%;min-height:52px;padding:0 14px;border:1.5px solid;border-radius:12px;font:400 17px Onest,sans-serif}
+#alta [aria-invalid=true]{border-color:#c22f0d}.falla{color:#b02a0b;font-weight:500}.falla:empty{display:none}.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tilde{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;padding:4px 0}.tilde input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--deep2)}
+.cerrar{position:absolute;right:12px;top:12px;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-content:center}.cerrar:hover{background:var(--mint)}
+.trampa{position:absolute;left:-9999px}#google{min-height:44px}
 footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 #fijo{position:fixed;inset:auto 0 0;z-index:15;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 var(--line);display:none;transform:translateY(110%);transition:transform .3s;visibility:hidden}#fijo.ver{transform:none;visibility:visible}#fijo .btn{width:100%}
 @media(max-width:900px){
@@ -95,6 +104,7 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
  #menu{display:block}nav{position:absolute;inset:68px 0 auto;display:none;background:#fff;color:var(--ink);padding:8px 20px 24px;box-shadow:0 20px 30px #0c2b2526;flex-direction:column;align-items:stretch}nav a{padding:14px 0;font-size:19px}nav .btn{margin:10px 0 0;min-height:52px}header.ab{background:#fff;color:var(--ink)}header.ab nav{display:flex}
  .sim,.g2{grid-template-columns:minmax(0,1fr)}.ctl{border:1px solid var(--line);border-width:0 1px;border-radius:0;order:3;gap:12px;padding:20px}.res{display:contents}.res>div:first-child{padding:24px 20px 0}.barras{height:clamp(150px,44vw,300px);margin:0;order:2}.sim .key{order:4;padding:18px 20px 22px}.sl output{font-size:27px}.sl label{white-space:nowrap}.lista{grid-template-columns:repeat(2,minmax(0,1fr))}#fijo{display:block}}
 @media(max-width:620px){
+ .par{grid-template-columns:minmax(0,1fr)}
  h1{font-size:clamp(33px,10vw,48px)}.ctl input[type=range]{height:44px}
  .hero .rubros .w{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:0 12px}.rubros button{padding:16px 4px;text-align:center}.rubros button::before{inset:0 6px auto}.rubros b{font-size:17px}.rubros button span{display:none}
  .camino{grid-template-columns:minmax(0,1fr);gap:28px;padding-left:44px;margin-top:36px}.camino svg.h{display:none}.camino li{padding-top:0}.camino::before{content:"";position:absolute;left:13px;top:12px;bottom:40px;width:3px;background:var(--deep2)}.camino li::before{content:"";position:absolute;left:-40px;top:5px;width:21px;height:21px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 4px #fff}
@@ -114,7 +124,7 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 <div class="sl"><label for="aporte">Aporte por mes<output id="oAporte" for="aporte"></output></label><input id="aporte" type="range" min="50000" max="1000000" step="10000" value="50000"><div class="ext"><span>$50.000</span><span>$1.000.000</span></div></div>
 <div class="sl"><label for="anios">Años de ahorro<output id="oAnios" for="anios"></output></label><input id="anios" type="range" min="5" max="40" value="30"><div class="ext"><span>5 años</span><span>40 años</span></div></div>
 <fieldset><legend>Rendimiento anual sobre la inflación</legend><div class="seg"><label><input type="radio" name="esc" id="esc-0" value="0"><span>0%</span></label><label><input type="radio" name="esc" id="esc-2" value="2" checked><span>2%</span></label><label><input type="radio" name="esc" id="esc-3" value="3"><span>3%</span></label></div></fieldset>
-<a class="btn" id="quiero" href="#consulta">Quiero este plan</a></div>
+<button class="btn" type="button" id="quiero">Recibir este plan por WhatsApp</button><button class="btn c" type="button" id="contrato">Quiero contratarlo</button></div>
 <div class="res"><div><p id="r1"></p><div class="big" id="r2"></div><p id="r4"></p></div><div class="barras"><canvas id="cbar" aria-hidden="true"></canvas></div><div class="key"><span style="--c:#0f6b57">Tu aporte: <b id="kA"></b></span><span style="--c:#ff7a4d">Rendimiento estimado: <b id="kR"></b></span></div></div></div>
 <p class="note" style="margin-top:18px;max-width:90ch">Estimación en pesos de hoy, con aportes actualizados por inflación. El rendimiento es un supuesto, no está garantizado: puede ser menor, incluso inferior a la inflación. No descuenta gastos ni impuestos.</p></div></section>
 
@@ -146,12 +156,29 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 <details><summary>¿Qué necesito para cotizar el auto?</summary><div><p>Marca, modelo, versión y año, código postal, uso particular o comercial, si tiene GNC y dónde duerme el auto.</p></div></details>
 <details><summary>¿Cómo verifico a una aseguradora o a un productor?</summary><div><p>La Superintendencia de Seguros de la Nación publica las compañías autorizadas y el registro de productores. Atiende en el 0800-666-8400.</p></div></details></div></div></section>
 
-<section class="osc" id="consulta"><div class="w"><form class="g2" id="form"><div class="stack" style="gap:24px"><h2>Contanos qué querés asegurar</h2><fieldset><legend>Tipo de seguro</legend><div class="seg" id="tipos"></div></fieldset>
-<label class="campo" for="nombre">Tu nombre<input id="nombre" autocomplete="given-name"></label><label class="campo" for="ciudad">Tu ciudad<input id="ciudad" autocomplete="address-level2"></label><label class="campo" for="detalle"><span id="detLabel"></span><textarea id="detalle" rows="3"></textarea></label></div>
-<div class="stack" style="align-content:center"><h3>Este es tu mensaje</h3><div id="msg"></div><div class="fila"><a class="btn" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn b" type="button" id="copiar">Copiar mensaje</button></div><p class="note" id="estado" role="status"></p></div></form></div></section>
+<section class="osc" id="consulta"><div class="w"><form class="g2" id="form"><div class="stack" style="gap:24px"><h2>Contanos qué querés asegurar</h2><fieldset><legend>Tipo de seguro</legend><div class="seg" id="tipos"></div></fieldset></div>
+<div class="stack" style="gap:20px;align-content:end"><label class="campo" for="detalle"><span id="detLabel"></span><textarea id="detalle" rows="4" maxlength="1000"></textarea></label><div class="fila"><button class="btn" id="enviar">Enviar consulta</button><button class="btn b" type="button" id="contratar">Quiero contratar</button></div></div></form></div></section>
 </main>
 <footer><div class="w g2"><div class="stack" style="gap:12px"><b data-c="nombre" style="font-size:20px"></b><p id="legal"></p><p>Superintendencia de Seguros de la Nación: 0800-666-8400, <a href="https://www.argentina.gob.ar/ssn">argentina.gob.ar/ssn</a></p><p class="note">Información general al 28 de diciembre de 2026. No es una oferta ni reemplaza las condiciones de cada póliza.</p></div>
 <div class="stack note" style="gap:12px"><p>Rendimientos y cartera: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p>Fuentes: <a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">límites de responsabilidad civil 2027</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">siniestros de autos</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">seguro de vida</a> y <a href="https://farello.com.ar/simulador-ganancias/">topes de Ganancias 2026</a>.</p></div></div></footer>
+<dialog id="alta" aria-labelledby="altaT"><button class="cerrar" type="button" id="cerrar" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m4 4 14 14M18 4 4 18"/></svg></button>
+<h3 id="altaT" tabindex="-1"></h3><p id="altaR" class="res-plan"></p>
+<form id="p1" novalidate><div id="google"></div><p class="note" id="gOk" hidden></p>
+<label class="campo" for="nombre">Tu nombre<input id="nombre" name="nombre" autocomplete="name" maxlength="80"></label>
+<label class="campo" for="whatsapp">Tu WhatsApp<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="351 123 4567"></label>
+<div class="trampa" aria-hidden="true"><label for="web">Web</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
+<label class="tilde" for="acepta"><input type="checkbox" id="acepta" name="acepta"><span>Acepto que me contacten por esta consulta y el <a href="privacidad.html" target="_blank" rel="noopener">uso de mis datos</a>.</span></label>
+<p class="falla" id="f1" role="alert"></p><button class="btn" id="b1"></button></form>
+<div id="p2" hidden><p id="listoT"></p><div class="fila"><button class="btn" type="button" id="seguir">Seguir con la contratación</button><button class="btn c" type="button" id="fin">Listo</button></div></div>
+<form id="p3" novalidate hidden><p class="note">Con estos datos la compañía prepara tu póliza. No te pedimos datos de tarjeta ni pagos acá.</p>
+<label class="campo" for="bien" id="cBien"><span id="tBien"></span><input id="bien" name="bien" maxlength="300"></label>
+<div class="par"><label class="campo" for="dni">DNI<input id="dni" name="dni" inputmode="numeric" maxlength="11"></label><label class="campo" for="nacimiento">Fecha de nacimiento<input id="nacimiento" name="nacimiento" type="date" autocomplete="bday"></label></div>
+<label class="campo" for="email">Mail<input id="email" name="email" type="email" autocomplete="email" maxlength="120"></label>
+<label class="campo" for="domicilio">Domicilio, ciudad y código postal<input id="domicilio" name="domicilio" autocomplete="street-address" maxlength="160"></label>
+<label class="campo" for="pago">Cómo querés pagar<select id="pago" name="pago"><option>A definir</option><option>Débito en cuenta</option><option>Tarjeta</option></select></label>
+<label class="tilde" for="declara"><input type="checkbox" id="declara" name="declara"><span>Los datos son correctos. Entiendo que esto es una solicitud: la cobertura empieza cuando la compañía la acepta y me lo confirma.</span></label>
+<p class="falla" id="f3" role="alert"></p><button class="btn" id="b3">Enviar solicitud</button></form>
+<p class="note" id="demo" hidden>Vista previa: acá no se guarda ni se envía nada. El botón de Google aparece cuando el sitio esté en línea.</p></dialog>
 <div id="fijo"><a class="btn" href="#consulta">Hacer una consulta</a></div>
 <script>
 // ====== EDITÁ SOLO ESTA PARTE ======
@@ -159,7 +186,6 @@ const CONFIG = {
   nombre: "Retiro y Seguros",   // nombre provisorio del negocio
   productor: "",                // nombre y apellido del productor
   matricula: "",                // matrícula SSN
-  whatsapp: "",                 // con 549 y característica, sin 0 ni 15. Ej: 5493510000000
   rendimiento: [["1 año", 25.82], ["3 años", 350.09], ["5 años", 1890.21]], // nominal acumulado, en %
   instrumentos: [["Títulos públicos nacionales",37.74],["Fondos comunes",29.40],["Títulos provinciales",8.59],["Plazo fijo",8.58],["Obligaciones negociables",8.32],["Acciones sin cotización",7.37]],
   otros: [ // título, texto, dibujo
@@ -219,15 +245,53 @@ document.querySelectorAll('[name=plan]').forEach(e=>e.addEventListener('change',
 // consulta
 const tipos=[["Retiro","Tu edad y cuánto querés aportar por mes"],["Auto o moto","Marca, modelo, año, código postal y si tiene GNC"],["Vida","Tu edad y a quién querés proteger"],["Hogar o comercio","Tipo de propiedad y metros aproximados"],["Otro","Qué necesitás asegurar"]];
 $('tipos').innerHTML=tipos.map((x,i)=>`<label><input type="radio" name="tipo" id="tipo-${i}" value="${i}" ${i?'':'checked'}><span>${x[0]}</span></label>`).join('');
-let texto='';
-function arma(){const x=tipos[+document.querySelector('[name=tipo]:checked').value],v=i=>$(i).value.trim();$('detLabel').textContent=x[1];
-  texto=`Hola${v('nombre')?', soy '+v('nombre'):''}${v('ciudad')?' de '+v('ciudad'):''}. Quiero consultar por ${x[0]==='Otro'?'otro seguro':'un seguro de '+x[0].toLowerCase()}.${v('detalle')?'\n'+v('detalle'):''}`;
-  $('msg').textContent=texto;if(CONFIG.whatsapp)$('wa').href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`}
-if(!CONFIG.whatsapp){$('wa').style.display='none';$('estado').textContent='Vista previa: el botón de WhatsApp aparece acá cuando se carga el número.'}
-$('form').addEventListener('input',arma);$('form').addEventListener('change',arma);$('form').addEventListener('submit',e=>e.preventDefault());
+const tipo=()=>tipos[+document.querySelector('[name=tipo]:checked').value][0];
+const arma=()=>{$('detLabel').textContent=tipos[+document.querySelector('[name=tipo]:checked').value][1]};
+$('form').addEventListener('change',arma);
 $('lista').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;$(t==='Moto'?'tipo-1':/Hogar|Comercio/.test(t)?'tipo-3':'tipo-4').checked=true;if(!$('detalle').value&&!/Hogar|Moto/.test(t))$('detalle').value=t+': ';arma()});
-$('copiar').addEventListener('click',()=>navigator.clipboard.writeText(texto).then(()=>$('estado').textContent='Mensaje copiado.',()=>$('estado').textContent='No se pudo copiar. Seleccioná el texto y copialo a mano.'));
-$('quiero').addEventListener('click',()=>{$('tipo-0').checked=true;$('detalle').value=`Simulé ${pesos(+$('aporte').value)} por mes durante ${$('anios').value} años y quiero ver planes.`;arma()});
+$('form').addEventListener('submit',e=>{e.preventDefault();abre(false)});$('contratar').onclick=()=>abre(true);
+for(const [id,k] of [['quiero',false],['contrato',true]])$(id).onclick=()=>{$('tipo-0').checked=true;arma();abre(k,true)};
+// alta: 1) contacto con Google o a mano, 2) confirmación, 3) solicitud para contratar
+let conf=null,credencial='',token='',directo=false,simu=null;
+const T={1:()=>directo?'Empecemos con tus datos':simu?'Recibí este plan por WhatsApp':'¿A dónde te respondemos?',2:()=>token&&token.solicitud?'Recibimos tu solicitud':'Recibimos tu consulta',3:()=>'Datos para contratar'};
+const lista=fetch('api/config').then(r=>{if(!r.ok||!/json/.test(r.headers.get('content-type')))throw 0;return r.json()}).then(c=>{conf=c},()=>{});
+function paso(k){for(const i of [1,2,3])$('p'+i).hidden=i!==k;$('altaT').textContent=T[k]();$('alta').scrollTop=0;$('altaT').focus()}
+async function abre(contratar,deSim){
+  directo=contratar;simu=deSim||tipo()==='Retiro'?{aporte:+$('aporte').value,anios:+$('anios').value,tasa:+document.querySelector('[name=esc]:checked').value}:null;
+  $('altaR').textContent=simu?`Retiro: ${pesos(simu.aporte)} por mes durante ${simu.anios} años.`:`Seguro: ${tipo().toLowerCase()}.`;
+  $('b1').textContent=contratar?'Continuar':simu?'Enviarme el plan':'Enviar consulta';token='';$('alta').showModal();paso(1);
+  await lista;$('demo').hidden=!!conf;google();
+}
+function google(){
+  const g=$('google');if(credencial||g.childElementCount)return;
+  if(!conf?.google){g.hidden=true;return}
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=es-419';s.onload=()=>{
+    window.google.accounts.id.initialize({client_id:conf.google,callback:r=>{credencial=r.credential;
+      const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+      if(!$('nombre').value)$('nombre').value=d.name||'';if(!$('email').value)$('email').value=d.email||'';g.hidden=true;$('gOk').hidden=false;$('gOk').textContent='Ingresaste como '+d.email+'. Falta tu WhatsApp.';$('whatsapp').focus()}});
+    window.google.accounts.id.renderButton(g,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(400,g.clientWidth)})};s.onerror=()=>{g.hidden=true};document.head.append(s)}
+async function manda(ruta,datos,falla,boton){
+  $(falla).textContent='';document.querySelectorAll('#alta [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));$(boton).disabled=true;
+  try{
+    if(!conf)return{token:'vista-previa'};
+    const r=await fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(datos)}),d=await r.json();if(r.ok)return d;
+    $(falla).textContent=d.error;if(d.campo==='google'){credencial='';$('gOk').hidden=true;$('google').hidden=false}
+    const e=d.campo&&$('alta').querySelector(`[name="${d.campo}"]`);if(e){e.setAttribute('aria-invalid',true);e.focus()}
+  }catch{$(falla).textContent='No se pudo enviar. Revisá tu conexión y probá de nuevo.'}finally{$(boton).disabled=false}
+}
+$('p1').addEventListener('submit',async e=>{e.preventDefault();
+  const r=await manda('api/consulta',{tipo:tipo(),nombre:$('nombre').value,whatsapp:$('whatsapp').value,detalle:$('detalle').value,web:$('web').value,acepta:$('acepta').checked,google:credencial,sim:simu},'f1','b1');if(!r)return;
+  token={id:r.token};if(directo)return datosContrato();
+  $('listoT').textContent=r.envioAutomatico?'Te mandamos la información por WhatsApp. Si ya te decidiste, podés pedir la contratación ahora.':'Te vamos a escribir por WhatsApp con la información. Si ya te decidiste, podés pedir la contratación ahora.';$('seguir').hidden=false;paso(2)});
+function datosContrato(){const a=tipo()==='Auto o moto';$('tBien').textContent=a?'Patente, marca, modelo, año y si tiene GNC':'Qué querés asegurar';$('cBien').hidden=tipo()==='Retiro';paso(3)}
+$('seguir').onclick=datosContrato;$('fin').onclick=$('cerrar').onclick=()=>$('alta').close();
+$('p3').addEventListener('submit',async e=>{e.preventDefault();const d={token:token.id,declara:$('declara').checked};for(const k of ['bien','dni','nacimiento','email','domicilio','pago'])d[k]=$(k).value;
+  if(!await manda('api/solicitud',d,'f3','b3'))return;token.solicitud=true;$('listoT').textContent='La revisamos y te escribimos por WhatsApp para confirmar la compañía, el precio y la póliza. Todavía no tenés cobertura.';$('seguir').hidden=true;paso(2)});
+// link que llega por WhatsApp: ?plan=... abre la simulación guardada
+const guardado=new URLSearchParams(location.search).get('plan');
+if(guardado)lista.then(()=>conf&&fetch('api/plan?t='+encodeURIComponent(guardado))).then(r=>r&&r.ok&&r.json()).then(c=>{if(!c)return;
+  $('tipo-'+tipos.findIndex(t=>t[0]===c.tipo)).checked=true;arma();if(c.aporte){$('aporte').value=c.aporte;$('anios').value=c.anios;$('esc-'+c.tasa).checked=true;sim();$('simulador').scrollIntoView()}
+  if(!c.solicitada){for(const id of ['contrato','contratar'])$(id).onclick=()=>{token={id:guardado};$('altaR').textContent='';$('demo').hidden=true;$('alta').showModal();datosContrato()}}}).catch(()=>{});
 arma();
 // 3D: la portada apenas carga; las otras dos, cuando se acercan a la pantalla
 const inicia3d=()=>{if(!window.Escena)return;

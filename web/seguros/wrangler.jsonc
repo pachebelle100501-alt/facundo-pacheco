@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seguros",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-28",
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "assets": { "directory": "./publico", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // database_id se completa al crear la base (wrangler d1 create seguros)
+  "d1_databases": [{ "binding": "DB", "database_name": "seguros", "database_id": "PENDIENTE" }],
+  "ratelimits": [
+    { "name": "LIMITE_CONSULTAS", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "LIMITE_PANEL", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",       // ID de cliente web de Google (es público)
+    "WHATSAPP_PHONE_ID": "",      // ID del número en la API de WhatsApp de Meta
+    "WHATSAPP_API": "v24.0",
+    "WHATSAPP_PLANTILLA": "info_plan",        // mensaje al interesado
+    "WHATSAPP_PLANTILLA_AVISO": "aviso_consulta", // aviso al productor
+    "AVISO_A": ""                 // WhatsApp del productor, ej. 5493510000000
+  }
+  // Secretos (wrangler secret put ...): PANEL_CLAVE, WHATSAPP_TOKEN
+}

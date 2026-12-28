@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><title>Consultas</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0c2b25;--soft:#4c6861;--line:#d3e0db;--deep2:#0f6b57;--mint:#e4f3ed;--red:#d9431f}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Onest,"Segoe UI",Roboto,sans-serif}main{width:min(860px,100% - 32px);margin:0 auto;padding:24px 0 80px}
+h1{font-size:30px;letter-spacing:-.03em;margin:0}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+button,.btn{font:600 16px Onest,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--deep2);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.lig{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px #9db5ad;font-weight:500}:focus-visible{outline:3px solid #ff7a4d;outline-offset:2px}
+input,select{font:400 17px Onest,sans-serif;min-height:46px;padding:0 14px;border:1.5px solid #8fa9a1;border-radius:12px;background:#fff;color:var(--ink)}
+#entrar{max-width:340px;margin:18vh auto 0;display:grid;gap:14px}#filtros{display:flex;gap:8px;overflow-x:auto;padding:3px;margin-bottom:10px}#filtros button{flex:none}#filtros [aria-pressed=true]{background:var(--ink);color:#fff}
+article{border-top:1px solid var(--line);padding:20px 0;display:grid;gap:8px}h2{font-size:21px;margin:0;letter-spacing:-.02em}.arriba{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.soft{color:var(--soft);font-size:15px}.pide{justify-self:start;background:#ffe9a8;border-radius:6px;padding:2px 10px;font-weight:600;font-size:15px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}dl{margin:4px 0;background:var(--mint);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}#falla{color:#b02a0b}
+</style></head><body><main>
+<form id="entrar" hidden><h1>Consultas</h1><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password"><button>Entrar</button></form>
+<p id="falla" role="alert"></p>
+<div id="panel" hidden><header><h1>Consultas</h1><button class="lig" id="salir">Salir</button></header><div id="filtros"></div><div id="lista"></div></div>
+</main><script>
+const $=i=>document.getElementById(i),pesos=n=>'$'+n.toLocaleString('es-AR');
+const NOMBRES={todas:'Todas',nueva:'Nuevas',contactada:'Contactadas',contratada:'Contratadas',descartada:'Descartadas'};
+let datos=[],filtro='todas';
+const crea=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+async function api(ruta,cuerpo){const r=await fetch('/api/panel/'+ruta,cuerpo?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cuerpo)}:{}),d=await r.json();if(r.status===401&&ruta!=='entrar'){$('panel').hidden=true;$('entrar').hidden=false}if(!r.ok)throw Error(d.error);return d}
+async function carga(){try{datos=await api('consultas');$('entrar').hidden=true;$('panel').hidden=false;$('falla').textContent='';pinta()}catch(e){if($('entrar').hidden)$('falla').textContent=e.message}}
+const accion=f=>async()=>{try{await f()}catch(e){$('falla').textContent=e.message;return}carga()};
+function mensaje(c){const n=c.nombre.split(/\s+/)[0];return c.aporte?`Hola ${n}, te escribo por tu consulta de retiro. Simulaste ${pesos(c.aporte)} por mes durante ${c.anios} años: unos ${pesos(c.capital)} estimados, en pesos de hoy y sin garantía de rendimiento. Podés ver tu plan acá: ${location.origin}/?plan=${c.token}\n¿Querés que te cuente cómo empezar?`:`Hola ${n}, te escribo por tu consulta de seguro (${c.tipo.toLowerCase()}). ¿Seguimos por acá?`}
+function pinta(){
+  $('filtros').replaceChildren(...Object.entries(NOMBRES).map(([k,v])=>{const b=crea('button',`${v} ${k==='todas'?datos.length:datos.filter(c=>c.estado===k).length}`,'lig');b.setAttribute('aria-pressed',k===filtro);b.onclick=()=>{filtro=k;pinta()};return b}));
+  const ver=datos.filter(c=>filtro==='todas'||c.estado===filtro);
+  $('lista').replaceChildren(...(ver.length?ver.map(ficha):[crea('p','No hay consultas acá todavía.','soft')]));
+}
+function ficha(c){
+  const a=crea('article'),t=crea('div',null,'arriba');t.append(crea('h2',c.nombre),crea('span',new Date(c.creada).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),'soft'));a.append(t);
+  if(c.solicitud)a.append(crea('span','Quiere contratar','pide'));
+  a.append(crea('p',c.tipo+(c.aporte?`: ${pesos(c.aporte)} por mes, ${c.anios} años, ${c.tasa}% sobre inflación`:'')));if(c.detalle)a.append(crea('p',c.detalle));
+  a.append(crea('p','+'+c.whatsapp+(c.email?'  '+c.email:''),'soft'));
+  if(c.envio!=='manual')a.append(crea('p',{enviado:'La información ya le llegó por WhatsApp.',pendiente:'Enviando la información.',error:'No se pudo enviar la información automática. Escribile a mano.'}[c.envio],'soft'));
+  if(c.solicitud){const s=c.solicitud,d=crea('dl');for(const [k,v] of [['DNI',s.dni],['Nacimiento',s.nacimiento.split('-').reverse().join('/')],['Mail',s.email],['Domicilio',s.domicilio],['Bien',s.bien],['Pago',s.pago]])if(v)d.append(crea('dt',k),crea('dd',v));a.append(d)}
+  const f=crea('div',null,'fila'),w=crea('a','Escribir por WhatsApp','btn');w.href=`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(mensaje(c))}`;w.target='_blank';w.rel='noopener';
+  const s=crea('select');s.setAttribute('aria-label','Estado de '+c.nombre);for(const k of ['nueva','contactada','contratada','descartada'])s.append(new Option(k[0].toUpperCase()+k.slice(1),k,false,k===c.estado));s.onchange=accion(()=>api('estado',{id:c.id,estado:s.value}));
+  const b=crea('button','Borrar','lig');b.onclick=()=>{b.textContent='Confirmar borrado';b.onclick=accion(()=>api('borrar',{id:c.id}))};f.append(w,s,b);a.append(f);return a;
+}
+$('entrar').onsubmit=async e=>{e.preventDefault();try{await api('entrar',{clave:$('clave').value});$('clave').value='';carga()}catch(x){$('falla').textContent=x.message}};
+$('salir').onclick=accion(()=>api('salir',{}));carga();
+</script></body></html>
