@@ -11,9 +11,12 @@
 4. Para contratar completa una solicitud. No emite pólizas ni cobra: eso lo hace la aseguradora.
 
 ## Ponerlo en línea
-1. Crear la base D1 `seguros` y poner su `database_id` en `wrangler.jsonc`.
-2. `npm run deploy`, o conectar el repositorio en Cloudflare con directorio raíz `web/seguros` y comando `npm run deploy`.
-3. Cargar el secreto `PANEL_CLAVE` (larga, única).
+La base D1 `seguros` ya está creada con su tabla.
+1. En Cloudflare: Workers & Pages → Create application → importar `facundo-pacheco` desde GitHub.
+2. Nombre `seguros`, directorio raíz `web/seguros`, comando de despliegue `npx wrangler deploy`.
+3. En Settings → Variables and Secrets, agregar el secreto `PANEL_CLAVE` (larga, única).
+
+Cambios futuros de la base: agregar un archivo en `migrations/` y aplicarlo con `npm run deploy` desde una computadora.
 
 ## Google
 En Google Cloud, crear un "ID de cliente de OAuth" de tipo aplicación web, con la dirección del sitio como origen autorizado, y ponerlo en `GOOGLE_CLIENT_ID`. Sin ese dato el botón no aparece y se usa nombre + WhatsApp.
