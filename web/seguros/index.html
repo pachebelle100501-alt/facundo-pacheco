@@ -1,191 +1,159 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Retiro y Seguros</title>
-<meta name="claude:search" content="Sitio informativo de seguros en Argentina: retiro, autos, vida, hogar y otros. Trae un simulador deslizable de ahorro para el retiro, un comparador de coberturas de auto, un caso de ahorro, preguntas frecuentes y un formulario que arma la consulta. Portada amarilla ilustrada con sierras, un árbol que crece con el ahorro, ruta y carteles viales. También: página de productor de seguros, landing de seguros.">
-<meta name="description" content="Seguro de retiro, auto, vida, hogar y comercio en Argentina: qué cubre cada uno, qué preguntar antes de contratar y cómo consultar.">
+<meta name="claude:search" content="Sitio de un productor de seguros en Argentina: retiro, auto, vida, hogar y otros. La portada es un pequeño mundo en 3D bajo una cúpula de vidrio que se gira con el dedo. Trae un simulador de retiro con barras 3D, un auto 3D que muestra qué cubre cada plan, preguntas frecuentes y un formulario que arma la consulta. También: landing de seguros, simulador de jubilación.">
+<meta name="description" content="Seguros de retiro, auto, vida y hogar en Argentina. Simulá tu retiro desde $50.000 por mes, compará coberturas y hacé tu consulta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fff,#0c1f28);--ink:light-dark(#10303b,#e8f3f5);--soft:light-dark(#46636d,#a9c3cb);--line:light-dark(#c9dbe0,#2a4652);
---sky:light-dark(#ffc933,#0b2532);--sky2:light-dark(#ffe58f,#1d4a5b);--sun:light-dark(#fff8dc,#f3ead0);
---h1:light-dark(#69b3bd,#23566a);--h2:light-dark(#2f8a9d,#1b4557);--h3:light-dark(#17627a,#153746);
---g1:light-dark(#4c9a6c,#1f5a45);--g2:light-dark(#2f7d5b,#184a3a);--road:light-dark(#3d4650,#222a31);
---sign:#0b6b4b;--red:light-dark(#c93420,#ff7a63);--btn:#c93420;--deep:#123f50}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#0c2b25;--soft:#4c6861;--line:#d3e0db;--deep:#073b31;--deep2:#0f6b57;--mint:#e4f3ed;--red:#d9431f;--oro:#ffc83d;--naranja:#ff7a4d}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
-h1{font-size:clamp(38px,5vw,64px);line-height:1.02}h2{font-size:clamp(30px,3.8vw,44px)}h3{font-size:22px}
-p{margin:0;max-width:66ch}a{color:inherit}ul{margin:0;padding-left:1.2em}li{margin:6px 0}
-.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1180px;margin:auto;display:grid;gap:clamp(24px,3.5vw,44px)}
-.two{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:repeat(2,minmax(0,1fr))}
-.head{display:grid;gap:12px;align-content:start}.head p{font-size:19px}
-small,.note{font-size:14.5px;color:var(--soft)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:0;border-radius:6px;background:var(--btn);color:#fff;font:600 17px Overpass,sans-serif;text-decoration:none;cursor:pointer}
-.btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;gap:20px;align-items:center;justify-content:space-between}
-header b{font-weight:800;font-size:20px;white-space:nowrap}
-nav{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:11px;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
-#aviso{background:#10303b;color:#fff;padding:8px max(5vw,16px);font-size:15px}
-.hero{background:linear-gradient(var(--sky),var(--sky2));padding-top:clamp(28px,4vw,52px)}
-.hero>div{padding:0 max(5vw,16px)}.hero .in{gap:16px;padding:0}.hero p{font-size:20px}
-.acts{display:flex;flex-wrap:wrap;gap:12px}
-.hero>svg{display:block;width:100%;height:clamp(300px,34vw,470px);margin-top:4px}
-.hero>svg a text{fill:#fff;font:800 27px Overpass,sans-serif}.hero>svg a:hover rect{fill:#0e8a61}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,60px);align-items:center;max-width:1180px;margin:auto}
-.top>div:first-child{display:grid;gap:20px}
-#simulador{background:light-dark(#fff,#0c1f28);border-radius:14px;padding:clamp(20px,2.6vw,32px);display:grid;gap:16px;box-shadow:0 14px 0 #10303b26}
-#simulador p{font-size:16px}#simulador .big{color:var(--red);font-size:clamp(42px,5.6vw,68px)}
-.sl{display:grid;gap:4px}.sl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.sl output{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;height:44px;min-height:44px;padding:0;margin:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--btn) var(--p,0%),light-dark(#d5e3e7,#2a4652) var(--p,0%))}
-input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--btn) var(--p,0%),light-dark(#d5e3e7,#2a4652) var(--p,0%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#fff;border:9px solid var(--btn);box-shadow:0 2px 5px #0005}
-input[type=range]::-moz-range-thumb{box-sizing:border-box;width:34px;height:34px;border-radius:50%;background:#fff;border:9px solid var(--btn);box-shadow:0 2px 5px #0005}
-#area{display:block;width:100%;height:110px}.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:var(--c)}
-#arbol{transform-origin:445px 402px;transition:transform .35s}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);padding-top:24px}.nums b{display:block;font-size:clamp(24px,3.6vw,42px);line-height:1.1}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;border-top:4px solid var(--ink)}
-.steps li{padding:18px 24px 0 0;margin:0}.steps h3{margin-bottom:6px}
-.deep{background:var(--deep);color:#fff;--ink:#fff;--soft:#c4dde5;--line:#3b6b7d;--red:#ff9c88}
-.tint{background:light-dark(#e3f3f6,#122d39)}
-.bars{display:grid;gap:26px}.bars h3{font-size:19px;margin-bottom:8px}
-.bar{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;align-items:center;margin:5px 0;font-size:16px}
-.bar div{display:flex;align-items:center;gap:10px}.bar i{height:22px;background:var(--c);min-width:3px;flex:0 1 auto}.bar b{flex:none;font-variant-numeric:tabular-nums}
-.calc{display:grid;gap:20px}label,legend{font-weight:600}
-input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:16px Overpass,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:6px}
-.deep input,.deep textarea{background:#0d3140}
-.f3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}.f3 label{display:grid;gap:6px}
-fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0;inset:0;min-height:0;height:100%}
-.chips span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border:1.5px solid var(--soft);border-radius:6px}
-.chips input:checked+span{background:var(--sign);border-color:var(--sign);color:#fff}.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
-.big{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-table{border-collapse:collapse;width:100%}th,td{padding:13px 8px;border-bottom:1px solid var(--line);text-align:center}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-size:18px;line-height:1.2;vertical-align:bottom;border-bottom:3px solid var(--ink)}thead small{display:block;font-weight:400}
-td.y{font-weight:800;color:var(--sign)}:root[data-theme=dark] td.y{color:#5fd3a6}td.n{color:var(--soft)}
-.on{background:light-dark(#d3efe3,#17483a)}
-.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px}.list h3{margin-bottom:6px}.list a{display:inline-block;padding:10px 0;font-weight:600}
-dl{margin:0;display:grid}dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px;padding:13px 0;border-top:1px solid var(--line)}dt{font-weight:800}dd{margin:0}
-details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{padding:16px 0;font-weight:600;font-size:19px;cursor:pointer}details p{padding-bottom:18px}
-#msg{white-space:pre-wrap;padding:16px;background:#0d3140;border-radius:6px}
-footer a{display:inline-block;padding:4px 0}
-@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap;gap:0}nav{width:100%;margin-left:-11px}}
-@media(max-width:600px){.nums{gap:8px}.nums b{font-size:19px}.steps,.list,.f3{grid-template-columns:minmax(0,1fr)}.steps li{padding-right:0}.bar{grid-template-columns:7em minmax(0,1fr)}th,td{padding:11px 4px;font-size:14.5px}thead th{font-size:15px}thead small{font-size:13px}dl div{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){#arbol{transition:none}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth;scroll-padding-top:68px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 Onest,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,68px);letter-spacing:-.035em;line-height:1}h2{font-size:clamp(32px,4.2vw,50px)}h3{font-size:22px;line-height:1.2}
+p,ul,dl,dd,ol{margin:0;padding:0}p{max-width:62ch;text-wrap:pretty}a{color:inherit}
+canvas,.cartel{display:block;width:100%;height:100%}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}
+section{padding-block:clamp(64px,9vw,120px)}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.5;color:var(--soft)}.note{font-size:14.5px;line-height:1.5;color:var(--soft)}
+.stack{display:grid;gap:18px;align-content:start}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,88px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--red);color:#fff;font:600 17px Onest,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
+.btn:hover{background:#bd3514}.btn:active{transform:scale(.97)}.btn.b{background:#ffffff1f;color:#fff}.btn.b:hover{background:#ffffff33}
+.fila{display:flex;flex-wrap:wrap;gap:12px}:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+/* encabezado */
+header{position:fixed;inset:0 0 auto;z-index:20;color:#fff;transition:background .3s,color .3s,box-shadow .3s}
+header .w{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+header.sol{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+nav{display:flex;align-items:center;gap:2px}nav a{padding:12px 13px;text-decoration:none;font-weight:500;font-size:16px}nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}nav .btn{min-height:44px;margin-left:8px;color:#fff;padding:0 20px;font-weight:600}
+#menu{display:none;width:48px;height:48px;border:0;background:none;color:inherit;padding:12px;cursor:pointer}
+/* portada */
+.hero{padding:0;background:radial-gradient(90% 80% at 72% 48%,#1b8068 0,#0b5142 42%,var(--deep) 78%);color:#fff;position:relative;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-height:min(820px,100svh);align-items:center;padding-top:68px}
+.hero .stack{gap:22px;position:relative;z-index:2;padding-bottom:40px}.hero .lead{color:#cfe8df}
+.mundo{position:relative;height:min(680px,78svh);margin:0 -9% 0 -7%}.mundo canvas{touch-action:pan-y;cursor:grab;position:relative}.mundo canvas:active{cursor:grabbing}
+.cartel{position:absolute;inset:0;object-fit:contain;transition:opacity .5s}.vivo .cartel{opacity:0}.vivo.no .cartel{opacity:1}
+.rubros{background:#052e26}.hero .rubros .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:0;padding:0}
+.rubros button{appearance:none;border:0;background:none;color:#b9d8cd;font:500 16px/1.4 Onest,sans-serif;text-align:left;padding:22px 20px 24px 0;cursor:pointer;position:relative;transition:color .25s}
+.rubros b{display:block;font-size:20px;font-weight:600;color:#fff}.rubros button::before{content:"";position:absolute;inset:0 20px auto 0;height:3px;background:var(--oro);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.rubros [aria-pressed=true]::before{transform:none}.rubros [aria-pressed=true]{color:#fff}
+/* simulador */
+#simulador{padding-bottom:clamp(48px,6vw,80px)}
+.sim{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:clamp(32px,4vw,56px);background:var(--mint);border-radius:28px;overflow:hidden}
+.ctl{padding:clamp(24px,3.4vw,44px);background:#fff;border:1px solid var(--line);border-right:0;border-radius:28px 0 0 28px;display:grid;gap:26px;align-content:center}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500;gap:12px}.sl output{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.ext{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--deep2) var(--p,0%),#d6e4df var(--p,0%))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--deep2) var(--p,0%),#d6e4df var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle,#fff 0 24%,var(--red) 26%);box-shadow:0 3px 10px #0c2b2555;transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:36px;height:36px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 24%,var(--red) 26%);box-shadow:0 3px 10px #0c2b2555}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:500;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid #b6cac3;font-weight:500;transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--deep2);border-color:var(--deep2);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--naranja);outline-offset:2px}
+.res{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(24px,3.4vw,44px) clamp(20px,3vw,40px) 26px}
+.big{font-size:clamp(44px,6.4vw,84px);font-weight:700;letter-spacing:-.045em;line-height:1.02}
+.barras{height:clamp(270px,30vw,370px);margin:0 -14px}.barras canvas{touch-action:pan-y}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:16px}.key span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--c)}
+/* pasos */
+.camino{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);list-style:none;margin-top:56px}
+.camino svg{position:absolute;inset:-6px 0 auto;width:100%;height:90px;pointer-events:none}.camino li{padding-top:104px;position:relative}.camino h3{margin-bottom:8px;font-size:25px}
+.traza{stroke-dasharray:1;stroke-dashoffset:0}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.traza{animation:traza linear both;animation-timeline:view();animation-range:entry 60% cover 52%}@keyframes traza{from{stroke-dashoffset:1}}}}
+/* acordeones */
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-weight:600;font-size:19px;line-height:1.35;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:13px;height:13px;margin-right:4px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .25s}details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+details>div{padding-bottom:24px;display:grid;gap:12px}
+dl{display:grid}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 20px;padding:12px 0}dt{font-weight:600}dl div+div{border-top:1px solid var(--line)}
+/* oscuro */
+.osc{background:var(--deep);color:#fff;--soft:#b9d8cd;--line:#22594c}
+.duo{display:grid;gap:22px}.duo div{display:grid;gap:8px}.duo b{font-size:clamp(38px,5.2vw,64px);letter-spacing:-.04em;line-height:1}.duo i{height:16px;border-radius:8px;background:var(--c);width:var(--v);transition:width 1.3s cubic-bezier(.2,.8,.2,1)}.duo.espera i{width:0}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.nums b{display:block;font-size:clamp(20px,2.6vw,34px);letter-spacing:-.03em;line-height:1.2}
+/* auto */
+#autos{background:var(--mint)}.planes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#fff;border-radius:18px;padding:6px}
+.planes label{position:relative}.planes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.planes span{display:grid;place-content:center;text-align:center;min-height:62px;border-radius:13px;font-size:14.5px;line-height:1.25;padding:6px;transition:background .2s,color .2s}.planes b{font-size:21px;line-height:1.1}
+.planes input:checked+span{background:var(--deep2);color:#fff}.planes input:focus-visible+span{outline:3px solid var(--naranja)}
+.coche+.key{font-size:15px}.coche{height:clamp(280px,36vw,460px);margin:0 -10px}.coche canvas{touch-action:pan-y;cursor:grab}
+.cub{list-style:none;display:grid}.cub li{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #c6ddd4;transition:color .3s}.cub li.no{color:#6b827b}.cub svg{flex:none}
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(40px,6vw,72px)}.datos b{display:block;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.035em;line-height:1.1;margin-bottom:8px}
+/* otros */
+.lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(28px,4vw,56px);margin-top:52px}.lista svg{width:44px;height:44px;margin-bottom:14px;stroke:var(--deep2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lista svg .r{stroke:var(--red)}.lista p{margin:8px 0 4px}.lista a{display:inline-block;padding:9px 0;font-weight:600;color:var(--red);text-underline-offset:4px}
+.tasas{display:flex;gap:44px;flex-wrap:wrap}.vi{padding-left:1.1em}.vi li{margin:7px 0}.vi li::marker{color:var(--red)}
+/* consulta */
+.campo{display:grid;gap:7px;font-weight:500}.campo input,.campo textarea{width:100%;min-height:52px;padding:13px 16px;border:1.5px solid #4b8374;border-radius:12px;background:#0a4a3d;color:#fff;font:400 17px Onest,sans-serif}
+.osc .seg span{border-color:#4b8374}.osc .seg input:checked+span{background:#fff;color:var(--ink);border-color:#fff}
+#msg{white-space:pre-wrap;background:#fff;color:var(--ink);padding:18px 20px;border-radius:18px 18px 18px 4px;font-size:18px}
+footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
+#fijo{position:fixed;inset:auto 0 0;z-index:15;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 var(--line);display:none;transform:translateY(110%);transition:transform .3s;visibility:hidden}#fijo.ver{transform:none;visibility:visible}#fijo .btn{width:100%}
+@media(max-width:900px){
+ .hero .w{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:92px}.hero .stack{padding-bottom:0}.mundo{height:min(104vw,560px);margin:-6px -20px 0}
+ #menu{display:block}nav{position:absolute;inset:68px 0 auto;display:none;background:#fff;color:var(--ink);padding:8px 20px 24px;box-shadow:0 20px 30px #0c2b2526;flex-direction:column;align-items:stretch}nav a{padding:14px 0;font-size:19px}nav .btn{margin:10px 0 0;min-height:52px}header.ab{background:#fff;color:var(--ink)}header.ab nav{display:flex}
+ .sim,.g2{grid-template-columns:minmax(0,1fr)}.ctl{border:1px solid var(--line);border-width:0 1px;border-radius:0;order:3;gap:12px;padding:20px}.res{display:contents}.res>div:first-child{padding:24px 20px 0}.barras{height:clamp(150px,44vw,300px);margin:0;order:2}.sim .key{order:4;padding:18px 20px 22px}.sl output{font-size:27px}.sl label{white-space:nowrap}.lista{grid-template-columns:repeat(2,minmax(0,1fr))}#fijo{display:block}}
+@media(max-width:620px){
+ h1{font-size:clamp(33px,10vw,48px)}.ctl input[type=range]{height:44px}
+ .hero .rubros .w{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:0 12px}.rubros button{padding:16px 4px;text-align:center}.rubros button::before{inset:0 6px auto}.rubros b{font-size:17px}.rubros button span{display:none}
+ .camino{grid-template-columns:minmax(0,1fr);gap:28px;padding-left:44px;margin-top:36px}.camino svg.h{display:none}.camino li{padding-top:0}.camino::before{content:"";position:absolute;left:13px;top:12px;bottom:40px;width:3px;background:var(--deep2)}.camino li::before{content:"";position:absolute;left:-40px;top:5px;width:21px;height:21px;border-radius:50%;background:var(--oro);box-shadow:0 0 0 4px #fff}
+ .lista,.datos{grid-template-columns:minmax(0,1fr);gap:32px}.nums{gap:10px}.nums b{font-size:19px}.planes{gap:2px;margin-inline:-6px}.planes span{font-size:13px;padding:6px 2px}dl div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style></head><body>
-<div id="aviso" hidden></div>
-<header><b data-c="nombre"></b><nav aria-label="Secciones"><a href="#retiro">Retiro</a><a href="#autos">Autos</a><a href="#vida">Vida</a><a href="#otros">Otros</a><a href="#preguntas">Preguntas</a><a href="#consulta">Consultar</a></nav></header>
+<header id="cab"><div class="w"><a class="marca" href="#inicio"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21a12 12 0 0 1 24 0Z" fill="#ffc83d"/><path d="M2 24.5h26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 16a7 7 0 0 1 5-4.500" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none"/></svg><span data-c="nombre"></span></a>
+<button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M3 7h18M3 17h18"/></svg></button>
+<nav id="nav" aria-label="Secciones"><a href="#retiro">Retiro</a><a href="#autos">Autos</a><a href="#vida">Vida</a><a href="#otros">Hogar y otros</a><a href="#preguntas">Preguntas</a><a class="btn" href="#consulta">Consultar</a></nav></div></header>
 <main>
-<section class="hero"><div><div class="top"><div><h1>Empezá hoy con $50.000 por mes</h1>
-<p>Armá un capital propio para tu retiro y viví más tranquilo cuando dejes de trabajar. Deslizá y mirá cómo crece.</p>
-<div class="acts"><a class="btn alt" href="#retiro">Cómo funciona</a><a class="btn alt" href="#autos">Busco otro seguro</a></div></div>
-<div id="simulador"><h3>Simulá tu retiro</h3>
-<div class="sl"><label for="aporte">Aporte por mes<output id="oAporte" for="aporte"></output></label><input id="aporte" type="range" min="50000" max="1000000" step="10000" value="50000"></div>
-<div class="sl"><label for="anios">Años de ahorro<output id="oAnios" for="anios"></output></label><input id="anios" type="range" min="5" max="40" step="1" value="30"></div>
-<div><p id="r1"></p><div class="big" id="r2"></div><p id="r4"></p></div>
-<svg id="area" aria-hidden="true"></svg><div class="key"><span style="--c:var(--h2)">Tu aporte: <b id="kA"></b></span><span style="--c:var(--btn)">Rendimiento estimado: <b id="kR"></b></span></div>
-<fieldset><legend>Rendimiento anual por encima de la inflación</legend><div class="chips"><label><input type="radio" name="esc" id="esc-0" value="0"><span>0%</span></label><label><input type="radio" name="esc" id="esc-2" value="2" checked><span>2%</span></label><label><input type="radio" name="esc" id="esc-3" value="3"><span>3%</span></label></div></fieldset>
-<a class="btn" id="quiero" href="#consulta">Quiero mi plan</a>
-<p class="note" style="font-size:14.5px">Estimación en pesos de hoy, con aportes actualizados por inflación. El rendimiento es un supuesto, no está garantizado: puede ser menor, incluso inferior a la inflación. No descuenta gastos ni impuestos.</p></div></div></div>
-<svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Sierras con una ruta, una casa, una familia y una pareja mayor bajo un árbol">
-<circle cx="1010" cy="96" r="46" fill="var(--sun)"/>
-<path d="M0 250Q160 120 330 200T640 150T930 190T1200 130T1440 220V520H0Z" fill="var(--h1)"/>
-<path d="M0 300Q210 190 420 270T800 215T1130 265T1440 200V520H0Z" fill="var(--h2)"/>
-<path d="M0 340Q260 270 520 325T1010 290T1440 320V520H0Z" fill="var(--h3)"/>
-<path d="M0 385Q360 335 720 365T1440 360V520H0Z" fill="var(--g1)"/><path d="M0 412Q400 385 760 402T1440 398V520H0Z" fill="var(--g2)"/>
-<g fill="var(--g2)"><ellipse cx="180" cy="352" rx="46" ry="40"/><ellipse cx="236" cy="366" rx="34" ry="28"/><ellipse cx="1240" cy="350" rx="52" ry="42"/><ellipse cx="1310" cy="362" rx="36" ry="28"/></g>
-<!-- árbol, banco y pareja -->
-<g id="arbol"><path d="M424 402Q432 330 420 280L438 292Q440 260 436 240H450Q450 280 454 296L474 274Q456 330 462 402Z" fill="#6b4a38"/>
-<g fill="#23694b"><ellipse cx="400" cy="246" rx="56" ry="42"/><ellipse cx="490" cy="240" rx="58" ry="44"/><ellipse cx="445" cy="212" rx="66" ry="46"/></g><g fill="#3d8f63"><ellipse cx="392" cy="234" rx="38" ry="24"/><ellipse cx="438" cy="196" rx="46" ry="24"/><ellipse cx="490" cy="224" rx="36" ry="20"/></g></g>
-<ellipse cx="530" cy="408" rx="68" ry="7" fill="#0003"/>
-<g fill="#8a5a3c"><path d="M480 346h102v7H480zM480 360h102v7H480zM474 380h114v8H474z"/><path d="M484 388h7v18h-7zM572 388h7v18h-7z"/></g>
-<path d="M494 382V352q0-14 14-14t14 14v30h12v24h-9v-15h-31z" fill="#f2f6f7"/><path d="M536 382V352q0-14 14-14t14 14v30h8v24h-9v-15h-27z" fill="#ffd257"/>
-<circle cx="508" cy="326" r="11" fill="#e2a988"/><circle cx="550" cy="326" r="11" fill="#c98a66"/><path d="M496 325a12 12 0 0 1 24 0q-12-7-24 0M537 329a13 13 0 1 1 26 0q-4-12-13-12t-13 12" fill="#fff"/>
-<!-- familia -->
-<ellipse cx="690" cy="408" rx="50" ry="6" fill="#0003"/>
-<path d="M656 404v-42q-4-28 13-28t13 28v42h-9v-34h-8v34z" fill="#c93420"/><circle cx="669" cy="321" r="11" fill="#c98a66"/><path d="M657 320a12 12 0 0 1 24-2q-10-6-24 2" fill="#2a1d18"/>
-<path d="M711 404v-24q-2-19 9-19t9 19v24h-7v-16h-4v16z" fill="#ffd257"/><circle cx="720" cy="351" r="9" fill="#e2a988"/><path d="M710 350a10 10 0 0 1 20 0q-10-6-20 0" fill="#5a3a28"/>
-<path d="M680 352L712 374" stroke="#c98a66" stroke-width="5" stroke-linecap="round"/>
-<!-- casa -->
-<ellipse cx="905" cy="406" rx="110" ry="8" fill="#0003"/>
-<path d="M815 318h170v86H815z" fill="#fff"/><path d="M925 318h60v86h-60z" fill="#d7e6ea"/><path d="M798 322L838 262H962L1002 322Z" fill="#a83a28"/><path d="M925 322L950 262H962L1002 322Z" fill="#842a1c"/><path d="M948 250h16v30h-16z" fill="#842a1c"/>
-<path d="M872 344h32v60h-32z" fill="#2f6f86"/><path d="M828 344h32v28h-32zM940 344h30v28h-30z" fill="#ffd257"/><path d="M843 344h2v28h-2zM954 344h2v28h-2z" fill="#fff"/>
-<!-- ruta y auto -->
-<path d="M0 430Q720 418 1440 430V500Q720 490 0 500Z" fill="var(--road)"/><path d="M0 466Q720 455 1440 466" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="42 30"/>
-<g transform="translate(30 12)"><ellipse cx="590" cy="484" rx="104" ry="7" fill="#0005"/>
-<path d="M492 474v-24q2-12 22-14l24-3 24-24q6-5 16-5h38q12 0 20 8l22 22 24 6q12 4 12 16v18z" fill="#e2432c"/><path d="M492 462h202v12H492z" fill="#a82a18"/><path d="M552 432l18-17q3-3 9-3h13v20zM600 412h16q8 0 13 5l14 15h-43z" fill="#d9f0f5"/>
-<g fill="#15191d"><circle cx="536" cy="474" r="17"/><circle cx="650" cy="474" r="17"/></g><g fill="#c5d0d4"><circle cx="536" cy="474" r="8"/><circle cx="650" cy="474" r="8"/></g>
-</g>
-<!-- carteles -->
-<g stroke="#aab6ba" stroke-width="6"><path d="M530 306V320M690 292V312M900 236V262M812 490V520"/></g>
-<a href="#retiro"><rect x="470" y="262" width="122" height="46" rx="6" fill="#0b6b4b" stroke="#fff" stroke-width="3"/><text x="531" y="295" text-anchor="middle">Retiro</text></a>
-<a href="#vida"><rect x="642" y="248" width="96" height="46" rx="6" fill="#0b6b4b" stroke="#fff" stroke-width="3"/><text x="690" y="281" text-anchor="middle">Vida</text></a>
-<a href="#otros"><rect x="840" y="192" width="120" height="46" rx="6" fill="#0b6b4b" stroke="#fff" stroke-width="3"/><text x="900" y="225" text-anchor="middle">Hogar</text></a>
-<a href="#autos"><rect x="756" y="446" width="112" height="46" rx="6" fill="#0b6b4b" stroke="#fff" stroke-width="3"/><text x="812" y="479" text-anchor="middle">Autos</text></a>
-</svg></section>
+<section class="hero" id="inicio"><div class="w"><div class="stack"><h1>Lo que más cuidás, bien cubierto</h1><p class="lead">Seguros de retiro, auto, vida y hogar. Empezá a armar tu retiro desde $50.000 por mes.</p><div class="fila"><a class="btn" href="#simulador">Simular mi retiro</a><a class="btn b" href="#consulta">Hacer una consulta</a></div></div>
+<div class="mundo" id="mundo"><img class="cartel" src="escena.webp" alt="Un pequeño mundo bajo una cúpula de vidrio, con una casa, un auto, una familia y una pareja mayor en un banco"><canvas id="c3d" aria-hidden="true"></canvas></div></div>
+<div class="rubros"><div class="w" id="rubros"></div></div></section>
 
-<section class="band" id="retiro"><div class="in">
-<div class="head"><h2>Seguro de retiro: un ahorro propio que complementa la jubilación</h2><p>Es un contrato voluntario con una aseguradora controlada por la Superintendencia de Seguros de la Nación. No reemplaza la jubilación de ANSES: se suma.</p></div>
-<ol class="steps"><li><h3>Aportás</h3><p>Una cuota mensual en pesos o en dólares, según el plan. En muchos planes podés subirla, bajarla, pausarla o sumar aportes extra.</p></li><li><h3>Se invierte</h3><p>La aseguradora invierte los fondos y acredita el rendimiento en tu cuenta individual. Suele haber una tasa mínima garantizada.</p></li><li><h3>Cobrás</h3><p>A la edad que elegiste, retirás el capital o lo convertís en una renta mensual.</p></li></ol>
-<div class="two"><div class="head"><h3>Las formas de cobrar una renta</h3><dl>
-<div><dt>Vitalicia</dt><dd>Un ingreso mensual mientras vivas.</dd></div><div><dt>Garantizada</dt><dd>Si fallecés antes de 5, 10 o 15 años, tu beneficiario cobra hasta completar ese plazo.</dd></div><div><dt>Extensible</dt><dd>Después de tu fallecimiento, otra persona sigue cobrando una parte o el total.</dd></div><div><dt>Temporaria</dt><dd>Se cobra durante un período fijo, hasta agotar el fondo.</dd></div></dl><small>Las opciones y los plazos cambian según la compañía.</small></div>
-<div class="head"><h3>Antes de firmar, revisá esto</h3><ul>
-<li><b>¿Cuánto de mi cuota se invierte?</b> Una parte paga gastos de adquisición, administración y coberturas. Pedí el porcentaje por escrito.</li>
-<li><b>¿Qué quita hay si retiro antes?</b> Suele ser más alta en los primeros años y baja con la antigüedad.</li>
-<li><b>¿Qué parte del rendimiento me transfieren?</b> Depende del plan.</li>
-<li><b>¿Qué pago de impuestos?</b> En un rescate anticipado, la ganancia puede tributar Ganancias, salvo que la pases a otra póliza de retiro.</li></ul></div></div>
-</div></section>
+<section id="simulador"><div class="w"><div class="stack"><h2>Mirá crecer tu retiro</h2><p class="lead">Mové las dos perillas. Cada columna es un año de ahorro.</p></div>
+<div class="sim"><div class="ctl">
+<div class="sl"><label for="aporte">Aporte por mes<output id="oAporte" for="aporte"></output></label><input id="aporte" type="range" min="50000" max="1000000" step="10000" value="50000"><div class="ext"><span>$50.000</span><span>$1.000.000</span></div></div>
+<div class="sl"><label for="anios">Años de ahorro<output id="oAnios" for="anios"></output></label><input id="anios" type="range" min="5" max="40" value="30"><div class="ext"><span>5 años</span><span>40 años</span></div></div>
+<fieldset><legend>Rendimiento anual sobre la inflación</legend><div class="seg"><label><input type="radio" name="esc" id="esc-0" value="0"><span>0%</span></label><label><input type="radio" name="esc" id="esc-2" value="2" checked><span>2%</span></label><label><input type="radio" name="esc" id="esc-3" value="3"><span>3%</span></label></div></fieldset>
+<a class="btn" id="quiero" href="#consulta">Quiero este plan</a></div>
+<div class="res"><div><p id="r1"></p><div class="big" id="r2"></div><p id="r4"></p></div><div class="barras"><canvas id="cbar" aria-hidden="true"></canvas></div><div class="key"><span style="--c:#0f6b57">Tu aporte: <b id="kA"></b></span><span style="--c:#ff7a4d">Rendimiento estimado: <b id="kR"></b></span></div></div></div>
+<p class="note" style="margin-top:18px;max-width:90ch">Estimación en pesos de hoy, con aportes actualizados por inflación. El rendimiento es un supuesto, no está garantizado: puede ser menor, incluso inferior a la inflación. No descuenta gastos ni impuestos.</p></div></section>
 
-<section class="band deep"><div class="in">
-<div class="head"><h2>El ejemplo de Fede: empezó con $10.000 por mes</h2><p>Arrancó en septiembre de 2021 con Federación Patronal Seguros de Retiro y actualizó su aporte cada seis meses por inflación. Hoy aporta $149.527.</p></div>
-<div class="two"><div>Aportó en total<div class="big">$3.827.511</div></div><div>Tiene en su cuenta<div class="big" style="color:#ffd257">$7.298.734</div></div></div>
-<p class="note">Ejemplo publicado por la aseguradora con datos reales del período, a noviembre de 2026. Son pesos nominales de cada momento, sin descontar la inflación.</p>
-<div class="head"><h3>Rendimiento nominal acumulado en pesos, a noviembre de 2026</h3><div class="nums" id="rend"></div><p class="note">Los rendimientos pasados no garantizan rendimientos futuros y estos porcentajes no descuentan la inflación. Es el promedio ponderado de las carteras de cada plan; lo asignado varía según el esquema de capitalización y el porcentaje de transferencia.</p></div>
-<div class="two"><div><h3>En qué está invertido</h3><div id="inst"></div></div><div><h3>Cómo se ajusta</h3><div id="ajus"></div></div></div>
-</div></section>
+<section id="retiro" style="padding-top:clamp(40px,5vw,64px)"><div class="w"><div class="stack"><h2>Un ahorro propio que se suma a tu jubilación</h2><p class="lead">El seguro de retiro es un contrato voluntario con una aseguradora controlada por la Superintendencia de Seguros de la Nación.</p></div>
+<ol class="camino"><svg class="h" viewBox="0 0 1180 90" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="traza" pathLength="1" d="M10 76C240 76 300 60 420 52S700 40 820 26 1060 8 1170 8" stroke="#0f6b57" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
+<li><h3>Aportás</h3><p>Una cuota mensual en pesos o en dólares, según el plan. En muchos podés subirla, bajarla o pausarla.</p></li><li><h3>Se invierte</h3><p>La aseguradora invierte los fondos y acredita el rendimiento en tu cuenta. Suele haber una tasa mínima garantizada.</p></li><li><h3>Cobrás</h3><p>A la edad que elegiste, retirás el capital o lo convertís en una renta mensual.</p></li></ol>
+<div class="g2" style="margin-top:clamp(56px,7vw,96px)"><div class="stack" style="gap:36px"><div class="stack" style="gap:8px"><h3>Pagás menos Ganancias</h3><p>Podés deducir lo que aportás hasta <b>$753.472,14 por año</b> en 2026. El seguro de vida tiene otro tope igual, aparte. Con monotributo no hay deducción.</p></div><div class="stack" style="gap:8px"><h3>El ahorro queda para los tuyos</h3><p>Si fallecés antes de retirarte, el fondo va a los beneficiarios que elegiste. Podés cambiarlos cuando quieras durante la vigencia.</p></div></div>
+<div><details><summary>Formas de cobrar una renta</summary><div><dl><div><dt>Vitalicia</dt><dd>Un ingreso mensual mientras vivas.</dd></div><div><dt>Garantizada</dt><dd>Si fallecés antes de 5, 10 o 15 años, tu beneficiario cobra hasta completar ese plazo.</dd></div><div><dt>Extensible</dt><dd>Después de tu fallecimiento, otra persona sigue cobrando una parte o el total.</dd></div><div><dt>Temporaria</dt><dd>Se cobra durante un período fijo, hasta agotar el fondo.</dd></div></dl><p class="note">Las opciones y los plazos cambian según la compañía.</p></div></details>
+<details><summary>Qué revisar antes de firmar</summary><div><ul class="vi"><li>Qué parte de la cuota se invierte y cuánto va a gastos y coberturas.</li><li>Qué quita se aplica si retirás antes. Suele bajar con la antigüedad.</li><li>Qué parte del rendimiento te transfiere el plan.</li><li>Qué impuestos paga la ganancia en un rescate anticipado.</li></ul></div></details>
+<details><summary>Dónde se invierte la plata</summary><div><p>Cartera de Federación Patronal Seguros de Retiro, noviembre de 2026.</p><dl id="inst"></dl></div></details></div></div></div></section>
 
-<section class="band tint"><div class="in two"><div class="head"><h2>Pagás menos Ganancias</h2><p>Si pagás Ganancias, podés deducir lo que aportás a un seguro de retiro hasta <b>$753.472,14 por año</b> en 2026. El seguro de vida tiene otro tope igual, aparte. Con monotributo no hay deducción.</p></div><div class="head"><h2>El ahorro queda para los tuyos</h2><p>Si fallecés antes de retirarte, el fondo acumulado va a los beneficiarios que hayas elegido. Podés cambiarlos durante la vigencia y repartir porcentajes entre varios.</p></div></div></section>
+<section class="osc"><div class="w g2"><div class="stack"><h2>Fede empezó con $10.000 por mes</h2><p class="lead">Arrancó en septiembre de 2021 con Federación Patronal Seguros de Retiro y actualizó su aporte cada seis meses por inflación. Hoy aporta $149.527.</p><p class="note">Ejemplo publicado por la aseguradora con datos reales del período, a noviembre de 2026. Son pesos nominales, sin descontar la inflación.</p></div>
+<div class="duo" id="duo"><div><span>Aportó en total</span><b data-n="3827511">$3.827.511</b><i style="--c:#7fc4b0;--v:52.4%"></i></div><div><span>Tiene en su cuenta</span><b data-n="7298734" style="color:var(--oro)">$7.298.734</b><i style="--c:var(--oro);--v:100%"></i></div></div></div>
+<div class="w stack" style="margin-top:clamp(44px,6vw,72px);padding-top:32px;border-top:1px solid var(--line)"><h3>Rendimiento nominal acumulado en pesos</h3><div class="nums" id="rend"></div><p class="note" style="max-width:90ch">A noviembre de 2026, sin descontar la inflación. Los rendimientos pasados no garantizan rendimientos futuros. Es el promedio ponderado de las carteras de cada plan; lo asignado varía según el esquema de capitalización y el porcentaje de transferencia.</p></div></section>
 
-<section class="band" id="autos"><div class="in">
-<div class="head"><h2>Seguro de auto: elegí según lo que no podrías pagar</h2><p>Para circular, el seguro contra terceros es obligatorio. El resto depende del valor del auto y de tu bolsillo.</p></div>
-<fieldset><legend>¿Qué querés tener cubierto?</legend><div class="chips" id="necesidad"></div></fieldset>
-<p id="reco" aria-live="polite"></p>
-<table id="cob"><thead><tr><th>Cobertura</th><th>A<small>Terceros</small></th><th>B<small>Robo total</small></th><th>C<small>Terceros completo</small></th><th>D<small>Todo riesgo</small></th></tr></thead><tbody></tbody></table>
-<p class="note">Es el esquema más usado. Cada compañía arma variantes: por ejemplo, hay planes B y C sin destrucción total. La franquicia es la parte de cada arreglo que pagás vos.</p>
-<div class="two"><div class="head"><h3>Hasta cuánto responde el seguro si dañás a otros</h3><dl><div><dt>$208 millones</dt><dd>Pólizas emitidas o renovadas en 2026.</dd></div><div><dt>$270 millones</dt><dd>Pólizas emitidas o renovadas desde el 1 de enero de 2027.</dd></div></dl><small>Límite por acontecimiento para autos, camionetas y motos particulares. Resoluciones SSN 589/2025 y 480/2026.</small></div>
-<div class="head"><h3>Si chocás o te roban</h3><dl><div><dt>3 días</dt><dd>Es el plazo para avisar a tu aseguradora. Si no avisás a tiempo, podés perder la indemnización.</dd></div><div><dt>Policía</dt><dd>Hacé la denuncia si hubo robo, hurto, incendio, lesiones o muerte.</dd></div><div><dt>30 + 15 días</dt><dd>En destrucción total, la compañía tiene 30 días para responder con toda la información y 15 para pagar una vez acordado el monto.</dd></div></dl></div></div>
-</div></section>
+<section id="autos"><div class="w"><div class="g2" style="align-items:center"><div class="stack" style="gap:24px"><h2>Tocá un plan y mirá qué parte del auto cubre</h2><div class="planes" id="planes" role="radiogroup" aria-label="Plan de cobertura"></div><p id="reco" aria-live="polite" style="min-height:3.2em"></p><ul class="cub" id="cub"></ul></div><div><div class="coche"><canvas id="cauto" aria-hidden="true"></canvas></div><div class="key" style="justify-content:center"><span style="--c:#17a877">Cubierto por el plan</span><span style="--c:#c3cdbf">A tu cargo</span></div></div></div>
+<p class="note" style="margin-top:20px">Es el esquema más usado; cada compañía arma variantes. La franquicia es la parte de cada arreglo que pagás vos.</p>
+<div class="datos"><div><b>$270 millones</b><p>Límite por daños a otros para autos y motos en pólizas emitidas o renovadas desde el 1 de enero de 2027. En las de 2026 es de $208 millones.</p></div><div><b>3 días</b><p>Es el plazo para avisar un choque o robo a tu aseguradora. Si hubo robo, incendio o heridos, hacé también la denuncia policial.</p></div><div><b>30 + 15 días</b><p>En destrucción total, la compañía tiene 30 días para responder con toda la información y 15 para pagar desde que se acuerda el monto.</p></div></div></div></section>
 
-<section class="band tint" id="vida"><div class="in">
-<div class="head"><h2>Seguro de vida: proteger a otros, y también ahorrar</h2><p>Hay dos tipos. El de riesgo paga un capital a tus beneficiarios si fallecés, y puede sumar invalidez o enfermedades graves. El que incluye ahorro, además, arma un fondo que podés usar en vida.</p></div>
-<div class="two"><div class="head"><h3>Life Planning, de SMG LIFE</h3><p>Es un programa de ahorro a largo plazo de Swiss Medical Seguros. Según su folleto, sirve para:</p><ul><li>Complementar una futura jubilación.</li><li>Dejar un capital a tus hijos o seres queridos.</li><li>Cubrir imprevistos, como una enfermedad, una mudanza o una reparación, con rescates o préstamos sobre tu cuenta.</li><li>Armar un fondo para tu independencia financiera.</li></ul></div>
-<div class="head"><h3>Tasa mínima garantizada</h3><div style="display:flex;gap:40px;flex-wrap:wrap"><div><div class="big">4%</div>anual en pesos</div><div><div class="big">2%</div>anual en dólares</div></div><p>Es un piso, no lo que vas a ganar. La rentabilidad real se puede consultar a la compañía durante toda la vigencia.</p><small>Datos del folleto de la compañía. Las condiciones que valen son las de la póliza.</small></div></div>
-<dl><div><dt>Beneficiarios</dt><dd>Los elegís vos. Si no designás a nadie, cobran tus herederos legales.</dd></div><div><dt>En el trabajo</dt><dd>En relación de dependencia existe un seguro colectivo de vida obligatorio, que contrata el empleador. Un seguro propio se suma a ese.</dd></div><div><dt>Más de uno</dt><dd>Podés tener varios seguros de vida a la vez. Contale a alguien de confianza dónde está la póliza.</dd></div></dl>
-</div></section>
+<section id="vida"><div class="w"><div class="g2"><div class="stack"><h2>Un seguro de vida protege a otros. También puede ahorrar para vos</h2><p class="lead">El de riesgo paga un capital a tus beneficiarios si fallecés. El que incluye ahorro, además, arma un fondo que podés usar en vida.</p><ul class="vi"><li>Vos elegís los beneficiarios. Si no designás a nadie, cobran tus herederos legales.</li><li>Se suma al seguro de vida obligatorio que contrata tu empleador.</li><li>Podés tener más de uno a la vez.</li></ul></div>
+<div class="stack" style="background:var(--mint);border-radius:28px;padding:clamp(24px,3.4vw,44px)"><h3 style="font-size:28px">Life Planning, de SMG LIFE</h3><p>Un programa de ahorro a largo plazo de Swiss Medical Seguros para complementar tu jubilación, dejar un capital a tus hijos o cubrir imprevistos con rescates o préstamos sobre tu cuenta.</p><div class="tasas"><div><div class="big">4%</div>anual en pesos</div><div><div class="big">2%</div>anual en dólares</div></div><p><b>Tasa mínima garantizada.</b> Es un piso, no lo que vas a ganar. La rentabilidad se puede consultar a la compañía durante toda la vigencia.</p><p class="note">Datos del folleto de la compañía. Valen las condiciones de la póliza.</p></div></div></div></section>
 
-<section class="band" id="otros"><div class="in"><div class="head"><h2>Hogar, comercio y otros seguros</h2><p>Coberturas para lo que usás y lo que hacés todos los días.</p></div><div class="list" id="lista"></div></div></section>
+<section id="otros" style="padding-top:0"><div class="w"><h2>Hogar, comercio y otros seguros</h2><div class="lista" id="lista"></div></div></section>
 
-<section class="band tint" id="preguntas"><div class="in"><h2>Preguntas frecuentes</h2><div>
-<details open><summary>¿Seguro de retiro y seguro de vida son lo mismo?</summary><p>No. El de retiro está pensado para que cobres vos cuando dejes de trabajar. El de vida protege a tus beneficiarios si fallecés. Algunos seguros de vida también incluyen ahorro.</p></details>
-<details><summary>¿Puedo sacar la plata antes de jubilarme?</summary><p>En general sí, en forma parcial o total, con las condiciones de cada póliza. Puede haber una quita y la ganancia puede tributar. Pedí la tabla de rescates antes de contratar.</p></details>
-<details><summary>¿Cuál es el aporte mínimo?</summary><p>Lo fija cada compañía y cambia seguido, por eso no lo publicamos. Consultanos y te pasamos el valor vigente.</p></details>
-<details><summary>¿Conviene en pesos o en dólares?</summary><p>Depende de en qué moneda ganás y gastás, y de cuánto falta para tu retiro. En pesos, importa cuánto rinde el fondo después de la inflación. En dólares, la tasa suele ser menor y la cuota se mueve con el tipo de cambio.</p></details>
-<details><summary>¿Qué necesito para cotizar el auto?</summary><p>Marca, modelo, versión y año, código postal, uso particular o comercial, si tiene GNC y dónde duerme el auto.</p></details>
-<details><summary>¿Cómo verifico a una aseguradora o a un productor?</summary><p>La Superintendencia de Seguros de la Nación publica las compañías autorizadas y el registro de productores. Atiende consultas en el 0800-666-8400.</p></details></div></div></section>
+<section id="preguntas" style="padding-top:0"><div class="w g2"><h2>Preguntas frecuentes</h2><div>
+<details open><summary>¿Seguro de retiro y seguro de vida son lo mismo?</summary><div><p>No. El de retiro está pensado para que cobres vos cuando dejes de trabajar. El de vida protege a tus beneficiarios si fallecés. Algunos seguros de vida también incluyen ahorro.</p></div></details>
+<details><summary>¿Puedo sacar la plata antes de jubilarme?</summary><div><p>En general sí, en forma parcial o total, con las condiciones de cada póliza. Puede haber una quita y la ganancia puede tributar. Pedí la tabla de rescates antes de contratar.</p></div></details>
+<details><summary>¿Conviene en pesos o en dólares?</summary><div><p>Depende de en qué moneda ganás y gastás, y de cuánto falta para tu retiro. En pesos, importa cuánto rinde el fondo después de la inflación. En dólares, la tasa suele ser menor y la cuota se mueve con el tipo de cambio.</p></div></details>
+<details><summary>¿Qué necesito para cotizar el auto?</summary><div><p>Marca, modelo, versión y año, código postal, uso particular o comercial, si tiene GNC y dónde duerme el auto.</p></div></details>
+<details><summary>¿Cómo verifico a una aseguradora o a un productor?</summary><div><p>La Superintendencia de Seguros de la Nación publica las compañías autorizadas y el registro de productores. Atiende en el 0800-666-8400.</p></div></details></div></div></section>
 
-<section class="band deep" id="consulta"><div class="in"><div class="head"><h2>Hacé tu consulta</h2><p>Completá lo básico y te armamos el mensaje listo para enviar.</p></div>
-<form class="two" id="form"><div class="calc"><fieldset><legend>¿Qué seguro te interesa?</legend><div class="chips" id="tipos"></div></fieldset>
-<label for="nombre">Tu nombre<input id="nombre" autocomplete="given-name"></label><label for="ciudad">Tu ciudad<input id="ciudad" autocomplete="address-level2"></label><label for="detalle"><span id="detLabel"></span><textarea id="detalle" rows="3"></textarea></label></div>
-<div class="head" style="align-content:start"><h3>Tu mensaje</h3><div id="msg"></div><div class="acts"><a class="btn" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn alt" type="button" id="copiar">Copiar mensaje</button></div><p class="note" id="estado" role="status"></p></div></form></div></section>
+<section class="osc" id="consulta"><div class="w"><form class="g2" id="form"><div class="stack" style="gap:24px"><h2>Contanos qué querés asegurar</h2><fieldset><legend>Tipo de seguro</legend><div class="seg" id="tipos"></div></fieldset>
+<label class="campo" for="nombre">Tu nombre<input id="nombre" autocomplete="given-name"></label><label class="campo" for="ciudad">Tu ciudad<input id="ciudad" autocomplete="address-level2"></label><label class="campo" for="detalle"><span id="detLabel"></span><textarea id="detalle" rows="3"></textarea></label></div>
+<div class="stack" style="align-content:center"><h3>Este es tu mensaje</h3><div id="msg"></div><div class="fila"><a class="btn" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn b" type="button" id="copiar">Copiar mensaje</button></div><p class="note" id="estado" role="status"></p></div></form></div></section>
 </main>
-<footer class="band"><div class="in"><div class="two"><div class="head"><h3 data-c="nombre"></h3><p id="legal"></p><p>Superintendencia de Seguros de la Nación: 0800-666-8400<br><a href="https://www.argentina.gob.ar/ssn">www.argentina.gob.ar/ssn</a></p></div>
-<div class="head"><h3>De dónde salen los datos</h3><p class="note">Rendimientos: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p class="note"><a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">Límites de responsabilidad civil 2027</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">Siniestros de autos, SSN</a> · <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">Seguro de vida, SSN</a> · <a href="https://farello.com.ar/simulador-ganancias/">Topes de Ganancias 2026</a></p></div></div>
-<p class="note">Información general, actualizada al 28 de diciembre de 2026. No es una oferta ni reemplaza las condiciones de cada póliza.</p></div></footer>
+<footer><div class="w g2"><div class="stack" style="gap:12px"><b data-c="nombre" style="font-size:20px"></b><p id="legal"></p><p>Superintendencia de Seguros de la Nación: 0800-666-8400, <a href="https://www.argentina.gob.ar/ssn">argentina.gob.ar/ssn</a></p><p class="note">Información general al 28 de diciembre de 2026. No es una oferta ni reemplaza las condiciones de cada póliza.</p></div>
+<div class="stack note" style="gap:12px"><p>Rendimientos y cartera: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p>Fuentes: <a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">límites de responsabilidad civil 2027</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">siniestros de autos</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">seguro de vida</a> y <a href="https://farello.com.ar/simulador-ganancias/">topes de Ganancias 2026</a>.</p></div></div></footer>
+<div id="fijo"><a class="btn" href="#consulta">Hacer una consulta</a></div>
 <script>
-{
 // ====== EDITÁ SOLO ESTA PARTE ======
 const CONFIG = {
   nombre: "Retiro y Seguros",   // nombre provisorio del negocio
@@ -194,69 +162,83 @@ const CONFIG = {
   whatsapp: "",                 // con 549 y característica, sin 0 ni 15. Ej: 5493510000000
   rendimiento: [["1 año", 25.82], ["3 años", 350.09], ["5 años", 1890.21]], // nominal acumulado, en %
   instrumentos: [["Títulos públicos nacionales",37.74],["Fondos comunes",29.40],["Títulos provinciales",8.59],["Plazo fijo",8.58],["Obligaciones negociables",8.32],["Acciones sin cotización",7.37]],
-  ajuste: [["Pesos",31.31],["Dólar",25.56],["CER (inflación)",21.76],["TAMAR",12.01],["Dólar linked",4.47],["UVA",4.19],["Badlar",0.69]],
-  otros: [
-    ["Hogar","Incendio, robo, cristales, daños por agua y responsabilidad civil, en una sola póliza. Sirve para dueños e inquilinos."],
-    ["Comercio","Protege el local, la mercadería y el equipamiento, y los daños a clientes o vecinos."],
-    ["Accidentes personales","Cubre muerte, invalidez y gastos médicos por un accidente. Suele pedirse a monotributistas para entrar a trabajar en obras o empresas."],
-    ["Caución para alquiler","Reemplaza al garante: respalda al propietario si no se pagan el alquiler o las expensas."],
-    ["Moto","El seguro contra terceros también es obligatorio. Se puede sumar robo e incendio."],
-    ["Riesgos del trabajo (ART)","Obligatorio para quien tiene empleados, también en casas particulares."]
+  otros: [ // título, texto, dibujo
+    ["Hogar","Incendio, robo, cristales, daños por agua y responsabilidad civil en una sola póliza, para dueños e inquilinos.",'<path d="M6 21 22 8l16 13M10 18v19h24V18"/><path class="r" d="M18 37V26h8v11"/>'],
+    ["Comercio","Protege el local, la mercadería y el equipamiento, y los daños a clientes o vecinos.",'<path d="M9 20v17h26V20M6 19l4-11h24l4 11a5 5 0 0 1-10.600 0 5 5 0 0 1-10.700 0A5 5 0 0 1 6 19Z"/><path class="r" d="M15 27h9v10h-9z"/>'],
+    ["Accidentes personales","Muerte, invalidez y gastos médicos por un accidente. Suele pedirse a monotributistas para trabajar en obras o empresas.",'<path d="M22 6 8 11v10c0 9 6 14 14 17 8-3 14-8 14-17V11Z"/><path class="r" d="M22 15v14M15 22h14"/>'],
+    ["Caución para alquiler","Reemplaza al garante: respalda al propietario si no se pagan el alquiler o las expensas.",'<circle cx="15" cy="29" r="8"/><path d="m21 23 14-14M30 14l5 5"/><path class="r" d="M15 29h.010"/>'],
+    ["Moto","El seguro contra terceros también es obligatorio. Se puede sumar robo e incendio.",'<circle cx="10" cy="29" r="7"/><circle cx="34" cy="29" r="7"/><path d="M10 29h11l8-11H14M34 29 27 11h-5"/><path class="r" d="M13 18h8"/>'],
+    ["Riesgos del trabajo (ART)","Obligatorio para quien tiene empleados, también en casas particulares.",'<path d="M6 30h32M9 30v-3a13 13 0 0 1 26 0v3"/><path class="r" d="M18 15V9h8v6"/><path d="M6 30v5h32v-5"/>']
   ]
 };
 // ====== FIN ======
-const $=i=>document.getElementById(i),n=(x,d=2)=>x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}),pesos=x=>'$'+n(Math.round(x),0);
-const bar=(t,v,max,c,txt)=>`<div class="bar"><span>${t}</span><div style="--c:${c}"><i style="width:${v/max*72}%"></i><b>${txt}</b></div></div>`;
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),n=(x,d=2)=>x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d}),pesos=x=>'$'+n(Math.round(x),0),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const E={};
 document.querySelectorAll('[data-c]').forEach(e=>e.textContent=CONFIG[e.dataset.c]);
 $('legal').textContent=CONFIG.matricula?`${CONFIG.productor}, productor asesor de seguros. Matrícula SSN ${CONFIG.matricula}.`:'Productor asesor de seguros. Matrícula SSN: a completar.';
-if(!CONFIG.matricula||!CONFIG.whatsapp){$('aviso').hidden=false;$('aviso').textContent='Vista previa: faltan el nombre definitivo, la matrícula y el WhatsApp.'}
 $('rend').innerHTML=CONFIG.rendimiento.map(([p,v])=>`<div><b>${n(v)}%</b>${p}</div>`).join('');
-for(const [id,k] of [['inst','instrumentos'],['ajus','ajuste']])$(id).innerHTML=CONFIG[k].map(([t,v])=>bar(t,v,CONFIG[k][0][1],'#8fc7da',n(v)+'%')).join('');
-$('lista').innerHTML=CONFIG.otros.map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p><a href="#consulta" data-t="${t}">Consultar</a></div>`).join('');
+$('inst').innerHTML=CONFIG.instrumentos.map(([t,v])=>`<div><dt>${n(v)}%</dt><dd>${t}</dd></div>`).join('');
+$('lista').innerHTML=CONFIG.otros.map(([t,d,s])=>`<div><svg viewBox="0 0 44 44" aria-hidden="true">${s}</svg><h3>${t}</h3><p>${d}</p><a href="#consulta" data-t="${t}">Consultar</a></div>`).join('');
+// encabezado y menú
+const cab=$('cab'),cierra=()=>{cab.classList.remove('ab');$('menu').setAttribute('aria-expanded',false)};
+const alto=()=>{cab.classList.toggle('sol',scrollY>40);const c=$('consulta').getBoundingClientRect().top,s=document.querySelector('.sim').getBoundingClientRect();$('fijo').classList.toggle('ver',scrollY>innerHeight*.9&&c>innerHeight*.6&&!(s.top<innerHeight*.5&&s.bottom>innerHeight*.5))};
+addEventListener('scroll',alto,{passive:true});alto();
+$('menu').onclick=()=>$('menu').setAttribute('aria-expanded',cab.classList.toggle('ab'));$('nav').onclick=e=>{if(e.target.closest('a'))cierra()};addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
+// rubros de la portada
+const rub=[['retiro','Retiro','Un ahorro propio a futuro','#retiro'],['auto','Auto','De terceros a todo riesgo','#autos'],['vida','Vida','Para los que dependen de vos','#vida'],['hogar','Hogar','Tu casa y lo que hay adentro','#otros']];
+$('rubros').innerHTML=rub.map(r=>`<button type="button" id="rub-${r[0]}" data-k="${r[0]}" data-h="${r[3]}" aria-pressed="false"><b>${r[1]}</b><span>${r[2]}</span></button>`).join('');
+$('rubros').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.getAttribute('aria-pressed')==='true'||!E.mundo){document.querySelector(b.dataset.h).scrollIntoView();return}
+ for(const x of $('rubros').children){x.setAttribute('aria-pressed',x===b);x.querySelector('span').textContent=x===b?'Tocá de nuevo para ver más':rub.find(r=>r[0]===x.dataset.k)[2]}E.mundo.foco(b.dataset.k);if(scrollY>200)$('inicio').scrollIntoView()};
 // simulador
 let visto=0,anim=0;
 function sim(){
   const a=+$('aporte').value,y=+$('anios').value,t=+document.querySelector('[name=esc]:checked').value;
   const i=Math.pow(1+t/100,1/12)-1,cap=m=>i?a*(Math.pow(1+i,m)-1)/i:a*m,f=cap(y*12),ap=a*y*12;
-  for(const e of [$('aporte'),$('anios')])e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');
+  for(const e of [$('aporte'),$('anios')]){const q=(e.value-e.min)/(e.max-e.min);e.style.setProperty('--p',`calc(${q*100}% + ${18-36*q}px)`)}
   $('oAporte').textContent=pesos(a);$('oAnios').textContent=y;$('aporte').setAttribute('aria-valuetext',pesos(a));$('anios').setAttribute('aria-valuetext',`${y} años, capital estimado ${pesos(f)}`);
-  $('r1').textContent=`En ${y} años podrías tener, en pesos de hoy, un estimado de`;
-  $('r4').textContent=`Equivale a unos ${pesos(f/240)} por mes durante 20 años de retiro.`;
+  $('r1').textContent=`En ${y} años podrías tener, en pesos de hoy, un estimado de`;$('r4').textContent=`Equivale a unos ${pesos(f/240)} por mes durante 20 años de retiro.`;
   $('kA').textContent=pesos(ap);$('kR').textContent=pesos(f-ap);
-  $('arbol').style.transform=`scale(${.55+.6*Math.min(1,y/40)*(.75+.25*Math.min(1,a/500000))})`;
-  // área: aporte abajo, rendimiento arriba
-  const w=$('area').clientWidth,h=110,px=k=>(k/y*w).toFixed(1),py=v=>(h-v/f*(h-6)).toFixed(1),ks=[...Array(y+1).keys()];
-  const A=ks.map(k=>`${px(k)} ${py(a*12*k)}`),C=ks.map(k=>`${px(k)} ${py(cap(k*12))}`);
-  $('area').innerHTML=`<path d="M${C.join('L')}L${w} ${h}L0 ${h}Z" fill="var(--btn)"/><path d="M${A.join('L')}L${w} ${h}L0 ${h}Z" fill="var(--h2)"/>`;
-  // número que sube
+  const A=[],R=[];for(let k=1;k<=y;k++){A.push(a*12*k);R.push(cap(k*12)-a*12*k)}E.barras?.datos(A,R,1e9);
   cancelAnimationFrame(anim);const d=visto,t0=performance.now();
-  if(!d||matchMedia('(prefers-reduced-motion:reduce)').matches){visto=f;$('r2').textContent=pesos(f)}
-  else{const paso=q=>{const z=Math.min(1,Math.max(0,(q-t0)/300));visto=d+(f-d)*(1-Math.pow(1-z,3));$('r2').textContent=pesos(visto);if(z<1)anim=requestAnimationFrame(paso)};anim=requestAnimationFrame(paso)}
+  if(!d||quieto){visto=f;$('r2').textContent=pesos(f)}
+  else{const paso=q=>{const z=Math.min(1,Math.max(0,(q-t0)/320));visto=d+(f-d)*(1-Math.pow(1-z,3));$('r2').textContent=pesos(visto);if(z<1)anim=requestAnimationFrame(paso)};anim=requestAnimationFrame(paso)}
 }
 for(const k of ['aporte','anios'])$(k).addEventListener('input',sim);
-document.querySelectorAll('[name=esc]').forEach(e=>e.addEventListener('change',sim));
-const roArea=new ResizeObserver(sim);roArea.observe($('area'));sim();
-// coberturas de auto
-const filas=[["Daños a otras personas y autos","sí","sí","sí","sí"],["Robo e incendio total","no","sí","sí","sí"],["Destrucción total por accidente","no","sí","sí","sí"],["Robo e incendio parcial","no","no","sí","sí"],["Arreglos de tu auto por un choque","no","no","no","con franquicia"]];
-$('cob').tBodies[0].innerHTML=filas.map(f=>`<tr><td>${f[0]}</td>${f.slice(1).map(c=>`<td class="${c==='no'?'n':'y'}">${c[0].toUpperCase()+c.slice(1)}</td>`).join('')}</tr>`).join('');
-const nec=[["Solo lo obligatorio",1,"La A alcanza para circular, pero si te roban o destruís el auto no cobrás nada."],["Que me roben el auto",2,"Desde la B cobrás si te roban el auto entero o se destruye por completo."],["Robo de ruedas o partes",3,"Desde la C se suma el robo parcial, como una rueda o la batería, según el plan."],["Arreglar mi auto si choco",4,"Solo la D paga los arreglos de tu propio auto, y vos ponés la franquicia."]];
-$('necesidad').innerHTML=nec.map((x,i)=>`<label><input type="radio" name="nec" id="nec-${i}" value="${i}" ${i===2?'checked':''}><span>${x[0]}</span></label>`).join('');
-function rec(){const x=nec[+document.querySelector('[name=nec]:checked').value];$('reco').innerHTML=`<b>Mirá la cobertura ${'ABCD'[x[1]-1]}.</b> ${x[2]}`;for(const tr of $('cob').rows)[...tr.cells].forEach((c,j)=>c.classList.toggle('on',j===x[1]))}
-document.querySelectorAll('[name=nec]').forEach(e=>e.addEventListener('change',rec));rec();
+document.querySelectorAll('[name=esc]').forEach(e=>e.addEventListener('change',sim));sim();
+// ejemplo de Fede: las barras y los números crecen al llegar
+if(!quieto&&$('duo').getBoundingClientRect().top>innerHeight){$('duo').classList.add('espera');const o=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;o.disconnect();$('duo').classList.remove('espera');const t0=performance.now(),bs=[...$('duo').querySelectorAll('b')],paso=q=>{const z=Math.min(1,Math.max(0,(q-t0)/1300)),k=1-Math.pow(1-z,3);for(const b of bs)b.textContent=pesos(b.dataset.n*k);if(z<1)requestAnimationFrame(paso)};requestAnimationFrame(paso)},{threshold:.5});o.observe($('duo'))}
+// autos
+const planes=[['A','Terceros','Alcanza para circular. Si te roban o destruís el auto, no cobrás nada.'],['B','Robo total','Cobrás si te roban el auto entero, se incendia o se destruye por completo.'],['C','Terceros completo','Suma el robo de partes, como una rueda o la batería, según el plan.'],['D','Todo riesgo','Es el único que paga los arreglos de tu propio auto. Vos ponés la franquicia.']];
+const cub=[['Daños a otras personas y autos',1],['Robo e incendio total',2],['Destrucción total por accidente',2],['Robo e incendio parcial',3],['Arreglos de tu auto por un choque',4]];
+$('planes').innerHTML=planes.map((p,i)=>`<label><input type="radio" name="plan" id="plan-${i}" value="${i+1}" ${i===2?'checked':''}><span><b>${p[0]}</b>${p[1]}</span></label>`).join('');
+function plan(){const v=+document.querySelector('[name=plan]:checked').value;$('reco').textContent=planes[v-1][2];$('cub').innerHTML=cub.map(([t,k])=>`<li class="${v>=k?'':'no'}"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${v>=k?'Cubierto':'No cubierto'}">${v>=k?'<circle cx="13" cy="13" r="13" fill="#0f6b57"/><path d="m7.500 13.500 3.700 3.700 7.300-7.800" stroke="#fff"/>':'<circle cx="13" cy="13" r="11.700" stroke="#a9bdb6" stroke-width="2"/><path d="M8.500 13h9" stroke="#8aa19a"/>'}</svg>${t}${k===4&&v===4?', con franquicia':''}</li>`).join('');E.auto?.plan(v)}
+document.querySelectorAll('[name=plan]').forEach(e=>e.addEventListener('change',plan));plan();
 // consulta
-const tipos=[["Retiro","Tu edad y cuánto querés aportar por mes"],["Auto o moto","Marca, modelo, año, código postal y si tiene GNC"],["Vida","Tu edad y a quién querés proteger"],["Hogar o comercio","Tipo de propiedad y metros aproximados"],["Otro","Contanos qué necesitás asegurar"]];
+const tipos=[["Retiro","Tu edad y cuánto querés aportar por mes"],["Auto o moto","Marca, modelo, año, código postal y si tiene GNC"],["Vida","Tu edad y a quién querés proteger"],["Hogar o comercio","Tipo de propiedad y metros aproximados"],["Otro","Qué necesitás asegurar"]];
 $('tipos').innerHTML=tipos.map((x,i)=>`<label><input type="radio" name="tipo" id="tipo-${i}" value="${i}" ${i?'':'checked'}><span>${x[0]}</span></label>`).join('');
 let texto='';
 function arma(){const x=tipos[+document.querySelector('[name=tipo]:checked').value],v=i=>$(i).value.trim();$('detLabel').textContent=x[1];
   texto=`Hola${v('nombre')?', soy '+v('nombre'):''}${v('ciudad')?' de '+v('ciudad'):''}. Quiero consultar por ${x[0]==='Otro'?'otro seguro':'un seguro de '+x[0].toLowerCase()}.${v('detalle')?'\n'+v('detalle'):''}`;
   $('msg').textContent=texto;if(CONFIG.whatsapp)$('wa').href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`}
-if(!CONFIG.whatsapp){$('wa').hidden=true;$('wa').style.display='none';$('estado').textContent='El botón de WhatsApp aparece acá cuando se carga el número.'}
+if(!CONFIG.whatsapp){$('wa').style.display='none';$('estado').textContent='Vista previa: el botón de WhatsApp aparece acá cuando se carga el número.'}
 $('form').addEventListener('input',arma);$('form').addEventListener('change',arma);$('form').addEventListener('submit',e=>e.preventDefault());
 $('lista').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;$(t==='Moto'?'tipo-1':/Hogar|Comercio/.test(t)?'tipo-3':'tipo-4').checked=true;if(!$('detalle').value&&!/Hogar|Moto/.test(t))$('detalle').value=t+': ';arma()});
 $('copiar').addEventListener('click',()=>navigator.clipboard.writeText(texto).then(()=>$('estado').textContent='Mensaje copiado.',()=>$('estado').textContent='No se pudo copiar. Seleccioná el texto y copialo a mano.'));
 $('quiero').addEventListener('click',()=>{$('tipo-0').checked=true;$('detalle').value=`Simulé ${pesos(+$('aporte').value)} por mes durante ${$('anios').value} años y quiero ver planes.`;arma()});
 arma();
+// 3D: la portada apenas carga; las otras dos, cuando se acercan a la pantalla
+const inicia3d=()=>{if(!window.Escena)return;
+  const prueba=(k,f)=>{try{E[k]=f()}catch(e){console.warn('Sin 3D:',e.message)}};
+  prueba('mundo',()=>Escena.portada($('c3d')));if(E.mundo)$('mundo').classList.add('vivo');
+  const cerca=(id,f)=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();f()}},{rootMargin:'500px'});o.observe($(id))};
+  cerca('cbar',()=>{prueba('barras',()=>Escena.barras($('cbar')));sim()});cerca('cauto',()=>{prueba('auto',()=>Escena.coberturas($('cauto')));plan()});
+  window.E3D=E};
+addEventListener('DOMContentLoaded',inicia3d);
 }
 </script>
+<script defer src="vendor/three.min.js"></script><script defer src="escena.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>
