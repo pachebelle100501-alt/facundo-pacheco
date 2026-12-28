@@ -64,6 +64,28 @@ def skills_instaladas(raiz):
     return nombres
 
 
+def plugins_apagados(raiz):
+    """Plugins en false en settings.json que no están en true con otro origen."""
+    cfg = raiz / ".claude" / "settings.json"
+    if not cfg.is_file():
+        return set()
+    try:
+        plugins = json.loads(cfg.read_text(encoding="utf-8")).get("enabledPlugins", {})
+    except json.JSONDecodeError:
+        return set()
+    activos = {k.split("@")[0] for k, v in plugins.items() if v}
+    return {k.split("@")[0] for k, v in plugins.items() if not v} - activos
+
+
+def plugins_apagados_en_uso(raiz):
+    """Referencias `plugin:skill` en agentes y CLAUDE.md a plugins apagados."""
+    apagados = plugins_apagados(raiz)
+    archivos = sorted((raiz / ".claude" / "agents").glob("*.md")) + [raiz / "CLAUDE.md"]
+    return [(md.name, ref) for md in archivos if md.is_file()
+            for ref in RE_BACKTICK.findall(md.read_text(encoding="utf-8"))
+            if ":" in ref and ref.split(":")[0] in apagados]
+
+
 def referencias_rotas(raiz):
     """Skills de 'Skill(s) extra' en agentes que no existen. Devuelve (agente, ref)."""
     instaladas = skills_instaladas(raiz)
@@ -94,7 +116,7 @@ def agentes_faltantes(raiz):
 def informe(raiz, max_mb=10):
     placeholders = carpetas_placeholder(raiz)
     grandes = archivos_grandes(raiz, max_mb)
-    rotas = referencias_rotas(raiz)
+    rotas = referencias_rotas(raiz) + plugins_apagados_en_uso(raiz)
     faltan = agentes_faltantes(raiz)
     lineas = ["# Auditoría del repo", ""]
     lineas.append("## Quitar (revisar)")

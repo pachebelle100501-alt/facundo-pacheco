@@ -8,6 +8,8 @@ Corre cada lunes 9:00 (Buenos Aires). Objetivo: espacio limpio, liviano en token
 3. **Novedades**: buscar skills, plugins y conectores nuevos útiles para web, apps, automatizaciones, video/foto, redes y dropshipping. Máximo 5 sugerencias, con motivo.
 4. **Informe**: mensaje corto con 3 listas: quitar, agregar, arreglar. Con links a configuración cuando aplique.
 
+5. **Medir**: `claude -p "/context"` y anotar el total. Referencia 2026-12-28: 47,8k tokens al abrir sin recortes, 26,5k con ellos (sin contar los conectores de la cuenta).
+
 ## Reglas
 - No borrar, instalar ni desinstalar nada sin aprobación.
 - Cambios al repo siempre por PR.
