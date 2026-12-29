@@ -1,0 +1,65 @@
+/* Gráfico, buscador y ficha: lo mismo en la terminal y en la app de alertas. Usa las variables --bg --card --line --ink --mut --up --dn --hot. */
+.sin-scroll { overflow: hidden; }
+.gc { margin: 12px -16px 0; border-block: 1px solid var(--line); background: var(--bg); }
+.gc h3 { font-size: 16px; margin: 16px 0 4px; }
+.gc button { min-height: 44px; padding: 0 12px; font-size: 15px; }
+.gc .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 4px; }
+.gc .cab h3 { margin: 0; }
+.gc .contrato-actual { font-size: 18px; font-weight: 700; }
+.gc .precio { font-size: 24px; font-variant-numeric: tabular-nums; }
+.gc .precio.viejo { color: var(--mut); }
+.gc .marcos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 12px 0; }
+.gc .marcos button { min-height: 46px; padding: 2px 0; font-size: 14px; line-height: 1.25; }
+.gc .marcos small { display: block; min-height: 14px; font-size: 11px; font-weight: 500; }
+.gc [aria-pressed="true"], .buscador [aria-pressed="true"] { background: var(--up); color: #062615; border-color: var(--up); }
+.gc [aria-pressed="true"] small { color: inherit; }
+.desl { display: flex; gap: 6px; overflow-x: auto; margin: 0; padding: 8px 12px; scrollbar-width: none; }
+.desl button { flex: none; min-height: 44px; padding: 0 12px; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.gc .pie, .gc .editor { padding: 0 16px 8px; }
+.gc .editor { border-block: 1px solid var(--line); background: var(--card); padding-bottom: 12px; }
+.gc .editor .cab { padding: 10px 0 4px; }
+.gc .editor button, .gc .editor input { background-color: var(--bg); }
+.gc .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; align-items: end; margin: 8px 0; }
+.gc .campos label { display: grid; gap: 4px; margin: 0; font-size: 14px; color: var(--mut); }
+.gc .campos input { width: 100%; min-height: 44px; margin: 0; padding: 0 10px; font-size: 16px; color: var(--ink); }
+.gc .colores button { width: 44px; padding: 0; background: var(--c) content-box; padding: 9px; border-radius: 22px; }
+.gc .colores [aria-pressed="true"] { border: 3px solid var(--ink); padding: 7px; }
+.gc button.enlace, .gc .editor button.enlace { border: 0; background: none; padding: 0; color: var(--up); text-decoration: underline; font-size: inherit; }
+.gc .editor a { color: var(--up); }
+.gc.lleno { position: fixed; inset: 0; z-index: 9; margin: 0; display: flex; flex-direction: column; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
+.gc.lleno > * { flex: none; }
+.gc.lleno .lienzo { flex: 1 1 0; height: auto !important; min-height: 0; }
+.gc.lleno .editor { max-height: 38vh; overflow-y: auto; }
+.gc.lleno .pie, .gc.lleno .ficha { display: none; }
+.lienzo { position: relative; height: 350px; }
+.lienzo .kl { position: absolute; inset: 0; z-index: 0; }
+.lienzo .cap { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: hidden; font: 600 12px system-ui, sans-serif; }
+.lienzo .as { pointer-events: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.lienzo text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.gc .suave, .buscador .suave { color: var(--mut); font-size: 14px; }
+.gc .sube, .buscador .sube { color: var(--up); } .gc .baja, .buscador .baja { color: var(--dn); } .gc .alerta { color: var(--hot); }
+
+dialog.buscador { width: min(100vw, 640px); max-width: none; height: 100dvh; max-height: none; margin: 0 auto; padding: 0 0 24px; border: 0; border-radius: 0; background: var(--bg); overflow-y: auto; }
+.buscador .arriba { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 0 10px; }
+.buscador .cab { display: flex; gap: 8px; padding: 0 12px; }
+.buscador .cab input { flex: 1; min-width: 0; margin: 0; background: var(--card); }
+.buscador select { width: calc(100% - 24px); margin: 0 12px; min-height: 44px; }
+.buscador > p { margin: 10px 16px; }
+.buscador .contrato { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; font-weight: 500; font-variant-numeric: tabular-nums; }
+.buscador .contrato > :nth-child(even) { text-align: right; }
+.buscador .contrato small { font-size: 13px; }
+.buscador .contrato[aria-current] { background: var(--card); }
+.buscador .mas { width: calc(100% - 32px); margin: 16px; }
+
+.ficha { margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ficha summary { min-height: 52px; padding: 14px 16px; font-weight: 600; cursor: pointer; }
+.ficha > div { padding: 0 16px 16px; }
+.ficha > div:empty { display: none; }
+.ficha h2 { font-size: 16px; line-height: 1.4; margin: 28px 0 8px; }
+.ficha h2:first-child { margin-top: 4px; }
+.ficha a { color: var(--ink); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.ficha .fila { display: block; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ficha .linea { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ficha .linea > :last-child { text-align: right; }
+.ficha .linea + .linea { margin-top: 4px; }

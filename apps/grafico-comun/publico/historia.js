@@ -4,9 +4,9 @@
 import { historial } from './mercado.js';
 
 const DIA_MS = 864e5;
-const AL_ABRIR = { '1D': '1000', '1W': '1000' }; // en velas del intervalo que se pide; 1W pide diarias
+const AL_ABRIR = { '1m': '1000', '3m': '1000', '5m': '1000', '1D': '1000', '1W': '1000' }; // en velas del intervalo que se pide; 1W pide diarias
 const AL_ABRIR_COMUN = '300';
-const POR_TRAMO = { '1W': 720 }; // días
+const POR_TRAMO = { '1m': 900, '3m': 900, '5m': 900, '1W': 720 }; // en 1W son días
 const POR_TRAMO_COMUN = 360;
 const MARGEN = 10;
 
