@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-const modulo = (archivo, cambiar = (t) => t) => import(`data:text/javascript,${encodeURIComponent(cambiar(readFileSync(new URL(`../publico/${archivo}`, import.meta.url), 'utf8')))}`);
+const modulo = (archivo, cambiar = (t) => t) => import(`data:text/javascript,${encodeURIComponent(cambiar(readFileSync(new URL(`../${archivo === 'riesgo.js' ? '' : '../grafico-comun/'}publico/${archivo}`, import.meta.url), 'utf8')))}`);
 const R = await modulo('riesgo.js');
 const F = await modulo('ficha.js');
 const H = await modulo('historia.js', (t) => t.replace("import { historial } from './mercado.js';", 'const historial = (...a) => globalThis.historial(...a);'));

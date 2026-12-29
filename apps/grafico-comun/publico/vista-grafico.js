@@ -1,0 +1,394 @@
+// El gráfico completo, igual en la terminal y en la app de alertas: contrato, tiempos, dibujos, alertas, indicadores,
+// historial por tramos y ficha de la moneda. Usa klinecharts.min.js y grafico.js, que se cargan recién cuando hacen falta.
+/* global Grafico */
+
+import { medir } from './aciertos.js';
+import { prepararSonido, revisar, sonar, vigilar } from './avisos.js';
+import { crearBuscador } from './contratos.js';
+import { crearFicha } from './ficha.js';
+import { aVela, crearFuente, semanas } from './historia.js';
+import { historial } from './mercado.js';
+import * as ui from './ui.js';
+
+const { apretar, boton, enCelular, h, leerNumero, p, precio: formato } = ui;
+
+const MARCOS = [['1m', '1 min'], ['3m', '3 min'], ['5m', '5 min'], ['15m', '15 min'], ['1H', '1 h'], ['4H', '4 h'], ['1D', '1 día'], ['1W', '1 sem']];
+const REFRESCO_MS = 5000;
+const VELAS = '300';
+const VELAS_SEMANAL = '700'; // días
+const REFRESCO_DIVERGENCIAS_MS = 60000;
+const VELAS_ACIERTO = { '1m': 5000, '3m': 5000, '5m': 5000, '15m': 5000, '1H': 5000, '4H': 3000, '1D': 1500, '1W': 400 };
+const POCOS_CASOS = 20;
+const VALE_ACIERTO_MS = 6 * 3600 * 1000;
+const PASOS = 40; // para deshacer
+const COLORES = [['#8fc3ff', 'Celeste'], ['#4fd18b', 'Verde'], ['#ff7b7b', 'Rojo'], ['#ffd479', 'Amarillo'], ['#d58bff', 'Violeta'], ['#eef3ef', 'Blanco']];
+const PUNTOS = { horizontal: ['Precio'], alerta: ['Avisar en'], canal: ['Punto 1', 'Punto 2', 'Ancho'] };
+
+const cargarScript = (src) => new Promise((listo, falla) => {
+  const s = Object.assign(document.createElement('script'), { src, onload: listo, onerror: () => { s.remove(); falla(new Error('No pude cargar el gráfico')); } });
+  document.head.append(s);
+});
+let biblioteca = null;
+function cargarBiblioteca() {
+  biblioteca ??= (async () => {
+    if (typeof klinecharts === 'undefined') await cargarScript('klinecharts.min.js');
+    if (typeof Grafico === 'undefined') await cargarScript('grafico.js');
+    return Grafico;
+  })().catch((error) => { biblioteca = null; throw error; });
+  return biblioteca;
+}
+
+const decimales = (paso) => (String(paso).split('.')[1] || '').length;
+
+/** Nivel de Fibonacci escrito a mano: 0.88, 0,88 y 88 % son lo mismo. null si no sirve. */
+export function leerNivel(texto) {
+  const n = leerNumero(texto);
+  if (n === null) return null;
+  const r = String(texto).includes('%') || Math.abs(n) > 10 ? n / 100 : n;
+  return Math.abs(r) <= 10 ? Number(r.toFixed(4)) : null;
+}
+
+/**
+ * plan(): la operación en curso { posSide, entrada, stop, objetivos } o null.
+ * alLado(d): se tocó Long o Short. alArrastrar(d): se movió la operación en el gráfico. Los dos reciben los precios como texto.
+ * guardarPlan() y ponerPlan(foto): para deshacer y borrar; la foto es de quien usa el gráfico y null borra la operación.
+ * dibujos y ajustes: { leer, guardar }. alAlertas(symbol, lista): cambió alguna alerta. masDeAlerta(symbol, d): algo más para mostrar en su editor.
+ */
+export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alPrecio, alContrato, alElegir, avisar, alAlertas = () => {}, masDeAlerta = () => null,
+  dibujos: almacen = enCelular('terminal.dibujos', {}), ajustes = enCelular('terminal.grafico', {}) }) {
+  const cfg = () => ({ marco: '1H', ind: ['EMA10', 'VOL', 'RSI'], iman: false, ...ajustes.leer() });
+  const ajustar = (x) => ajustes.guardar({ ...ajustes.leer(), ...x });
+  let marco = MARCOS.some(([k]) => k === cfg().marco) ? cfg().marco : '1H';
+  let vista = null; // { symbol, grafico, ultima, paso, tick, decP }
+  let lista = []; // dibujos de la moneda que se ve
+  let elegido = null;
+  let pasos = [];
+  let foto = null; // cómo estaba todo antes de empezar a arrastrar
+  let zona = null; // ancho de la operación, si se cambió a mano
+  let reloj = null;
+  let relojDivergencias = null;
+  let turno = 0;
+
+  // ---------- Pantalla
+  const elContrato = boton('', () => buscador.abrir(vista?.symbol), 'contrato-actual');
+  const elPrecio = h('b', { className: 'precio' });
+  const buscador = crearBuscador({ mercado, alElegir });
+  const botones = MARCOS.map(([valor, texto]) => apretar(h('button', { type: 'button', onclick: () => elegirMarco(valor) }, texto, h('small', {})), valor === marco));
+  const lienzo = h('div', { className: 'lienzo' });
+  const herramientas = h('div', { className: 'desl', role: 'group', ariaLabel: 'Dibujos' });
+  const iman = apretar(boton('Imán', () => { const v = !cfg().iman; ajustar({ iman: v }); vista?.grafico.iman(v); apretar(iman, v); }), cfg().iman);
+  const agrandar = boton('Agrandar', () => { const v = caja.classList.toggle('lleno'); agrandar.textContent = v ? 'Achicar' : 'Agrandar'; document.documentElement.classList.toggle('sin-scroll', v); });
+  const acciones = h('div', { className: 'desl', role: 'group', ariaLabel: 'Acciones' }, agrandar, boton('Deshacer', deshacer), boton('Borrar dibujo', borrarUno), iman, boton('Borrar todo', borrarTodo));
+  const editor = h('div', { className: 'editor', hidden: true });
+  const tramo = p('', 'suave');
+  tramo.setAttribute('role', 'status');
+  const indicadores = h('div', { className: 'chips', role: 'group', ariaLabel: 'Indicadores' });
+  const ayuda = p('Debajo de cada tiempo: divergencia de RSI vigente y hace cuántas velas.', 'suave');
+  const acierto = p('', 'acierto');
+  const ficha = crearFicha({ mercado, ui });
+  const caja = h('div', { className: 'gc' },
+    h('div', { className: 'cab' }, elContrato, elPrecio),
+    h('div', { className: 'marcos', role: 'group', ariaLabel: 'Tiempo de cada vela' }, ...botones),
+    herramientas, lienzo, acciones, editor,
+    h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto), ficha.caja);
+
+  const aciertos = new Map(); // por moneda y tiempo: { hora, dato } mientras la app está abierta
+  const anotar = (i, texto, clase = '') => Object.assign(botones[i].querySelector('small'), { textContent: texto, className: clase });
+  const redondo = (v) => { const { tick, decP } = vista; return (Math.round(v / tick) * tick).toFixed(decP); };
+  const enCampo = (v) => String(Number(Number(v).toFixed(vista.decP))).replace('.', ',');
+
+  function elegirMarco(valor) {
+    marco = valor;
+    ajustar({ marco });
+    botones.forEach((x, i) => apretar(x, MARCOS[i][0] === valor));
+    if (vista) ver(vista.symbol).catch((error) => { tramo.textContent = error.message; });
+  }
+
+  // ---------- Dibujos
+  const alertasDe = (L) => L.filter((d) => d.tipo === 'alerta');
+  function guardar(symbol, L) {
+    const antes = almacen.leer()[symbol] || [];
+    almacen.guardar({ ...almacen.leer(), [symbol]: L });
+    if (symbol === vista?.symbol) lista = L;
+    if (JSON.stringify(alertasDe(antes)) !== JSON.stringify(alertasDe(L))) alAlertas(symbol, alertasDe(L));
+  }
+  const sacarFoto = () => ({ symbol: vista.symbol, lista, plan: guardarPlan() });
+  const anotarPaso = (x = sacarFoto()) => { pasos = [...pasos, x].slice(-PASOS); };
+  const marcar = (id) => { elegido = id; vista?.grafico.elegir(id); editar(); };
+
+  function dibujar(tipo) {
+    if (!vista) return;
+    anotarPaso();
+    const d = Grafico.nuevo(tipo, vista.grafico.visibles(), vista.ultima.close, vista.paso);
+    if (d.tipo === 'pos') {
+      zona = { t1: d.t1, t2: d.t2 };
+      alLado({ posSide: d.s > 0 ? 'long' : 'short', entrada: redondo(d.ent), stop: redondo(d.stop), objetivos: d.tp.map(redondo), ...zona });
+      return marcar('plan');
+    }
+    if (tipo === 'fibo' && cfg().niveles) d.n = cfg().niveles;
+    if (tipo === 'alerta') prepararSonido();
+    d.p = d.p.map((x) => ({ ...x, v: Number(redondo(x.v)) }));
+    guardar(vista.symbol, [...lista, d]);
+    marcar(d.id);
+  }
+  function deshacer() {
+    const i = pasos.findLastIndex((x) => x.symbol === vista?.symbol);
+    if (i < 0) return;
+    const x = pasos[i];
+    pasos = pasos.slice(0, i);
+    guardar(x.symbol, x.lista);
+    if (JSON.stringify(x.plan) !== JSON.stringify(guardarPlan())) ponerPlan(x.plan);
+    marcar(null);
+  }
+  function borrarUno() {
+    const d = lista.find((x) => x.id === elegido) || (elegido === 'plan' ? null : lista.at(-1));
+    if (!vista || (!d && !dibujoPlan().length)) return;
+    anotarPaso();
+    if (d) guardar(vista.symbol, lista.filter((x) => x !== d));
+    else ponerPlan(null);
+    marcar(null);
+  }
+  function borrarTodo() {
+    if (!vista || (!lista.length && !dibujoPlan().length)) return;
+    anotarPaso();
+    guardar(vista.symbol, []);
+    ponerPlan(null);
+    marcar(null);
+  }
+  const cambiar = (d, x) => { anotarPaso(); guardar(vista.symbol, lista.map((y) => (y.id === d.id ? { ...y, ...x } : y))); editar(); };
+
+  // Editor del dibujo elegido: precios, color y, en Fibonacci, los niveles.
+  function editar() {
+    const d = lista.find((x) => x.id === elegido);
+    editor.hidden = !d;
+    if (!d) return editor.replaceChildren();
+    const titulo = d.tipo === 'alerta' ? 'Alerta de precio' : `Editar: ${Grafico.HERR.find(([k]) => k === d.tipo)[1]}`;
+    const campo = (i) => {
+      const e = h('input', { inputMode: 'decimal', autocomplete: 'off', value: enCampo(d.p[i].v) });
+      e.addEventListener('change', () => {
+        const v = leerNumero(e.value);
+        if (!(v > 0)) { e.value = enCampo(d.p[i].v); return; }
+        cambiar(d, { p: d.p.map((x, j) => (j === i ? { ...x, v: Number(redondo(v)) } : x)), ...(d.tipo === 'alerta' && { dir: null, f: 0 }) });
+      });
+      return h('label', {}, PUNTOS[d.tipo]?.[i] || `Punto ${i + 1}`, e);
+    };
+    const niveles = d.n || (d.tipo === 'fibo' ? Grafico.FIB : []);
+    const ponerNiveles = (n) => { ajustar({ niveles: n }); cambiar(d, { n }); };
+    const nuevoNivel = h('input', { inputMode: 'decimal', autocomplete: 'off', placeholder: 'Ej.: 0,88', ariaLabel: 'Nivel nuevo' });
+    const agregar = () => {
+      const r = leerNivel(nuevoNivel.value);
+      if (r === null) { avisar('Escribí un nivel, por ejemplo 0,88'); return; }
+      if (!niveles.includes(r)) ponerNiveles([...niveles, r].sort((a, b) => a - b));
+    };
+    nuevoNivel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } });
+    editor.replaceChildren(...[
+      h('div', { className: 'cab' }, h('h3', {}, titulo), boton('Listo', () => marcar(null), 'chico')),
+      d.tipo === 'alerta' && p(d.f ? `Sonó el ${new Date(d.f).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}.` : 'Arrastrá el punto amarillo o escribí el precio. Suena una vez.', d.f ? 'alerta' : 'suave'),
+      h('div', { className: 'campos' }, ...d.p.map((_, i) => campo(i))),
+      d.tipo === 'fibo' && [
+        h('div', { className: 'chips' }, ...niveles.map((r) => { const b = boton(`${String(r).replace('.', ',')} ✕`, () => { if (niveles.length > 1) ponerNiveles(niveles.filter((x) => x !== r)); }); b.ariaLabel = `Sacar ${r}`; return b; })),
+        h('div', { className: 'campos' }, nuevoNivel, boton('Agregar nivel', agregar)),
+        p(['Los próximos Fibonacci salen con estos niveles. ', boton('Volver a los de siempre', () => ponerNiveles(Grafico.FIB), 'enlace')], 'suave'),
+      ],
+      d.tipo !== 'alerta' && d.tipo !== 'medir' && h('div', { className: 'chips colores', role: 'group', ariaLabel: 'Color' }, ...COLORES.map(([c, n]) => {
+        const b = apretar(boton('', () => cambiar(d, { c })), (d.c || COLORES[0][0]) === c);
+        b.ariaLabel = n;
+        b.style.setProperty('--c', c);
+        return b;
+      })),
+      d.tipo === 'alerta' && d.f && boton('Volver a activar', () => { prepararSonido(); cambiar(d, { dir: null, f: 0 }); }),
+      d.tipo === 'alerta' && masDeAlerta(vista.symbol, d),
+    ].flat().filter(Boolean));
+  }
+
+  // La operación en curso, con la forma que dibuja grafico.js. Sin stop o sin objetivos no hay zona que dibujar.
+  function dibujoPlan() {
+    const x = plan();
+    if (!x || !vista) return [];
+    const ent = x.entrada ?? vista.ultima.close;
+    const s = x.posSide === 'long' ? 1 : -1;
+    if (!ent || !x.stop || !x.objetivos.length || (ent - x.stop) * s <= 0) return [];
+    if (x.objetivos.some((o, i) => (o - (i ? x.objetivos[i - 1] : ent)) * s <= 0)) return [];
+    const t = vista.ultima.timestamp;
+    return [{ id: 'plan', tipo: 'pos', s, t, t1: x.t1 ?? zona?.t1 ?? t - vista.paso * 14, t2: x.t2 ?? zona?.t2 ?? t + vista.paso * 6, ent, stop: x.stop, tp: x.objetivos }];
+  }
+  function alMover(L, d, antes) {
+    if (antes) { // se soltó
+      if (!foto) return undefined; // fue un toque, no se movió nada
+      anotarPaso(foto);
+      foto = null;
+      if (d && d.id !== 'plan') guardar(vista.symbol, lista);
+      return editar();
+    }
+    foto ??= sacarFoto();
+    if (d.id === 'plan') {
+      const previo = dibujoPlan()[0];
+      zona = { t1: d.t1, t2: d.t2 };
+      alArrastrar({ entrada: previo && d.ent !== previo.ent ? redondo(d.ent) : null, stop: redondo(d.stop), objetivos: d.tp.map(redondo), ...zona });
+    } else {
+      const nuevo = d.tipo === 'alerta' ? { ...d, dir: null, f: 0 } : d;
+      lista = lista.map((x) => (x.id === d.id ? nuevo : x)); // se guarda al soltar
+    }
+  }
+  function pintar() {
+    elPrecio.textContent = formato(vista.ultima.close);
+    alPrecio?.(vista.ultima.close);
+    const x = plan();
+    const sueltas = !x || dibujoPlan().length ? [] : [{ v: x.entrada, n: 'Entrada', c: '#eef3ef' }, { v: x.stop, n: 'Stop', c: '#ff7b7b' }].filter((l) => l.v);
+    vista.grafico.fijas([...lineas(vista.symbol), ...sueltas].map((l) => ({ ...l, n: `${l.n} ${formato(l.v)}` })));
+  }
+
+  // ---------- Alertas
+  function probarAlertas(symbol, actual) {
+    if (foto) return; // se está arrastrando
+    const L = symbol === vista?.symbol ? lista : almacen.leer()[symbol] || [];
+    const r = revisar(L, actual);
+    if (r.lista === L) return;
+    guardar(symbol, r.lista);
+    if (!r.sonaron.length) return;
+    sonar();
+    avisar(`${symbol.replace(/USDT$/, '')} llegó a ${r.sonaron.map((d) => formato(d.p[0].v)).join(' y ')}. Ahora ${formato(actual)}.`);
+    if (symbol === vista?.symbol) editar();
+  }
+  vigilar({ mercado, alPrecio: probarAlertas,
+    pendientes: () => Object.entries(almacen.leer()).filter(([s, L]) => (s !== vista?.symbol || !reloj) && L.some((d) => d.tipo === 'alerta' && !d.f)).map(([s]) => s) });
+
+  // ---------- Datos
+  const velas = async (symbol, limit, interval) => (interval === '1W' ? semanas(await velas(symbol, VELAS_SEMANAL, '1D'))
+    : (await mercado('candles', { symbol, interval, limit })).map(aVela).sort((a, b) => a.timestamp - b.timestamp));
+
+  /** Busca divergencias en todos los tiempos, no solo en el que se está mirando. */
+  async function verDivergencias(symbol, mio) {
+    for (const [i, [valor]] of MARCOS.entries()) {
+      try {
+        const d = Grafico.vigente(await velas(symbol, VELAS, valor));
+        if (mio !== turno) return;
+        anotar(i, d ? `${d.s > 0 ? 'Alcista' : 'Bajista'} · ${d.hace}` : 'Sin div.', d ? (d.s > 0 ? 'sube' : 'baja') : '');
+      } catch { if (mio !== turno) return; anotar(i, 'No leída'); }
+    }
+    relojDivergencias = setTimeout(() => verDivergencias(symbol, mio), REFRESCO_DIVERGENCIAS_MS);
+  }
+
+  /** Porcentaje de acierto de las divergencias pasadas de esta moneda en el tiempo elegido. */
+  async function verAcierto(symbol, mio) {
+    const interval = marco;
+    const clave = `${symbol} ${interval}`;
+    const nombre = MARCOS.find(([valor]) => valor === interval)[1];
+    try {
+      if (!(Date.now() - aciertos.get(clave)?.hora < VALE_ACIERTO_MS)) {
+        const pedido = interval === '1W' ? '1D' : interval; // las semanales se arman con diarias
+        const crudas = (await historial(symbol, pedido, Grafico.PASO[pedido], VELAS_ACIERTO[interval] * (interval === '1W' ? 7 : 1), () => mio === turno)).map(aVela);
+        const L = interval === '1W' ? semanas(crudas) : crudas;
+        aciertos.set(clave, { hora: Date.now(), dato: { ...medir(L, Grafico.divergencias(L)), dias: Math.round((L.length * Grafico.PASO[interval]) / 864e5) } });
+      }
+      if (mio !== turno) return;
+      const { alcista, bajista, dias } = aciertos.get(clave).dato;
+      const total = alcista.total + bajista.total;
+      const parte = (n, c) => `${n} ${c.total ? `${Math.round((c.bien / c.total) * 100)}% (${c.bien} de ${c.total})` : 'sin casos'}`;
+      acierto.textContent = total
+        ? `Acierto en ${symbol}, ${nombre}: ${Math.round(((alcista.bien + bajista.bien) / total) * 100)}%. ${parte('Alcistas', alcista)}, ${parte('bajistas', bajista)}, en ${dias} días.${total < POCOS_CASOS ? ' Son pocos casos: tomalo con pinzas.' : ''} Al azar daría cerca de 50%, y faltan las comisiones.`
+        : `${symbol} no tuvo divergencias para medir en ${nombre}.`;
+    } catch { if (mio === turno) acierto.textContent = 'No pude medir el acierto de las divergencias. Tocá el tiempo para reintentar.'; }
+  }
+
+  function pausar() { turno++; clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); if (caja.classList.contains('lleno')) agrandar.click(); }
+
+  function ponerBotones(G) {
+    if (herramientas.childElementCount) return;
+    herramientas.append(...G.HERR.map(([k, n]) => boton(n, () => dibujar(k))));
+    indicadores.append(...G.IND.map(([k, n]) => {
+      const b = apretar(boton(n, () => {
+        const L = cfg().ind;
+        const si = !L.includes(k);
+        ajustar({ ind: si ? [...L, k] : L.filter((x) => x !== k) });
+        apretar(b, si);
+        vista?.grafico.indicadores(cfg().ind);
+      }), cfg().ind.includes(k));
+      return b;
+    }));
+  }
+
+  async function ver(symbol) {
+    turno++;
+    clearInterval(reloj);
+    reloj = null;
+    clearTimeout(relojDivergencias);
+    const mio = turno;
+    const otra = vista?.symbol !== symbol;
+    foto = null;
+    acierto.textContent = 'Midiendo las divergencias pasadas…';
+    elContrato.textContent = `${symbol} ▾`;
+    tramo.textContent = otra ? `Leyendo ${symbol}…` : '';
+    if (otra) { elPrecio.textContent = ''; zona = null; marcar(null); MARCOS.forEach((_, i) => anotar(i, '…')); }
+    ficha.elegir(symbol);
+    const G = await cargarBiblioteca();
+    if (mio !== turno) return;
+    ponerBotones(G);
+    const visto = marco;
+    const fuente = crearFuente({ symbol, marco: visto, paso: G.PASO[visto], mercado, sigue: () => mio === turno });
+    let contrato;
+    let datos;
+    try {
+      [[contrato], datos] = await Promise.all([mercado('instruments', { symbol }), fuente.abrir()]);
+      if (mio !== turno) return;
+      if (!contrato || !datos.length) throw new Error(`Bitget no tiene futuros USDT de ${symbol}`);
+    } catch (error) {
+      if (mio !== turno) return;
+      tramo.textContent = `No pude leer ${symbol}. Probá de nuevo o elegí otro contrato.`;
+      throw error;
+    }
+    vista?.grafico.quitar();
+    const tick = Number(contrato.priceMultiplier);
+    const decP = decimales(contrato.priceMultiplier);
+    lista = almacen.leer()[symbol] || [];
+    const grafico = G.montar(lienzo, { num: formato, dibujos: () => [...lista, ...dibujoPlan()], alElegir: (d) => { if (d.id !== elegido) marcar(d.id); }, alCambiar: alMover });
+    vista = { symbol, grafico, ultima: datos.at(-1), paso: G.PASO[visto], tick, decP };
+    alContrato(contrato, vista.ultima.close);
+    grafico.elegir(elegido);
+    grafico.iman(cfg().iman);
+    let desde = datos[0].timestamp;
+    const contar = (texto) => { tramo.textContent = `${texto} ${visto === '1D' || visto === '1W' ? new Date(desde + 432e5).toLocaleDateString('es-AR') : new Date(desde).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}.`; };
+    const alPedir = async () => {
+      tramo.textContent = 'Trayendo velas más viejas…';
+      try {
+        const t = await fuente.anteriores();
+        if (t.velas.length) desde = t.velas[0].timestamp;
+        if (mio === turno) contar(t.hay ? 'Deslizá para ver más atrás. Cargado desde el' : 'Historial completo desde el');
+        return t;
+      } catch {
+        if (mio === turno) tramo.textContent = 'No pude traer velas más viejas. Deslizá de nuevo para reintentar.';
+        await new Promise((listo) => setTimeout(listo, 2000)); // para no insistir en cada movimiento del dedo
+        return { velas: [], hay: true };
+      }
+    };
+    contar('Deslizá para ver más atrás. Cargado desde el');
+    grafico.datos(datos, { paso: vista.paso, pasoP: tick, decP, alPedir });
+    grafico.indicadores(cfg().ind);
+    pintar();
+    editar();
+    probarAlertas(symbol, vista.ultima.close);
+    verDivergencias(symbol, mio);
+    verAcierto(symbol, mio);
+    reloj = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const nuevas = await fuente.ultimas();
+        if (mio !== turno) return;
+        nuevas.forEach((x) => grafico.ultima(x));
+        vista = { ...vista, ultima: nuevas.at(-1) };
+        elPrecio.classList.remove('viejo');
+        pintar();
+        probarAlertas(symbol, vista.ultima.close);
+      } catch { if (mio === turno) elPrecio.classList.add('viejo'); }
+    }, REFRESCO_MS);
+  }
+
+  /** Pone una alerta desde afuera, por ejemplo la que llega en un enlace. */
+  function agregarAlerta(symbol, v) {
+    const L = almacen.leer()[symbol] || [];
+    if (alertasDe(L).some((d) => d.p[0].v === v && !d.f)) return;
+    guardar(symbol, [...L, { id: `d${Date.now().toString(36)}`, tipo: 'alerta', p: [{ t: Date.now(), v }] }]);
+  }
+
+  return { caja, ver, pausar, agregarAlerta, refrescar: () => { if (vista) pintar(); } };
+}
