@@ -1,10 +1,10 @@
-// Avisos de la terminal con la app cerrada. El servidor avisa que el precio llegó al TP1; acá se comprueba en Bitget que se haya
-// ejecutado y, solo si está prendido el modo automático, se pasa el stop a la entrada.
+// Avisos de la terminal con la app cerrada: TP1, llegada a la entrada, entrada vencida y salida por giro.
+// Antes de tocar algo se comprueba en Bitget, y solo se toca lo que tenga prendido el automático.
 import { crearFirmante } from './firma.js';
 import * as G from './gestion-regla.js';
 import * as L from './logica.js';
 import { horaBitget, mercado } from './mercado.js';
-import { guardarRegistro, leerPermiso, leerRegistro } from './permiso.js';
+import { guardarEntradas, guardarRegistro, leerEntradas, leerPermiso, leerRegistro } from './permiso.js';
 
 const INTENTOS = 5;
 const PAUSA_MS = 5000;
@@ -28,25 +28,28 @@ async function pedir(con, metodo, camino, datos = {}) {
     return L.interpretar(await r.json());
   } catch { return { tipo: 'duda' }; }
 }
+async function lista(con, camino) {
+  const r = await pedir(con, 'GET', camino, { category: L.CATEGORIA });
+  if (r.tipo !== 'ok') throw new Error(r.mensaje || 'Bitget no respondió');
+  return L.leerLista(r.datos);
+}
+/** El permiso para firmar, si está prendido para ese modo. null: se hace a mano. */
+async function permisoPara(modo) {
+  const con = await leerPermiso().catch(() => null);
+  return con?.modos[modo] ? { ...con, firmar: crearFirmante(con.llave) } : null;
+}
 async function leerCuenta(con) {
-  const category = L.CATEGORIA;
-  const [posiciones, estrategias] = await Promise.all([['/api/v3/position/current-position'], ['/api/v3/trade/unfilled-strategy-orders']].map(async ([camino]) => {
-    const r = await pedir(con, 'GET', camino, { category });
-    if (r.tipo !== 'ok') throw new Error(r.mensaje || 'Bitget no respondió');
-    return L.leerLista(r.datos);
-  }));
+  const [posiciones, estrategias] = await Promise.all([lista(con, '/api/v3/position/current-position'), lista(con, '/api/v3/trade/unfilled-strategy-orders')]);
   return { posiciones: posiciones.filter((x) => Number(x.total) > 0), estrategias };
 }
 
 async function alTocar(symbol) {
   const nombre = symbol.slice(0, -4);
   const aMano = (motivo) => mostrar(symbol, `${nombre} tocó el TP1`, `${motivo ? `${motivo} ` : ''}Tocá para pasar el stop a break even.`);
-  let con = null;
-  try { con = await leerPermiso(); } catch { /* sin permiso guardado: se confirma a mano */ }
+  const con = await permisoPara('be');
   if (!con) return aMano('');
   await mostrar(symbol, `${nombre} tocó el TP1`, 'Pasando el stop a tu entrada…', { renotify: false });
   try {
-    con.firmar = crearFirmante(con.llave);
     await mercado('tickers', { symbol }); // ajusta el reloj antes de firmar
     let tocadas = [];
     for (let i = 0; i < INTENTOS && !tocadas.length; i++) {
@@ -81,13 +84,59 @@ async function alTocar(symbol) {
   } catch (error) { return aMano(`No pude mover el stop solo: ${error.message}.`); }
 }
 
+/** Venció una entrada. Con el automático prendido la cancela y comprueba que ya no esté; si no, pide hacerlo a mano. */
+async function alVencer(symbol) {
+  const nombre = symbol.slice(0, -4);
+  const decir = (title, body) => mostrar(symbol, title, body, { tag: `vence-${symbol}`, data: { url: `/#vence=${symbol}` } });
+  const aMano = (motivo = '') => decir(`${nombre}: la entrada venció`, `${motivo}Tocá y desbloqueá la terminal para darla de baja.`);
+  const todas = await leerEntradas().catch(() => []);
+  const mias = todas.filter((e) => e.symbol === symbol && e.vence && e.vence <= Date.now() + 60000);
+  if (mias.length && mias.every((e) => e.baja)) return decir(`${nombre}: la entrada venció`, 'Ya está dada de baja.');
+  const con = await permisoPara('baja');
+  if (!con || !mias.length) return aMano();
+  try {
+    await mercado('tickers', { symbol }); // ajusta el reloj antes de firmar
+    const buscar = async () => G.vencidas(mias, await lista(con, '/api/v3/trade/unfilled-orders'), { demo: con.demo, ahora: Infinity });
+    let motivo = '';
+    const quedan = await buscar();
+    for (const { orden } of quedan) {
+      const r = await pedir(con, 'POST', '/api/v3/trade/cancel-order', { category: L.CATEGORIA, orderId: orden.orderId });
+      if (r.tipo === 'rechazo') motivo = `${r.mensaje}. `;
+    }
+    for (let i = 0; quedan.length && (await buscar()).length; i++) {
+      if (i === 2) return aMano(`No pude darla de baja sola. ${motivo}`);
+      await esperar(2000);
+    }
+    await guardarEntradas(todas.map((e) => (mias.includes(e) ? { ...e, baja: true } : e)));
+    const abierta = (await lista(con, '/api/v3/position/current-position')).some((x) => Number(x.total) > 0 && mias.some((e) => G.claveDe(e) === G.claveDe(x)));
+    if (abierta) return decir(`${nombre}: la entrada venció`, 'No queda ninguna orden esperando, pero hay una posición abierta. Revisala.');
+    return decir(`${nombre}: entrada vencida`, quedan.length ? 'No entró a tiempo y la di de baja.' : 'Ya no estaba esperando en Bitget.');
+  } catch (error) { return aMano(`No pude darla de baja sola: ${error.message}. `); }
+}
+
+/** Salida por giro. Si la entrada nunca llegó a abrirse y ya se dio de baja, no molesta. */
+async function alGirar(symbol, d) {
+  const [registro, entradas] = await Promise.all([leerRegistro().catch(() => ({})), leerEntradas().catch(() => [])]);
+  const mias = entradas.filter((e) => e.symbol === symbol);
+  const abierta = Object.keys(registro).some((k) => k.startsWith(`${symbol}|`));
+  if (!abierta && mias.length && mias.every((e) => e.baja)) return callado(d);
+  return mostrar(symbol, d.title, `${d.body || ''} Tocá para mover el stop a break even, cerrar o cambiar los TP.`.trim(), { tag: `giro-${symbol}`, data: { url: `/#giro=${symbol}` } });
+}
+const callado = (d) => self.registration.showNotification(d.title || 'Terminal', { body: d.body || '', tag: 'otros', silent: true, data: { url: '/' } });
+
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch { /* aviso vacío */ }
   const [, moneda, resto = ''] = /^([A-Z0-9]{1,20}): (.*)$/.exec(d.title || '') || [];
   if (moneda && /^objetivo 1\b/.test(resto)) return e.waitUntil(alTocar(`${moneda}USDT`));
+  if (moneda && resto === 'la entrada venció') return e.waitUntil(alVencer(`${moneda}USDT`));
+  if (moneda && resto === 'llegó a la entrada') {
+    return e.waitUntil(mostrar(`${moneda}USDT`, d.title, 'Abrí la terminal para confirmar que entró y poner los TP que falten.', { tag: `entrada-${moneda}`, data: { url: `/#entro=${moneda}USDT` } }));
+  }
+  const [, girada] = /^Trading Latino · (?:salida por giro|señal (?:long|short)) en ([A-Z0-9]{1,20})$/.exec(d.title || '') || [];
+  if (girada) return e.waitUntil(alGirar(`${girada}USDT`, d));
   // Lo demás es de la app de alertas, que ya avisa por su cuenta: acá va callado y uno pisa al otro.
-  return e.waitUntil(self.registration.showNotification(d.title || 'Terminal', { body: d.body || '', tag: 'otros', silent: true, data: { url: '/' } }));
+  return e.waitUntil(callado(d));
 });
 
 self.addEventListener('notificationclick', (e) => {

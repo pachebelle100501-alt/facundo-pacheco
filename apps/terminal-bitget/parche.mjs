@@ -60,11 +60,23 @@ cambiar('publico/app.js', [
   ["      boton('Cerrar', (e) => conBoton(e.currentTarget, () => cerrar(x)), 'chico'),", '      gestion.botones(x),'],
   ["  if ($('dialogo').open) $('dialogo').close('');\n  verCuentaBloqueada();", "  if ($('dialogo').open) $('dialogo').close('');\n  gestion.pintar();\n  verCuentaBloqueada();"],
   ['        localStorage.removeItem(HUELLA);\n        bloquear();', "        localStorage.removeItem(HUELLA);\n        await gestion.olvidar().catch((error) => avisar(`No pude borrar todo: ${error.message}`));\n        bloquear();"],
-  ["!$('v-cuenta').hidden || planesDe(sesion).length;", "!$('v-cuenta').hidden || planesDe(sesion).length || cuenta?.posiciones.length;"],
-  ['const operador = armarOperar();', `const gestion = crearGestion({ ui: { h, p, linea, boton, campo, opciones, signo, conSigno, num, precio, avisar, preguntar, conBoton }, estado: () => ({ sesion, cuenta, leyendo }),
+  ["!$('v-cuenta').hidden || planesDe(sesion).length;", "!$('v-cuenta').hidden || planesDe(sesion).length || cuenta?.posiciones.length || cuenta?.ordenes.length;"],
+  ['const operador = armarOperar();', `const gestion = crearGestion({ ui: { h, p, linea, boton, campo, opciones, signo, conSigno, num, precio, avisar, preguntar, conBoton, fecha }, estado: () => ({ sesion, cuenta, leyendo }),
   pedir, mandarOrden, refrescar, contratoDe, planesDe, guardarPlan, verCuenta, verBloqueada: verCuentaBloqueada, mostrar });
 const operador = armarOperar();`],
   ["window.addEventListener('hashchange', tomarSenal);\ntomarSenal();", "window.addEventListener('hashchange', tomarSenal);\nwindow.addEventListener('hashchange', gestion.tomarAviso);\ntomarSenal();\ngestion.tomarAviso();"],
+]);
+// Gráfico: el TP y el stop de lo abierto se deslizan. Entradas con vencimiento: se anotan antes de mandarlas.
+cambiar('publico/app.js', [
+  [`    ...cuenta.estrategias.filter((e) => e.symbol === symbol).flatMap((e) => [
+      { v: Number(e.stopLoss), n: 'Tu stop', c: '#ff7b7b' }, { v: Number(e.takeProfit), n: 'Tu objetivo', c: '#4fd18b' }]),
+`, '    ...gestion.lineasDe(x),\n'],
+  ["  ]).filter((l) => l.v > 0);", '  ]).concat(gestion.lineasEspera(symbol)).filter((l) => l.v > 0);'],
+  ['mercado, plan, lineas, alLado,', 'mercado, plan, lineas, alMoverLinea: (l, v) => gestion.mover(l, v), alLado,'],
+  ["${senal?.vence ? ` La señal vence el ${fecha(senal.vence)}.` : ''}", "${senal?.vence ? gestion.textoVence(senal.vence) : ''}"],
+  ["  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {", "  if (limite !== null) await gestion.anotarEntrada({ clientOid: orden.clientOid, symbol, posSide: v.posSide, vence: senal?.vence, demo: sesion.demo });\n  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {"],
+  ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
+  ["`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),", "`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),\n    gestion.vence(o),"],
 ]);
 // El cierre de antes, que solo cerraba todo, queda reemplazado.
 {

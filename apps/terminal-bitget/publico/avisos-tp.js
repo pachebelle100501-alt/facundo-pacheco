@@ -1,5 +1,5 @@
 // Avisos de la terminal en este celular. Usa el mismo servidor de avisos que la app de alertas, con una suscripción aparte.
-// Le manda solo moneda, entrada, stop y TP de las operaciones con más de un TP.
+// Le manda solo moneda, lado, entrada, stop, TP y vencimiento. Nunca tamaños, plata ni claves.
 const SERVIDOR = 'https://alertas-cripto.pachebelle100501.workers.dev/';
 const ENVIADO = 'terminal.avisos';
 const CADA_MS = 12 * 3600 * 1000;
@@ -33,14 +33,14 @@ export async function apagar() {
   await s.unsubscribe();
 }
 
-/** Manda la lista solo si cambió. */
-export async function sincronizar(operaciones) {
-  const firma = JSON.stringify(operaciones);
+/** Manda lo que hay que mirar, solo si cambió. seguir: precios de cada operación. monedas: las que avisan salida por giro. */
+export async function sincronizar({ seguir, monedas }) {
+  const firma = JSON.stringify([seguir, monedas]);
   let antes = {};
   try { antes = JSON.parse(localStorage.getItem(ENVIADO)) || {}; } catch { /* dañado: se manda de nuevo */ }
   if (antes.firma === firma && Date.now() - antes.hora < CADA_MS) return;
   const s = await suscripcion();
   if (!s) return;
-  await mandar({ action: 'sync', sub: s.toJSON(), coins: [], alerts: [], rsi: false, channels: { saltos: false, tlSalida: false, fibo: false, seguir: operaciones } });
+  await mandar({ action: 'sync', sub: s.toJSON(), coins: [], alerts: [], rsi: false, channels: { saltos: false, tlSalida: true, fibo: false, seguir, monedas } });
   localStorage.setItem(ENVIADO, JSON.stringify({ firma, hora: Date.now() }));
 }
