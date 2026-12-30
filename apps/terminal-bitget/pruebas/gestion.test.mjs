@@ -49,7 +49,7 @@ test('rechaza precios del lado equivocado y dejar sin stop', () => {
 });
 test('TP nuevo por una parte', () => {
   const [c] = cambios({ nuevo: '63000', parte: '50' });
-  assert.equal(c.datos.qty, '0.150'); assert.equal(c.datos.reduceOnly, 'yes'); assert.equal(c.datos.side, 'sell'); assert.equal(c.datos.posSide, 'long');
+  assert.equal(c.datos.qty, '0.150'); assert.ok(!('reduceOnly' in c.datos)); assert.equal(c.datos.side, 'sell'); assert.equal(c.datos.posSide, 'long');
   assert.throws(() => cambios({ nuevo: '63000', parte: '101' }), /1 a 100/);
   assert.throws(() => cambios({ nuevo: '63000', parte: '0.2' }), /mínimo/);
 });
@@ -65,6 +65,21 @@ test('break even: a favor, sin perder el TP y nunca hacia atrás', () => {
   assert.deepEqual(G.armarBe({ x: largo, estrategias: [E('S', { stopLoss: '60500' })], contrato, holdMode: 'hedge_mode', nuevoId }), []);
   assert.equal(G.armarBe({ x: largo, estrategias: [], contrato, holdMode: 'hedge_mode', nuevoId })[0].datos.side, 'sell');
   assert.throws(() => G.armarBe({ x: { ...largo, markPrice: '59900' }, estrategias: base, contrato, holdMode: 'hedge_mode', nuevoId }), /volvió/);
+});
+test('todo lo que cierra lleva posSide o reduceOnly, nunca los dos (Bitget 25238)', () => {
+  for (const x of [largo, corto]) for (const holdMode of ['hedge_mode', 'one_way_mode']) {
+    const tp = x.posSide === 'long' ? '63000' : '57000';
+    const stop = x.posSide === 'long' ? '58000' : '62000';
+    const pedidos = [G.armarCierreParcial(x, 100, contrato, holdMode, 'z'), G.armarCierreParcial(x, 75, contrato, holdMode, 'z'),
+      ...G.armarCambios({ x, estrategias: [], plan: null, contrato, holdMode, nuevoId, valores: { stop, nuevo: tp, parte: '50' } }).map((c) => c.datos),
+      ...G.armarBe({ x, estrategias: [], contrato, holdMode, nuevoId }).map((c) => c.datos)];
+    assert.equal(pedidos.length, 5);
+    for (const d of pedidos) {
+      assert.equal(d.side, x.posSide === 'long' ? 'sell' : 'buy');
+      assert.equal(d.posSide, holdMode === 'hedge_mode' ? x.posSide : undefined);
+      assert.equal(d.reduceOnly, holdMode === 'hedge_mode' ? undefined : 'yes');
+    }
+  }
 });
 const pasar = (r, x, estrategias, planes) => G.avanzarBe(r, { posiciones: x ? [x] : [], estrategias, planes, ahora: 1e12 });
 const estado = (r) => r['BTCUSDT|long']?.estado;
@@ -97,4 +112,33 @@ test('al servidor de avisos no va ni tamaño ni plata', () => {
   const [o] = G.paraAvisos(pasar({}, largo, base), datos);
   assert.deepEqual(Object.keys(o).sort(), ['d', 'en', 'ent', 'exp', 'id', 'mk', 's', 'seg', 'src', 'stop', 't', 'te', 'tp']);
   assert.deepEqual(o.tp, [62000, 64000]); assert.equal(o.s, 'BTC'); assert.match(o.id, /^term:/);
+});
+
+// ---------- Entradas que esperan ----------
+const O = (x) => ({ orderId: '123456789012345', clientOid: 'mia', symbol: 'BTCUSDT', side: 'buy', posSide: 'long', price: '60000', qty: '0.1', stopLoss: '58000', takeProfit: '66000', createdTime: '1000', ...x });
+const guardada = { clientOid: 'mia', symbol: 'BTCUSDT', posSide: 'long', vence: 5000, demo: false, creada: 1000 };
+test('solo cuentan como entrada las órdenes que abren', () => {
+  assert.equal(G.esperando([O(), O({ side: 'sell' }), O({ side: 'sell', posSide: undefined, reduceOnly: 'yes' }), O({ price: '' })]).length, 1);
+  assert.equal(G.esperando([O({ side: 'sell', posSide: undefined })])[0].posSide, 'short');
+});
+test('vencida: solo la propia, en la misma cuenta y pasada la hora', () => {
+  const v = (e, o, ahora = 6000, demo = false) => G.vencidas([{ ...guardada, ...e }], [O(o)], { demo, ahora }).length;
+  assert.equal(v(), 1);
+  assert.equal(v({}, {}, 4999), 0);
+  assert.equal(v({}, { clientOid: 'otra' }), 0);
+  assert.equal(v({ vence: null }), 0);
+  assert.equal(v({}, {}, 6000, true), 0);
+});
+test('se olvida un día después de vencer, nunca mientras espera', () => {
+  assert.equal(G.limpiarEntradas([guardada], [O()], 1e12).length, 1);
+  assert.equal(G.limpiarEntradas([guardada], [], 5000 + 864e5 - 1).length, 1);
+  assert.equal(G.limpiarEntradas([guardada], [], 5000 + 864e5).length, 0);
+});
+test('aviso de la entrada: con su vencimiento y sin tamaños', () => {
+  const [a] = G.entradasParaAvisos([guardada], [O()], [{ clientOid: 'mia', objetivos: [62000, 64000, 66000] }]);
+  assert.deepEqual(a, { id: 'term:BTC:long:o456789012345', s: 'BTC', src: 'salto', mk: 'USDT-FUTURES', d: 1, ent: 60000, stop: 58000, tp: [62000, 64000, 66000], t: 1000, seg: 1000, exp: 5000 });
+  assert.ok(!('exp' in G.entradasParaAvisos([], [O()])[0]));
+});
+test('monedas para el giro: abiertas y en espera, sin repetir', () => {
+  assert.deepEqual(G.monedasDe({ posiciones: [largo], ordenes: [O(), O({ symbol: 'ETHUSDT', side: 'sell', posSide: 'short' })] }), [{ sym: 'BTC', pos: 1 }, { sym: 'ETH', pos: -1 }]);
 });

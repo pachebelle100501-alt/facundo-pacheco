@@ -37,6 +37,24 @@ export function aplicarComun(carpeta) {
     ['g=rec(xi,y(.618),w,y(.786),\'#ffd47922\')', "const N=d.n||FIB;g=(N.includes(.618)&&N.includes(.786)?rec(xi,y(.618),w,y(.786),'#ffd47922'):'')"],
     ['for(const r of FIB){const yy', 'for(const r of N){const yy'],
     ['String(+(r*100).toFixed(1))', 'String(+(r*100).toFixed(2))'],
+    // Líneas de una operación abierta: las que traen id se agarran y se deslizan. Al soltar decide quien usa el gráfico.
+    ['function montar(cont,{num,dibujos,alCambiar,alElegir}){', 'function montar(cont,{num,dibujos,alCambiar,alElegir,alSoltarLinea}){'],
+    ["fijas=[],ult=''", "fijas=[],linea=null,ult=''"],
+    [`fijas.map(f=>{const y=Y(f.v);rot.push({y,x:b.width-8,n:f.n,c:f.c,m:'text-anchor="end"'});return lin(0,y,b.width,y,f.c,'stroke-dasharray="7 4"')}).join('')+dibujos().map(d=>forma(d,b.width,b.height)).join('');`,
+     `fijas.map(f=>{const on=linea&&linea.id===f.id,v=on?linea.v:f.v,y=Y(v);rot.push({y,x:b.width-8,n:f.texto?f.texto(v):f.n,c:f.c,m:'text-anchor="end"',f:f.id});return lin(0,y,b.width,y,f.c,on?'':'stroke-dasharray="7 4"')}).join('')+dibujos().map(d=>forma(d,b.width,b.height)).join('')
+        +fijas.map(f=>{if(!f.id)return '';const on=linea&&linea.id===f.id,y=Y(on?linea.v:f.v);return \`<g data-f="\${esc(f.id)}" class="as"><rect x="0" y="\${y-20}" width="52" height="40" fill="transparent"/><rect x="8" y="\${y-10}" width="30" height="20" rx="6" fill="\${on?f.c:c('bg')}" stroke="\${f.c}" stroke-width="2"/><path d="M17 \${y-3}h12M17 \${y+3}h12" stroke="\${on?c('bg'):f.c}" stroke-width="2"/></g>\`}).join('');`],
+    [":t});\n      if(h===ult)return;", ":q.f?`<g data-f=\"${esc(q.f)}\" class=\"as\">${t}</g>`:t});\n      if(h===ult)return;"],
+    ["svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.as');if(!g||arr)return;e.preventDefault();",
+     `// Entre dos líneas pegadas agarra la más cercana al dedo. Si la línea está fuera de la vista, salta al dedo.
+    const agarrar=(e,g)=>{const y=pos(e).y,alto=ch.getSize('candle_pane','main').height;let f=fijas.find(x=>x.id===g.dataset.f);if(!f||linea)return;
+      if(e.target.closest('rect'))for(const x of fijas)if(x.id&&Math.abs(Y(x.v)-y)<Math.abs(Y(f.v)-y))f=x;
+      const l=Y(f.v);linea={id:f.id,f,v:f.v,y,dy:l<0||l>alto?0:l-y,dedo:e.pointerId,movio:false};svg.setPointerCapture(e.pointerId)};
+    svg.addEventListener('pointermove',e=>{const a=linea;if(!a||a.dedo!==e.pointerId)return;const y=pos(e).y;if(!a.movio&&Math.abs(y-a.y)<5)return;
+      a.movio=true;const v=Math.round(W(y+a.dy)/tick)*tick;if(v>0)a.v=+v.toFixed(dec)});
+    const soltar=async(e,vale)=>{const a=linea;if(!a||a.dedo!==e.pointerId)return;a.dedo=null;
+      try{if(vale&&a.movio&&a.v!==a.f.v)await alSoltarLinea?.(a.f,a.v)}finally{if(linea===a)linea=null}};
+    svg.addEventListener('pointerup',e=>soltar(e,true));svg.addEventListener('pointercancel',e=>soltar(e,false));
+    svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.as');if(!g||arr)return;e.preventDefault();if(g.dataset.f)return agarrar(e,g);`],
   ]);
   const mios = new URL('./publico/', import.meta.url);
   for (const archivo of readdirSync(mios)) if (archivo.endsWith('.js')) copyFileSync(new URL(archivo, mios), `${carpeta}/${archivo}`);

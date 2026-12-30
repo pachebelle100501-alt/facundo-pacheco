@@ -1,6 +1,6 @@
 // Cambios sobre una operación abierta: TP, stop, cierre por partes y break even. Sin red ni pantalla, para poder probarlo todo.
 // Lo usan la pantalla (gestion.js) y el aviso con la app cerrada (sw.js).
-import { aMultiplo, armarCierre, armarStop, CATEGORIA, conModo, lados, leerNumero } from './logica.js';
+import { aMultiplo, armarCierre, armarStop, CATEGORIA, lados, leerNumero, paraCerrar } from './logica.js';
 
 const MODIFICAR = '/api/v3/trade/modify-strategy-order';
 const PONER = '/api/v3/trade/place-strategy-order';
@@ -90,8 +90,8 @@ export function armarCambios({ x, estrategias, plan, valores, contrato, holdMode
     const { qty, todo } = parteDe(x, leerNumero(valores.parte, 'Qué parte cierra'), contrato);
     if (qty * Math.min(Number(takeProfit), marca) < Number(contrato.minOrderAmount || 0)) throw new Error(`TP nuevo: esa parte no llega al mínimo de Bitget (${enPalabras(contrato.minOrderAmount)} USDT)`);
     cambios.push({ texto: `TP nuevo en ${enPalabras(takeProfit)}: cierra ${todo ? 'todo' : qty}`, camino: PONER, datos: {
-      category: CATEGORIA, symbol: x.symbol, type: 'tpsl', tpslMode: 'partial', side: cerrar, ...conModo(x.posSide, holdMode),
-      qty, reduceOnly: 'yes', marginMode: x.marginMode || 'crossed', takeProfit, tpOrderType: 'market', clientOid: nuevoId() } });
+      category: CATEGORIA, symbol: x.symbol, type: 'tpsl', tpslMode: 'partial', side: cerrar, ...paraCerrar(x.posSide, holdMode),
+      qty, marginMode: x.marginMode || 'crossed', takeProfit, tpOrderType: 'market', clientOid: nuevoId() } });
   }
   return cambios;
 }
@@ -171,4 +171,40 @@ export function paraAvisos(registro, { posiciones, estrategias }) {
     return [{ id: `term:${x.symbol.slice(0, -4)}:${x.posSide}:${r.desde.toString(36)}`, s: x.symbol.slice(0, -4), src: 'salto', mk: 'USDT-FUTURES', d: signo,
       ent: en, stop, tp: [r.tp1, r.tp2 && (r.tp2 - r.tp1) * signo > 0 ? r.tp2 : lejos], t: r.desde, exp: r.desde + 30 * 864e5, en, te: r.desde, seg: r.desde }];
   }).slice(0, 12);
+}
+
+// ---------- Entradas que esperan ----------
+
+const DIA = 864e5;
+/** Órdenes que abren y todavía esperan su precio: [{ o, posSide, ent }]. Las que cierran o reducen no cuentan. */
+export const esperando = (ordenes) => ordenes.flatMap((o) => {
+  const posSide = lados[o.posSide] ? o.posSide : o.side === 'buy' ? 'long' : 'short';
+  if (String(o.reduceOnly).toLowerCase() === 'yes' || o.side !== lados[posSide].abrir || !(Number(o.price) > 0)) return [];
+  return [{ o, posSide, ent: Number(o.price) }];
+});
+/** Las que mandó la terminal con vencimiento, siguen en Bitget y ya vencieron. */
+export const vencidas = (entradas, ordenes, { demo, ahora }) => entradas.filter((e) => e.vence && e.vence <= ahora && Boolean(e.demo) === Boolean(demo))
+  .flatMap((e) => ordenes.filter((o) => o.clientOid === e.clientOid && o.symbol === e.symbol).map((orden) => ({ e, orden })));
+/** Olvida las que ya no están en Bitget, un día después de vencer. */
+export const limpiarEntradas = (entradas, ordenes, ahora) => entradas.filter((e) => ordenes.some((o) => o.clientOid === e.clientOid) || ahora - Math.max(e.creada, e.vence || 0) < DIA);
+
+/** Lo mismo que paraAvisos, para las entradas que esperan: avisa si el precio llega o si vence. */
+export function entradasParaAvisos(entradas, ordenes, planes = []) {
+  return esperando(ordenes).flatMap(({ o, posSide, ent }) => {
+    const guardada = entradas.find((e) => e.clientOid === o.clientOid);
+    const t = guardada?.creada || Number(o.createdTime);
+    if (!(t > 0) || !/^[A-Z0-9]{1,20}USDT$/.test(o.symbol)) return [];
+    const { signo } = lados[posSide];
+    const stop = (ent - Number(o.stopLoss)) * signo > 0 && Number(o.stopLoss) > 0 ? Number(o.stopLoss) : ent * (1 - signo * 0.5);
+    const plan = planes.find((q) => q.clientOid === o.clientOid);
+    const tp = (plan ? plan.objetivos.map(Number) : [Number(o.takeProfit)]).filter((v) => v > 0 && (v - ent) * signo > 0).slice(0, 3);
+    const s = o.symbol.slice(0, -4);
+    return [{ id: `term:${s}:${posSide}:o${String(o.orderId).slice(-12)}`, s, src: 'salto', mk: 'USDT-FUTURES', d: signo, ent, stop,
+      tp: tp.length ? tp : [signo > 0 ? ent * 10 : ent / 10], t, seg: t, ...(guardada?.vence ? { exp: guardada.vence } : {}) }];
+  });
+}
+/** Monedas que avisan salida por giro: las abiertas y las que esperan entrar. Solo moneda y lado. */
+export function monedasDe({ posiciones, ordenes }) {
+  const todas = [...posiciones, ...esperando(ordenes).map(({ o, posSide }) => ({ symbol: o.symbol, posSide }))].filter((x) => /^[A-Z0-9]{1,20}USDT$/.test(x.symbol));
+  return [...new Map(todas.map((x) => [claveDe(x), { sym: x.symbol.slice(0, -4), pos: lados[x.posSide].signo }])).values()];
 }
