@@ -150,3 +150,34 @@ cambiar('terminal.html', [
   ['<script src="orden-regla.js"></script>', '<script src="orden-regla.js"></script>\n<script src="senales-ya.js"></script>\n<script src="historial.js"></script>'],
   ['footer{height:40px}\n', 'footer{height:40px}\n.queda{color:var(--hot);font-weight:600;font-size:14px}.s .queda{grid-column:1/-1;text-align:left!important}\n'],
 ]);
+
+// ---- Objetivos de las señales de volumen (pedido del 30/12/2026): 1,75 y 5 veces el riesgo, y +100 % del precio, siempre de menor a mayor.
+// El short en contra no cambia. Los niveles viejos quedan solo para la variante a mercado («M»), que se usa para comparar.
+if (process.env.SIN_API !== '1') {
+  cambiar('saltos-regla.js', [
+    ['  const DIA=288;\n', "  const DIA=288;\n  // Si el stop está a más de 20 %, 5 veces el riesgo pasa el +100 %: se ordenan y los tres valen igual.\n  const OBJ={r:[1.75,5],sube:2};\n  const objetivos=(ent,stop)=>{const R=Math.max(ent-stop,ent*.003);return [...OBJ.r.map(x=>ent+R*x),ent*OBJ.sube].sort((a,b)=>a-b)};\n"],
+    ['Objetivos: el máximo, 127,2 % y 161,8 %, un tercio en cada uno.', 'Objetivos: los de OBJ, un tercio en cada uno.'],
+    ['const PLAN={v:1,', 'const PLAN={v:4,'],
+    ['ent:.382,sl:1.05,tp:[0,-.272,-.618],', 'ent:.382,sl:1.05,'],
+    ["tp=(ent==='M'?[-.272,-.618,-1]:PLAN.tp).map(lev);", "tp=ent==='M'?[-.272,-.618,-1].map(lev):objetivos(lim,stop).map(rd);"],
+    ['  // Objetivos: el máximo de la vela del salto, +30 % y +100 % de la entrada, en partes iguales y de menor a mayor.', '  // Objetivos: los de OBJ, en partes iguales y de menor a mayor.'],
+    ['  // Medido en 1.528 operaciones de 2020 a 2026:', '  // Medido con los objetivos anteriores (máximo de la vela, +30 % y +100 %) en 1.528 operaciones de 2020 a 2026:'],
+    ['const VERDE={v:3,ent:.382,min:576,sl:.998,tp:[1.3,2],', 'const VERDE={v:5,ent:.382,min:576,sl:.998,'],
+    ['tp=[...(d.h[i]>ent*1.003?[d.h[i]]:[]),...VERDE.tp.map(f=>ent*f)].map(rd).sort((a,b)=>a-b);', 'tp=objetivos(ent,stop).map(rd);'],
+    ['return {DIA,MIN_X,', 'return {OBJ,objetivos,DIA,MIN_X,'],
+  ]);
+  const OBJETIVOS = 'TP1 a 1,75 veces lo que arriesgás hasta el stop, TP2 a 5 veces y TP3 cuando la moneda sube 100 %. Un tercio en cada uno.';
+  cambiar('saltos.js', [
+    ['y objetivos en el máximo de la vela, 30 % y 100 %.', 'y objetivos en 1,75 y 5 veces el riesgo y en +100 %, de menor a mayor.'],
+    ['el máximo de la vela del salto, 30 % y 100 % arriba de la entrada, un tercio en cada uno. Si el máximo ya quedó atrás, son dos mitades.', `${OBJETIVOS} Si el stop está a más de 20 %, el 5 a 1 queda arriba del +100 % y se cobra último.`],
+    ['<p><b>Medido en futuros de Binance, 2020 a 2026:</b> 1.528 operaciones', '<p><b>Medido con los objetivos anteriores (máximo de la vela, 30 % y 100 %) en futuros de Binance, 2020 a 2026. Con los de ahora todavía no hay medición:</b> 1.528 operaciones'],
+    ['TP1 en el máximo, TP2 en 127,2 % y TP3 en 161,8 %. Un tercio en cada uno.', OBJETIVOS],
+    ['<p><b>Medido en 28 días (hasta el 26/12/2026):</b> 220', '<p><b>Medido con los objetivos anteriores (máximo, 127,2 % y 161,8 %) en 28 días, hasta el 26/12/2026. Con los de ahora todavía no hay medición:</b> 220'],
+    ['4.860 operaciones con el mismo plan,', '4.860 operaciones con esos mismos objetivos anteriores,'],
+  ]);
+  cambiar('seguimiento.js', [['En 3 años medidos rindió igual', 'En 3 años medidos, con los objetivos anteriores, rindió igual']]);
+}
+cambiar('terminal.js', [
+  ['Este plan rindió poco cuando lo medí: +1,2 %', 'Con los objetivos de ahora no hay medición. Con los anteriores rindió poco: +1,2 %'],
+  ['Este plan de compra perdió 0,5 % promedio por operación en 3 años de prueba.', 'Con los objetivos de ahora no hay medición. Con los anteriores perdió 0,5 % promedio por operación en 3 años de prueba.'],
+]);
