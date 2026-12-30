@@ -1,4 +1,6 @@
 {
+  // Vista previa de ramas (Workers Builds): sin base de datos ni secretos.
+  "previews": {},
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "seguros",
   "main": "src/index.js",
