@@ -11,7 +11,7 @@
     { "name": "LIMITE_PANEL", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }
   ],
   "vars": {
-    "GOOGLE_CLIENT_ID": "",       // ID de cliente web de Google (es público)
+    "GOOGLE_CLIENT_ID": "1016097985212-eer6t31p1nm0mmf4gnadkck13t52oqu4.apps.googleusercontent.com",       // ID de cliente web de Google (es público)
     "WHATSAPP_PHONE_ID": "",      // ID del número en la API de WhatsApp de Meta
     "WHATSAPP_API": "v24.0",
     "WHATSAPP_PLANTILLA": "info_plan",        // mensaje al interesado
