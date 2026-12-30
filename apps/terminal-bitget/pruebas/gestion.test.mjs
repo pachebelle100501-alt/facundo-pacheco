@@ -216,7 +216,7 @@ test('editar con las cuentas reales de una orden nueva', { skip: !process.env.PU
     patrimonio: 10000, usdt: cantidad * precio, apalancamiento: 1, holdMode: 'hedge_mode', clientOid: 'x' });
   const tps = [62000, 64000, 66000];
   // La cantidad no se pierde al pasar por USDT.
-  for (const [v, q] of [[60000, 0.3], [59123.4, 0.287], [57999.9, 0.001], [333.3, 7.777]]) assert.equal(Number(abrir(v, q, [], v * 0.97).orden.qty), q);
+  for (const [v, q] of [[60000, 0.3], [59123.4, 0.287], [57999.9, 0.001], [33333.3, 0.777]]) assert.equal(Number(abrir(v, q, [], v * 0.97).orden.qty), q);
   const plan = crearPlan({ orden: o, partes: abrir(60000, 0.3, tps).partes, posSide: 'long', contrato: c, demo: true, ahora: 1 });
   assert.equal(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(60000, 0.3, tps) }).textos.length, 0);
   assert.deepEqual(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(59500, 0.2, tps) }).textos, ['Entrada: de 60.000 a 59.500', 'Cantidad: de 0,3 a 0,2']);
