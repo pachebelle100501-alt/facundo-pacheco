@@ -22,7 +22,7 @@ tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // D
   // La operación vive en la misma lista que los dibujos; el gráfico compartido la recibe aparte.
   const abrirComun=()=>comun??=import('./puente.js').then(m=>m.crear({mercado:vista.mercado,
     dibujos:{leer:()=>Object.fromEntries(Object.entries(dibs.get()).map(([k,L])=>[k,sinPos(L)])),guardar:T=>{const v=dibs.get();dibs.set({...v,...Object.fromEntries(Object.entries(T).map(([k,L])=>[k,[...L,...(v[k]||[]).filter(d=>d.tipo==='pos')]]))})}},
-    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
+    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;if(c.niv)o.niv=c.niv;if(c.sinNiv)o.sinNiv=true;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
     plan:()=>{const d=posicion();return d?{posSide:d.s>0?'long':'short',entrada:d.ent,stop:d.stop,objetivos:d.tp,t1:d.t1,t2:d.t2}:null},
     lineas:s=>Object.values(ords.get()).filter(x=>x.o.sym===s&&['esperando','abierta','conTps','sinStop'].includes(x.est)).flatMap(x=>[{v:x.o.ent,c:'#eef3ef',n:'Orden de prueba'},{v:x.o.stop,c:'#ff7b7b',n:'Stop de la orden'},...x.o.tps.map(t=>({v:t.p,c:'#4fd18b',n:'TP'+t.n+' de la orden'}))]),
     alLado:x=>ponPos({id:'d'+Date.now().toString(36),tipo:'pos',s:x.posSide==='long'?1:-1,t:Date.now(),t1:x.t1,t2:x.t2,ent:+x.entrada,stop:+x.stop,tp:x.objetivos.map(Number)}),

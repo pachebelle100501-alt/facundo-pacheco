@@ -13,6 +13,8 @@
 .gc .marcos small { display: block; min-height: 14px; font-size: 11px; font-weight: 500; }
 .gc [aria-pressed="true"], .buscador [aria-pressed="true"] { background: var(--up); color: #062615; border-color: var(--up); }
 .gc [aria-pressed="true"] small { color: inherit; }
+/* Texto de los niveles cercanos. */
+.gc .cerca p { margin: 8px 0; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .desl { display: flex; gap: 6px; overflow-x: auto; margin: 0; padding: 8px 12px; scrollbar-width: none; }
 .desl button { flex: none; min-height: 44px; padding: 0 12px; font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }

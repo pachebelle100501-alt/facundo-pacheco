@@ -8,6 +8,7 @@ import { crearBuscador } from './contratos.js';
 import { crearFicha } from './ficha.js';
 import { aVela, crearFuente, semanas } from './historia.js';
 import { historial } from './mercado.js';
+import * as N from './niveles.js';
 import * as ui from './ui.js';
 
 const { apretar, boton, enCelular, h, leerNumero, p, precio: formato } = ui;
@@ -20,6 +21,7 @@ const REFRESCO_DIVERGENCIAS_MS = 60000;
 const VELAS_ACIERTO = { '1m': 5000, '3m': 5000, '5m': 5000, '15m': 5000, '1H': 5000, '4H': 3000, '1D': 1500, '1W': 400 };
 const POCOS_CASOS = 20;
 const VALE_ACIERTO_MS = 6 * 3600 * 1000;
+const REFRESCO_NIVELES_MS = 60000;
 const PASOS = 40; // para deshacer
 const COLORES = [['#8fc3ff', 'Celeste'], ['#4fd18b', 'Verde'], ['#ff7b7b', 'Rojo'], ['#ffd479', 'Amarillo'], ['#d58bff', 'Violeta'], ['#eef3ef', 'Blanco']];
 const PUNTOS = { horizontal: ['Precio'], alerta: ['Avisar en'], canal: ['Punto 1', 'Punto 2', 'Ancho'] };
@@ -57,7 +59,7 @@ export function leerNivel(texto) {
  */
 export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alPrecio, alContrato, alElegir, avisar, alAlertas = () => {}, masDeAlerta = () => null, alMoverLinea = () => {},
   dibujos: almacen = enCelular('terminal.dibujos', {}), ajustes = enCelular('terminal.grafico', {}) }) {
-  const cfg = () => ({ marco: '1H', ind: ['EMA10', 'VOL', 'RSI'], iman: false, ...ajustes.leer() });
+  const cfg = () => ({ marco: '1H', ind: ['EMA10', 'VOL', 'RSI'], iman: false, niv: N.DE_ENTRADA, sinNiv: false, ...ajustes.leer() });
   const ajustar = (x) => ajustes.guardar({ ...ajustes.leer(), ...x });
   let marco = MARCOS.some(([k]) => k === cfg().marco) ? cfg().marco : '1H';
   let vista = null; // { symbol, grafico, ultima, paso, tick, decP }
@@ -69,6 +71,9 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   let reloj = null;
   let relojDivergencias = null;
   let turno = 0;
+  let niveles = []; // [{ v, nombres }] de la moneda y el tiempo que se ven
+  let relojNiveles = null;
+  let lecturaNiveles = 0;
 
   // ---------- Pantalla
   const elContrato = boton('', () => buscador.abrir(vista?.symbol), 'contrato-actual');
@@ -78,12 +83,28 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   const lienzo = h('div', { className: 'lienzo' });
   const herramientas = h('div', { className: 'desl', role: 'group', ariaLabel: 'Dibujos' });
   const iman = apretar(boton('Imán', () => { const v = !cfg().iman; ajustar({ iman: v }); vista?.grafico.iman(v); apretar(iman, v); }), cfg().iman);
+  const verNiv = apretar(boton('Niveles', () => { ajustar({ sinNiv: !cfg().sinNiv }); apretar(verNiv, !cfg().sinNiv); ponerCapa(); leerNiveles(); }), !cfg().sinNiv);
+  verNiv.title = 'Muestra u oculta todos los niveles';
   const agrandar = boton('Agrandar', () => { const v = caja.classList.toggle('lleno'); agrandar.textContent = v ? 'Achicar' : 'Agrandar'; document.documentElement.classList.toggle('sin-scroll', v); });
-  const acciones = h('div', { className: 'desl', role: 'group', ariaLabel: 'Acciones' }, agrandar, boton('Deshacer', deshacer), boton('Borrar dibujo', borrarUno), iman, boton('Borrar todo', borrarTodo));
+  const acciones = h('div', { className: 'desl', role: 'group', ariaLabel: 'Acciones' }, agrandar, boton('Deshacer', deshacer), boton('Borrar dibujo', borrarUno), iman, verNiv, boton('Borrar todo', borrarTodo));
   const editor = h('div', { className: 'editor', hidden: true });
   const tramo = p('', 'suave');
   tramo.setAttribute('role', 'status');
   const indicadores = h('div', { className: 'chips', role: 'group', ariaLabel: 'Indicadores' });
+  const chipsNiv = (lista, nombre) => h('div', { className: 'chips', role: 'group', ariaLabel: nombre }, ...lista.map(([k, n]) => {
+    const b = apretar(boton(n, () => {
+      const L = cfg().niv;
+      const si = !L.includes(k);
+      ajustar({ niv: si ? [...L, k] : L.filter((x) => x !== k), ...(si && { sinNiv: false }) });
+      apretar(b, si);
+      apretar(verNiv, !cfg().sinNiv);
+      ponerCapa();
+      leerNiveles();
+    }), cfg().niv.includes(k));
+    return b;
+  }));
+  const cercaNiv = h('div', { className: 'cerca' });
+  const avisoNiv = p('', 'suave');
   const ayuda = p('Debajo de cada tiempo: divergencia de RSI vigente y hace cuántas velas.', 'suave');
   const acierto = p('', 'acierto');
   const ficha = crearFicha({ mercado, ui });
@@ -91,7 +112,9 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     h('div', { className: 'cab' }, elContrato, elPrecio),
     h('div', { className: 'marcos', role: 'group', ariaLabel: 'Tiempo de cada vela' }, ...botones),
     herramientas, lienzo, acciones, editor,
-    h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto), ficha.caja);
+    h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto,
+      h('h3', {}, 'Smart Money'), chipsNiv(N.OPCIONES.smc, 'Smart Money'), h('h3', {}, 'Niveles importantes'), chipsNiv(N.OPCIONES.niv, 'Niveles importantes'), cercaNiv, avisoNiv,
+      p('Son zonas probables, no seguras. Las liquidaciones son una estimación con el interés abierto: Bitget no publica los precios reales.', 'suave')), ficha.caja);
 
   const aciertos = new Map(); // por moneda y tiempo: { hora, dato } mientras la app está abierta
   const anotar = (i, texto, clase = '') => Object.assign(botones[i].querySelector('small'), { textContent: texto, className: clase });
@@ -241,6 +264,50 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       ...(l.id && { texto: (v) => `${l.n} ${formato(v)}${l.ent ? ` ${porciento(v / l.ent - 1)}` : ''}${l.plata ? ` · ${l.plata(v)}` : ''}` }) })));
   }
 
+  // ---------- Smart Money y niveles
+  const prendidos = () => (cfg().sinNiv ? [] : cfg().niv);
+  function ponerCapa() {
+    const on = prendidos();
+    vista?.grafico.capa(on.length ? N.crearCapa({ on, formato, niveles: () => niveles }) : null);
+  }
+  /** Qué tiene cerca el precio y qué sigue si lo rompe. */
+  function contarNiveles() {
+    if (!vista || !niveles.length) { cercaNiv.replaceChildren(); return; }
+    const ahora = vista.ultima.close;
+    const decir = (x) => `${formato(x.v)} (${porciento(x.v / ahora - 1)})`;
+    const { arriba, abajo } = N.porLado(niveles, ahora);
+    cercaNiv.replaceChildren(...[['Arriba', arriba, 'por encima'], ['Abajo', abajo, 'por debajo']].filter(([, [x]]) => x)
+      .map(([lado, [x, y], donde]) => p([h('b', {}, `${lado}: ${decir(x)}. `), `${x.nombres.join(' + ')}. `, y && `Si cierra ${donde}, el próximo es ${decir(y)}.`].filter(Boolean))));
+  }
+  async function leerNiveles() {
+    clearTimeout(relojNiveles);
+    const yo = ++lecturaNiveles;
+    const mio = turno;
+    const on = prendidos();
+    const sigue = () => yo === lecturaNiveles && mio === turno;
+    if (!vista) return;
+    const { symbol } = vista;
+    const datos = {};
+    let interes = null;
+    let falta = false;
+    if (!document.hidden) {
+      for (const m of N.queLeer(on, marco)) {
+        try { datos[m] = await velas(symbol, VELAS, m); } catch { falta = true; }
+        if (!sigue()) return;
+      }
+      if (on.includes('LIQ')) {
+        try { const r = await mercado('open-interest-history', { symbol, period: '1h' }); interes = r?.list || r; } catch { falta = true; }
+        if (!sigue()) return;
+      }
+      // Si algo no se pudo leer se muestra lo demás; lo viejo no queda dibujado como si fuera de ahora.
+      try { niveles = N.armarNiveles({ on, marco, velas: datos, interes: Array.isArray(interes) ? interes : null, semanas }); } catch { niveles = []; falta = true; }
+      contarNiveles();
+      avisoNiv.textContent = falta ? 'No pude leer algunos niveles. Reintento en un minuto.'
+        : on.includes('LIQ') && !niveles.some((x) => x.nombres.some((n) => n.startsWith('Liq'))) ? `Sin datos suficientes para estimar liquidaciones de ${symbol}.` : '';
+    }
+    relojNiveles = setTimeout(leerNiveles, REFRESCO_NIVELES_MS);
+  }
+
   // ---------- Alertas
   function probarAlertas(symbol, actual) {
     if (foto) return; // se está arrastrando
@@ -294,7 +361,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     } catch { if (mio === turno) acierto.textContent = 'No pude medir el acierto de las divergencias. Tocá el tiempo para reintentar.'; }
   }
 
-  function pausar() { turno++; clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); if (caja.classList.contains('lleno')) agrandar.click(); }
+  function pausar() { turno++; clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); clearTimeout(relojNiveles); if (caja.classList.contains('lleno')) agrandar.click(); }
 
   function ponerBotones(G) {
     if (herramientas.childElementCount) return;
@@ -316,6 +383,10 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     clearInterval(reloj);
     reloj = null;
     clearTimeout(relojDivergencias);
+    clearTimeout(relojNiveles);
+    niveles = [];
+    cercaNiv.replaceChildren();
+    avisoNiv.textContent = '';
     const mio = turno;
     const otra = vista?.symbol !== symbol;
     foto = null;
@@ -368,6 +439,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     contar('Deslizá para ver más atrás. Cargado desde el');
     grafico.datos(datos, { paso: vista.paso, pasoP: tick, decP, alPedir });
     grafico.indicadores(cfg().ind);
+    ponerCapa();
+    leerNiveles();
     pintar();
     editar();
     probarAlertas(symbol, vista.ultima.close);
@@ -382,6 +455,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
         vista = { ...vista, ultima: nuevas.at(-1) };
         elPrecio.classList.remove('viejo');
         pintar();
+        contarNiveles();
         probarAlertas(symbol, vista.ultima.close);
       } catch { if (mio === turno) elPrecio.classList.add('viejo'); }
     }, REFRESCO_MS);
