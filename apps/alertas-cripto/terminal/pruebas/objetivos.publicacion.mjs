@@ -23,7 +23,7 @@ const nivelesDe = (p) => { const r = p.ent - p.stop; return [p.ent + 1.75 * r, p
 
 // Compra en rojo y amarillo: siempre tres, en 1,75 y 5 veces el riesgo y +100 %.
 const [a] = R.planes(serie(400, 99.9)); cerca(a.tp, nivelesDe(a)); assert.equal(a.est, 'tp3'); assert.equal(a.tps, 3); assert.ok(a.stop < a.ent);
-const [b] = R.planes(serie(a.ent + 2 * (a.ent - a.stop), 99.9)); assert.equal(b.tps, 1); assert.equal(b.est, 'cierre');
+const [b] = R.planes(serie(a.ent + 2 * (a.ent - a.stop), 99.9)); assert.equal(b.tps, 1); assert.equal(b.est, 'entrada'); // después del TP1 el stop pasa a la entrada
 // Compra en verde, con el stop cerca y con el stop lejos (ahí el 5 a 1 queda último).
 const [c] = R.verdes(serie(400, 99.9), () => 2); cerca(c.tp, nivelesDe(c)); assert.equal(c.est, 'tp3');
 const [e] = R.verdes(serie(400, 75), () => 2); const [x1, x5, doble] = nivelesDe(e); assert.ok(x5 > doble); cerca(e.tp, [x1, doble, x5]); assert.equal(e.est, 'tp3');
