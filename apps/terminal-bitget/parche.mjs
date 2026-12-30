@@ -84,6 +84,11 @@ cambiar('publico/parciales.js', [
   ['aMultiplo, conModo, lados }', 'aMultiplo, lados, paraCerrar }'],
   ["side: lado.cerrar, ...conModo(plan.posSide, holdMode),\n      qty: x.qty, reduceOnly: 'yes', ", 'side: lado.cerrar, ...paraCerrar(plan.posSide, holdMode),\n      qty: x.qty, '],
 ]);
+// Con cobertura, Bitget no acepta posSide y reduceOnly juntos: vender un long o comprar un short ya es cerrar.
+cambiar('api/_pasarela.js', [
+  ['// Cierra solo si dice reduceOnly yes y no se contradice: comprar long o vender short siempre abre.', '// Cierra si dice reduceOnly yes, o si vende un long o compra un short. Comprar long o vender short siempre abre.'],
+  ["  return reduceOnly !== 'yes' || abrePorLado;", "  const cierraPorLado = reduceOnly === undefined && ((side === 'sell' && posSide === 'long') || (side === 'buy' && posSide === 'short'));\n  return abrePorLado || (reduceOnly !== 'yes' && !cierraPorLado);"],
+]);
 
 cambiar('publico/index.html', [['content="#11161a"', 'content="#0f1714"']]);
 // Los mismos colores que la app de alertas.
