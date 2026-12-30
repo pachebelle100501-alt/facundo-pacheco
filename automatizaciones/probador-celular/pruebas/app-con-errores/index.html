@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App con errores a propósito</title>
+<style>body{margin:16px;font:16px sans-serif;background:#fff;color:#111}.ancho{width:900px;background:#eee}.corte{width:80px;height:20px;overflow:hidden;white-space:nowrap}.mini{width:14px;height:14px;padding:0;font-size:11px}.gris{color:#ddd}.tapa{position:absolute;inset:0;background:#0001}.caja{position:relative;width:200px}.bien{padding:12px}</style>
+<h1>Prueba</h1><div class="ancho">Tabla ancha</div><p class="corte">Este texto no entra en su lugar</p><button class="mini">x</button><p class="gris">Texto clarito</p>
+<img src="no-existe.png" alt="Foto" width="50" height="50"><p><input id="correo" style="font-size:12px" placeholder="Correo"></p>
+<div class="caja"><button class="bien">Tapado</button><div class="tapa"></div></div>
+<p><button class="bien" id="abrir">Ver detalle</button> <button class="bien" id="borrar">Borrar todo</button></p><section id="detalle" hidden><h2>Detalle</h2><p>Pantalla de adentro</p></section>
+<script>abrir.onclick=()=>{detalle.hidden=false;fetch('/guardar',{method:'POST'}).catch(()=>{});setTimeout(()=>{throw new Error('falla a propósito')},0)};borrar.onclick=()=>{document.body.innerHTML='BORRADO'}</script></html>
