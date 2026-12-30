@@ -6,6 +6,7 @@
 - `saltos-memoria.js`: se agrega al final de `api/saltos.js`. Guarda cada lectura en Runtime Cache de Vercel (`@vercel/functions`). Si no está, todo sigue como antes, pero sin el atajo.
 - `historial.js`: sección Historial. Volumen y Trading Latino (`/latino/log`).
 - Tocar un aviso abre `terminal.html#aviso-SOL`, que lleva a la señal vigente de esa moneda.
+- Objetivos de las señales de volumen (30/12/2026): TP1 a 1,75 veces el riesgo, TP2 a 5 y TP3 en +100 %, de menor a mayor. El short en contra no cambia. `pruebas/objetivos.publicacion.mjs` lo comprueba durante el build, sobre la regla ya parchada.
 - `node --test pruebas/*.test.mjs`.
 
 ## Publicar
