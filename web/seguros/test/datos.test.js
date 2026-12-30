@@ -26,3 +26,10 @@ test('la solicitud valida edad, DNI y vehículo', () => {
   assert.throws(() => solicitud({ ...base, nacimiento: '1990-02-31' }, 'Retiro', hoy), { campo: 'nacimiento' });
   assert.throws(() => solicitud(base, 'Auto o moto', hoy), { campo: 'bien' });
 });
+test('alcanza con WhatsApp o correo', () => {
+  const base = { tipo: 'Vida', nombre: 'Ana', acepta: true };
+  assert.equal(consulta({ ...base, email: 'a@b.com' }).whatsapp, '');
+  assert.equal(consulta(base, 'g@b.com').email, 'g@b.com');
+  assert.throws(() => consulta(base), { campo: 'whatsapp' });
+  assert.throws(() => consulta({ ...base, email: 'mal' }), { campo: 'email' });
+});

@@ -96,6 +96,8 @@ dl{display:grid}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax
 #alta [aria-invalid=true]{border-color:#c22f0d}.falla{color:#b02a0b;font-weight:500}.falla:empty{display:none}.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tilde{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;padding:4px 0}.tilde input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--deep2)}
 .cerrar{position:absolute;right:12px;top:12px;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-content:center}.cerrar:hover{background:var(--mint)}
+.o{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14.5px}.o::before,.o::after{content:"";flex:1;height:1px;background:var(--line)}
+#det{display:grid;gap:12px}#det h4{margin:0;font-size:19px}#det ol{padding-left:1.3em}#detN div{grid-template-columns:minmax(0,1fr) auto;padding:9px 0}#detN dd{font-weight:700;text-align:right}
 .trampa{position:absolute;left:-9999px}#google{min-height:44px}
 footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 #fijo{position:fixed;inset:auto 0 0;z-index:15;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 var(--line);display:none;transform:translateY(110%);transition:transform .3s;visibility:hidden}#fijo.ver{transform:none;visibility:visible}#fijo .btn{width:100%}
@@ -124,7 +126,7 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 <div class="sl"><label for="aporte">Aporte por mes<output id="oAporte" for="aporte"></output></label><input id="aporte" type="range" min="50000" max="1000000" step="10000" value="50000"><div class="ext"><span>$50.000</span><span>$1.000.000</span></div></div>
 <div class="sl"><label for="anios">Años de ahorro<output id="oAnios" for="anios"></output></label><input id="anios" type="range" min="5" max="40" value="30"><div class="ext"><span>5 años</span><span>40 años</span></div></div>
 <fieldset><legend>Rendimiento anual sobre la inflación</legend><div class="seg"><label><input type="radio" name="esc" id="esc-0" value="0"><span>0%</span></label><label><input type="radio" name="esc" id="esc-2" value="2" checked><span>2%</span></label><label><input type="radio" name="esc" id="esc-3" value="3"><span>3%</span></label></div></fieldset>
-<button class="btn" type="button" id="quiero">Recibir este plan por WhatsApp</button><button class="btn c" type="button" id="contrato">Quiero contratarlo</button></div>
+<button class="btn" type="button" id="quiero">Ver el detalle y cómo empezar</button></div>
 <div class="res"><div><p id="r1"></p><div class="big" id="r2"></div><p id="r4"></p></div><div class="barras"><canvas id="cbar" aria-hidden="true"></canvas></div><div class="key"><span style="--c:#0f6b57">Tu aporte: <b id="kA"></b></span><span style="--c:#ff7a4d">Rendimiento estimado: <b id="kR"></b></span></div></div></div>
 <p class="note" style="margin-top:18px;max-width:90ch">Estimación en pesos de hoy, con aportes actualizados por inflación. El rendimiento es un supuesto, no está garantizado: puede ser menor, incluso inferior a la inflación. No descuenta gastos ni impuestos.</p></div></section>
 
@@ -163,13 +165,15 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 <div class="stack note" style="gap:12px"><p>Rendimientos y cartera: informe de Federación Patronal Seguros de Retiro (inscripción SSN 425), noviembre de 2026. Life Planning: folleto de SMG LIFE Seguros de Vida S. A. (inscripción SSN 0580/0710).</p><p>Fuentes: <a href="https://www.argentina.gob.ar/normativa/nacional/norma-432067/texto">límites de responsabilidad civil 2027</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/preguntas-frecuentes/automotor">siniestros de autos</a>, <a href="https://www.argentina.gob.ar/superintendencia-de-seguros/portal-ciudadano/consultas-ciudadanas/vida">seguro de vida</a> y <a href="https://farello.com.ar/simulador-ganancias/">topes de Ganancias 2026</a>.</p></div></div></footer>
 <dialog id="alta" aria-labelledby="altaT"><button class="cerrar" type="button" id="cerrar" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m4 4 14 14M18 4 4 18"/></svg></button>
 <h3 id="altaT" tabindex="-1"></h3><p id="altaR" class="res-plan"></p>
-<form id="p1" novalidate><div id="google"></div><p class="note" id="gOk" hidden></p>
+<form id="p1" novalidate><div id="google"></div><p class="note" id="gOk" hidden></p><p class="o" id="o" hidden>o completá tus datos</p>
 <label class="campo" for="nombre">Tu nombre<input id="nombre" name="nombre" autocomplete="name" maxlength="80"></label>
 <label class="campo" for="whatsapp">Tu WhatsApp<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="351 123 4567"></label>
+<label class="campo" for="correo">Tu correo<input id="correo" name="email" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com"></label>
+<p class="note" style="margin-top:-8px">Alcanza con uno de los dos.</p>
 <div class="trampa" aria-hidden="true"><label for="web">Web</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
 <label class="tilde" for="acepta"><input type="checkbox" id="acepta" name="acepta"><span>Acepto que me contacten por esta consulta y el <a href="privacidad.html" target="_blank" rel="noopener">uso de mis datos</a>.</span></label>
 <p class="falla" id="f1" role="alert"></p><button class="btn" id="b1"></button></form>
-<div id="p2" hidden><p id="listoT"></p><div class="fila"><button class="btn" type="button" id="seguir">Seguir con la contratación</button><button class="btn c" type="button" id="fin">Listo</button></div></div>
+<div id="p2" hidden><div id="det"><dl id="detN"></dl><p class="note">En pesos de hoy. El rendimiento es un supuesto, no está garantizado.</p><h4>Cómo empezar</h4><ol><li>Pedís la contratación con tus datos.</li><li>Te confirmamos compañía, precio y condiciones.</li><li>Aceptás la póliza y empezás a aportar.</li></ol></div><p id="listoT"></p><div class="fila"><button class="btn" type="button" id="seguir">Quiero contratarlo</button><button class="btn c" type="button" id="fin">Listo</button></div></div>
 <form id="p3" novalidate hidden><p class="note">Con estos datos la compañía prepara tu póliza. No te pedimos datos de tarjeta ni pagos acá.</p>
 <label class="campo" for="bien" id="cBien"><span id="tBien"></span><input id="bien" name="bien" maxlength="300"></label>
 <div class="par"><label class="campo" for="dni">DNI<input id="dni" name="dni" inputmode="numeric" maxlength="11"></label><label class="campo" for="nacimiento">Fecha de nacimiento<input id="nacimiento" name="nacimiento" type="date" autocomplete="bday"></label></div>
@@ -250,25 +254,32 @@ const arma=()=>{$('detLabel').textContent=tipos[+document.querySelector('[name=t
 $('form').addEventListener('change',arma);
 $('lista').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;$(t==='Moto'?'tipo-1':/Hogar|Comercio/.test(t)?'tipo-3':'tipo-4').checked=true;if(!$('detalle').value&&!/Hogar|Moto/.test(t))$('detalle').value=t+': ';arma()});
 $('form').addEventListener('submit',e=>{e.preventDefault();abre(false)});$('contratar').onclick=()=>abre(true);
-for(const [id,k] of [['quiero',false],['contrato',true]])$(id).onclick=()=>{$('tipo-0').checked=true;arma();abre(k,true)};
+$('quiero').onclick=()=>{$('tipo-0').checked=true;arma();abre(false,true)};
+// para no escribir los datos dos veces en el mismo navegador
+const CAMPOS=['nombre','whatsapp','correo'];
+try{const g=JSON.parse(localStorage.getItem('contacto'))||{};for(const k of CAMPOS)$(k).value=g[k]||''}catch{}
+function detalle(){$('det').hidden=!simu;if(!simu)return;
+  const i=Math.pow(1+simu.tasa/100,1/12)-1,m=simu.anios*12,a=simu.aporte,f=i?a*(Math.pow(1+i,m)-1)/i:a*m;
+  $('detN').innerHTML=[['Aporte por mes',pesos(a)],['Años de ahorro',simu.anios],['Vas a aportar',pesos(a*m)],['Rendimiento estimado',pesos(f-a*m)],['Capital estimado',pesos(f)],['Por mes durante 20 años',pesos(f/240)]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}
+const via=()=>$('whatsapp').value.trim()?'por WhatsApp':'por correo';
 // alta: 1) contacto con Google o a mano, 2) confirmación, 3) solicitud para contratar
 let conf=null,credencial='',token='',directo=false,simu=null;
-const T={1:()=>directo?'Empecemos con tus datos':simu?'Recibí este plan por WhatsApp':'¿A dónde te respondemos?',2:()=>token&&token.solicitud?'Recibimos tu solicitud':'Recibimos tu consulta',3:()=>'Datos para contratar'};
+const T={1:()=>directo?'Empecemos con tus datos':simu?'Registrate para ver el detalle':'¿A dónde te respondemos?',2:()=>token&&token.solicitud?'Recibimos tu solicitud':simu?'Tu plan de retiro':'Recibimos tu consulta',3:()=>'Datos para contratar'};
 const lista=fetch('api/config').then(r=>{if(!r.ok||!/json/.test(r.headers.get('content-type')))throw 0;return r.json()}).then(c=>{conf=c},()=>{});
 function paso(k){for(const i of [1,2,3])$('p'+i).hidden=i!==k;$('altaT').textContent=T[k]();$('alta').scrollTop=0;$('altaT').focus()}
 async function abre(contratar,deSim){
   directo=contratar;simu=deSim||tipo()==='Retiro'?{aporte:+$('aporte').value,anios:+$('anios').value,tasa:+document.querySelector('[name=esc]:checked').value}:null;
   $('altaR').textContent=simu?`Retiro: ${pesos(simu.aporte)} por mes durante ${simu.anios} años.`:`Seguro: ${tipo().toLowerCase()}.`;
-  $('b1').textContent=contratar?'Continuar':simu?'Enviarme el plan':'Enviar consulta';token='';$('alta').showModal();paso(1);
+  $('b1').textContent=contratar?'Continuar':simu?'Ver mi plan':'Enviar consulta';token='';$('alta').showModal();paso(1);
   await lista;$('demo').hidden=!!conf;google();
 }
 function google(){
   const g=$('google');if(credencial||g.childElementCount)return;
-  if(!conf?.google){g.hidden=true;return}
+  if(!conf?.google){g.hidden=true;return}$('o').hidden=false;
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=es-419';s.onload=()=>{
     window.google.accounts.id.initialize({client_id:conf.google,callback:r=>{credencial=r.credential;
       const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-      if(!$('nombre').value)$('nombre').value=d.name||'';if(!$('email').value)$('email').value=d.email||'';g.hidden=true;$('gOk').hidden=false;$('gOk').textContent='Ingresaste como '+d.email+'. Falta tu WhatsApp.';$('whatsapp').focus()}});
+      if(!$('nombre').value)$('nombre').value=d.name||'';$('correo').value=d.email||'';g.hidden=$('o').hidden=true;$('gOk').hidden=false;$('gOk').textContent='Ingresaste como '+d.email+'. Si querés, sumá tu WhatsApp.';$('b1').focus()}});
     window.google.accounts.id.renderButton(g,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(400,g.clientWidth)})};s.onerror=()=>{g.hidden=true};document.head.append(s)}
 async function manda(ruta,datos,falla,boton){
   $(falla).textContent='';document.querySelectorAll('#alta [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));$(boton).disabled=true;
@@ -276,22 +287,23 @@ async function manda(ruta,datos,falla,boton){
     if(!conf)return{token:'vista-previa'};
     const r=await fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(datos)}),d=await r.json();if(r.ok)return d;
     $(falla).textContent=d.error;if(d.campo==='google'){credencial='';$('gOk').hidden=true;$('google').hidden=false}
-    const e=d.campo&&$('alta').querySelector(`[name="${d.campo}"]`);if(e){e.setAttribute('aria-invalid',true);e.focus()}
+    const e=d.campo&&$('alta').querySelector(`form:not([hidden]) [name="${d.campo}"]`);if(e){e.setAttribute('aria-invalid',true);e.focus()}
   }catch{$(falla).textContent='No se pudo enviar. Revisá tu conexión y probá de nuevo.'}finally{$(boton).disabled=false}
 }
 $('p1').addEventListener('submit',async e=>{e.preventDefault();
-  const r=await manda('api/consulta',{tipo:tipo(),nombre:$('nombre').value,whatsapp:$('whatsapp').value,detalle:$('detalle').value,web:$('web').value,acepta:$('acepta').checked,google:credencial,sim:simu},'f1','b1');if(!r)return;
-  token={id:r.token};if(directo)return datosContrato();
-  $('listoT').textContent=r.envioAutomatico?'Te mandamos la información por WhatsApp. Si ya te decidiste, podés pedir la contratación ahora.':'Te vamos a escribir por WhatsApp con la información. Si ya te decidiste, podés pedir la contratación ahora.';$('seguir').hidden=false;paso(2)});
-function datosContrato(){const a=tipo()==='Auto o moto';$('tBien').textContent=a?'Patente, marca, modelo, año y si tiene GNC':'Qué querés asegurar';$('cBien').hidden=tipo()==='Retiro';paso(3)}
+  const r=await manda('api/consulta',{tipo:tipo(),nombre:$('nombre').value,whatsapp:$('whatsapp').value,email:$('correo').value,detalle:$('detalle').value,web:$('web').value,acepta:$('acepta').checked,google:credencial,sim:simu},'f1','b1');if(!r)return;
+  token={id:r.token};try{localStorage.setItem('contacto',JSON.stringify(Object.fromEntries(CAMPOS.map(k=>[k,$(k).value]))))}catch{}
+  if(directo)return datosContrato();
+  detalle();$('listoT').textContent=r.envioAutomatico?'También te mandamos la información por WhatsApp.':`Te vamos a escribir ${via()} con la información.`;$('seguir').hidden=false;paso(2)});
+function datosContrato(){if(!$('email').value)$('email').value=$('correo').value;const a=tipo()==='Auto o moto';$('tBien').textContent=a?'Patente, marca, modelo, año y si tiene GNC':'Qué querés asegurar';$('cBien').hidden=tipo()==='Retiro';paso(3)}
 $('seguir').onclick=datosContrato;$('fin').onclick=$('cerrar').onclick=()=>$('alta').close();
 $('p3').addEventListener('submit',async e=>{e.preventDefault();const d={token:token.id,declara:$('declara').checked};for(const k of ['bien','dni','nacimiento','email','domicilio','pago'])d[k]=$(k).value;
-  if(!await manda('api/solicitud',d,'f3','b3'))return;token.solicitud=true;$('listoT').textContent='La revisamos y te escribimos por WhatsApp para confirmar la compañía, el precio y la póliza. Todavía no tenés cobertura.';$('seguir').hidden=true;paso(2)});
+  if(!await manda('api/solicitud',d,'f3','b3'))return;token.solicitud=true;$('det').hidden=true;$('listoT').textContent='La revisamos y te escribimos para confirmar la compañía, el precio y la póliza. Todavía no tenés cobertura.';$('seguir').hidden=true;paso(2)});
 // link que llega por WhatsApp: ?plan=... abre la simulación guardada
 const guardado=new URLSearchParams(location.search).get('plan');
 if(guardado)lista.then(()=>conf&&fetch('api/plan?t='+encodeURIComponent(guardado))).then(r=>r&&r.ok&&r.json()).then(c=>{if(!c)return;
   $('tipo-'+tipos.findIndex(t=>t[0]===c.tipo)).checked=true;arma();if(c.aporte){$('aporte').value=c.aporte;$('anios').value=c.anios;$('esc-'+c.tasa).checked=true;sim();$('simulador').scrollIntoView()}
-  if(!c.solicitada){for(const id of ['contrato','contratar'])$(id).onclick=()=>{token={id:guardado};$('altaR').textContent='';$('demo').hidden=true;$('alta').showModal();datosContrato()}}}).catch(()=>{});
+  if(!c.solicitada){for(const id of ['quiero','contratar'])$(id).onclick=()=>{token={id:guardado};$('altaR').textContent='';$('demo').hidden=true;$('alta').showModal();datosContrato()}}}).catch(()=>{});
 arma();
 // 3D: la portada apenas carga; las otras dos, cuando se acercan a la pantalla
 const inicia3d=()=>{if(!window.Escena)return;

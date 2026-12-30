@@ -1,7 +1,7 @@
 // Validación y cálculos. Sin dependencias, para poder probarlos sueltos.
 export const TIPOS = ['Retiro', 'Auto o moto', 'Vida', 'Hogar o comercio', 'Otro'];
 export const ESTADOS = ['nueva', 'contactada', 'contratada', 'descartada'];
-export const CONSENTIMIENTO = '2026-12-28';
+export const CONSENTIMIENTO = '2026-12-30';
 
 export class DatoInvalido extends Error {
   constructor(campo, mensaje) { super(mensaje); this.campo = campo; }
@@ -35,6 +35,8 @@ export function capital(aporte, anios, tasa) {
 
 export const pesos = n => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
 
+const esMail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+
 function simulacion(s) {
   if (s == null) return { aporte: null, anios: null, tasa: null };
   const { aporte, anios, tasa } = s;
@@ -43,12 +45,16 @@ function simulacion(s) {
   return { aporte, anios, tasa };
 }
 
-export function consulta(d) {
+export function consulta(d, google = null) {
   if (!TIPOS.includes(d.tipo)) throw new DatoInvalido('tipo', 'Elegí un tipo de seguro.');
-  const nombre = texto(d.nombre, 'nombre', 80, 'Escribí tu nombre.'), whatsapp = celular(d.whatsapp);
+  const nombre = texto(d.nombre, 'nombre', 80, 'Escribí tu nombre.');
+  const whatsapp = texto(d.whatsapp, 'whatsapp', 40) ? celular(d.whatsapp) : '';
+  const email = google || texto(d.email, 'email', 120);
+  if (email && !esMail(email)) throw new DatoInvalido('email', 'Revisá el mail.');
+  if (!whatsapp && !email) throw new DatoInvalido('whatsapp', 'Dejanos tu WhatsApp o tu correo.');
   if (d.acepta !== true) throw new DatoInvalido('acepta', 'Necesitamos tu permiso para contactarte.');
   return {
-    tipo: d.tipo, nombre, whatsapp,
+    tipo: d.tipo, nombre, whatsapp, email: email || null,
     detalle: texto(d.detalle, 'detalle', 1000),
     ...simulacion(d.tipo === 'Retiro' ? d.sim : null)
   };
@@ -62,7 +68,7 @@ export function solicitud(d, tipo, hoy = new Date()) {
   const mayoria = new Date(Date.UTC(f.getUTCFullYear() + 18, f.getUTCMonth(), f.getUTCDate()));
   if (mayoria > hoy || f.getUTCFullYear() < 1920) throw new DatoInvalido('nacimiento', 'Tenés que ser mayor de 18 años.');
   const email = texto(d.email, 'email', 120, 'Escribí tu mail: ahí llega la póliza.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new DatoInvalido('email', 'Revisá el mail.');
+  if (!esMail(email)) throw new DatoInvalido('email', 'Revisá el mail.');
   if (d.declara !== true) throw new DatoInvalido('declara', 'Marcá la casilla para enviar la solicitud.');
   return {
     dni, nacimiento, email,

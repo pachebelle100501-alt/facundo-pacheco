@@ -49,10 +49,10 @@ const rutas = {
     if (!(await env.LIMITE_CONSULTAS.limit({ key: ip })).success) return json({ error: 'Hiciste varias consultas seguidas. Probá de nuevo en un minuto.' }, 429);
     const d = await cuerpo(req);
     if (d.web) return json({ token: crypto.randomUUID() }); // campo trampa: solo lo completan los bots
-    const c = consulta(d), email = await cuentaGoogle(env, d.google), token = crypto.randomUUID(), auto = activo(env);
+    const google = await cuentaGoogle(env, d.google), c = consulta(d, google), token = crypto.randomUUID(), auto = activo(env) && Boolean(c.whatsapp);
     const { id } = await env.DB.prepare(`INSERT INTO consultas (token, tipo, nombre, whatsapp, email, con_google, detalle, aporte, anios, tasa, consentimiento, envio)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
-      .bind(token, c.tipo, c.nombre, c.whatsapp, email, email ? 1 : 0, c.detalle, c.aporte, c.anios, c.tasa, CONSENTIMIENTO, auto ? 'pendiente' : 'manual').first();
+      .bind(token, c.tipo, c.nombre, c.whatsapp, c.email, google ? 1 : 0, c.detalle, c.aporte, c.anios, c.tasa, CONSENTIMIENTO, auto ? 'pendiente' : 'manual').first();
     if (auto) ctx.waitUntil(Promise.all([enviarInfo(env, { ...c, id, token }), avisar(env, { ...c, id }, 'Nueva consulta')]));
     return json({ token, envioAutomatico: auto }, 201);
   },
