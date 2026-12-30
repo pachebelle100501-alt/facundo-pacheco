@@ -10,6 +10,7 @@ El mismo gráfico para la terminal de Bitget y la terminal de la app de alertas.
 - `publico/ote.js`: zonas OTE de 4 h y 1 día, la misma cuenta que «Mis monedas» (si cambia una, cambiar la otra).
 - Los textos sobre las velas no se dibujan sueltos: van a `op` con prioridad y `grafico.js` pone solo los que entran sin pisar a otro (dibujos, OTE, niveles, BOS/CHoCH, FVG).
 - El gráfico se pinta solo si cambió algo a la vista; quien cambie datos de la capa tiene que volver a llamar a `ponerCapa()`.
+- `publico/mosaico.js`: los otros gráficos cuando se miran 2, 3 o 4 a la vez. Solo muestran; se dibuja y se opera en el principal. Con 1000 px o más de ancho la orden va al costado (`comun.css`).
 - `publico/ficha.js`, `ui.js`, `comun.css`.
 - `parche-comun.mjs`: cambios sobre `mercado.js` y `grafico.js`, que solo están en Vercel.
 - `pruebas/`: `node --test pruebas/comun.test.mjs`.
