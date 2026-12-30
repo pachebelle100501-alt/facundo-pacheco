@@ -1,6 +1,6 @@
 // Cambios sobre una operación abierta: TP, stop, cierre por partes y break even. Sin red ni pantalla, para poder probarlo todo.
 // Lo usan la pantalla (gestion.js) y el aviso con la app cerrada (sw.js).
-import { aMultiplo, armarCierre, armarStop, CATEGORIA, conModo, lados, leerNumero } from './logica.js';
+import { aMultiplo, armarCierre, armarStop, CATEGORIA, lados, leerNumero, paraCerrar } from './logica.js';
 
 const MODIFICAR = '/api/v3/trade/modify-strategy-order';
 const PONER = '/api/v3/trade/place-strategy-order';
@@ -90,8 +90,8 @@ export function armarCambios({ x, estrategias, plan, valores, contrato, holdMode
     const { qty, todo } = parteDe(x, leerNumero(valores.parte, 'Qué parte cierra'), contrato);
     if (qty * Math.min(Number(takeProfit), marca) < Number(contrato.minOrderAmount || 0)) throw new Error(`TP nuevo: esa parte no llega al mínimo de Bitget (${enPalabras(contrato.minOrderAmount)} USDT)`);
     cambios.push({ texto: `TP nuevo en ${enPalabras(takeProfit)}: cierra ${todo ? 'todo' : qty}`, camino: PONER, datos: {
-      category: CATEGORIA, symbol: x.symbol, type: 'tpsl', tpslMode: 'partial', side: cerrar, ...conModo(x.posSide, holdMode),
-      qty, reduceOnly: 'yes', marginMode: x.marginMode || 'crossed', takeProfit, tpOrderType: 'market', clientOid: nuevoId() } });
+      category: CATEGORIA, symbol: x.symbol, type: 'tpsl', tpslMode: 'partial', side: cerrar, ...paraCerrar(x.posSide, holdMode),
+      qty, marginMode: x.marginMode || 'crossed', takeProfit, tpOrderType: 'market', clientOid: nuevoId() } });
   }
   return cambios;
 }

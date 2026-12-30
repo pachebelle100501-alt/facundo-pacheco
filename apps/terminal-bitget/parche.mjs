@@ -74,6 +74,17 @@ const operador = armarOperar();`],
   writeFileSync('publico/app.js', app.slice(0, a) + app.slice(b));
 }
 
+// Bitget no acepta posSide y reduceOnly juntos (error 25238): con cobertura va posSide y con una sola dirección va reduceOnly.
+cambiar('publico/logica.js', [
+  ["function cercaDe(", "/** Marca un pedido que cierra o reduce. */\nexport const paraCerrar = (posSide, holdMode) => ({ ...conModo(posSide, holdMode), ...(holdMode === 'one_way_mode' ? { reduceOnly: 'yes' } : {}) });\n\nfunction cercaDe("],
+  ["side: lados[posicion.posSide].cerrar, ...conModo(posicion.posSide, holdMode),\n    orderType: 'market', qty: posicion.total, reduceOnly: 'yes', ", "side: lados[posicion.posSide].cerrar, ...paraCerrar(posicion.posSide, holdMode),\n    orderType: 'market', qty: posicion.total, "],
+  ["    ...conModo(posicion.posSide, holdMode), reduceOnly: 'yes', marginMode", '    ...paraCerrar(posicion.posSide, holdMode), marginMode'],
+]);
+cambiar('publico/parciales.js', [
+  ['aMultiplo, conModo, lados }', 'aMultiplo, lados, paraCerrar }'],
+  ["side: lado.cerrar, ...conModo(plan.posSide, holdMode),\n      qty: x.qty, reduceOnly: 'yes', ", 'side: lado.cerrar, ...paraCerrar(plan.posSide, holdMode),\n      qty: x.qty, '],
+]);
+
 cambiar('publico/index.html', [['content="#11161a"', 'content="#0f1714"']]);
 // Los mismos colores que la app de alertas.
 cambiar('publico/estilos.css', [

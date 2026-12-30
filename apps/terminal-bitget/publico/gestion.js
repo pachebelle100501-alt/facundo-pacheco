@@ -6,7 +6,7 @@ import { borrarPermiso, guardarPermiso, guardarRegistro, leerRegistro } from './
 
 const AUTO = 'terminal.be.auto';
 const ORDEN = '/api/v3/trade/place-order';
-const PARTES = [['100', 'Todo'], ['50', '50 %'], ['25', '25 %']];
+const PARTES = [['100', 'Todo'], ['75', '75 %'], ['50', '50 %'], ['25', '25 %']];
 const REINTENTO_MS = 60 * 1000;
 
 export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contratoDe, planesDe, guardarPlan, verCuenta, verBloqueada, mostrar }) {
