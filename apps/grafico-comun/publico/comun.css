@@ -37,6 +37,7 @@
 .lienzo { position: relative; height: 350px; }
 .lienzo .kl { position: absolute; inset: 0; z-index: 0; }
 .lienzo .cap { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: hidden; font: 600 12px system-ui, sans-serif; }
+.lienzo .cap text { paint-order: stroke; stroke: #0f1714; stroke-width: 3px; stroke-linejoin: round; }
 .lienzo .as { pointer-events: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .lienzo text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 .gc .suave, .buscador .suave { color: var(--mut); font-size: 14px; }

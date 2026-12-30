@@ -9,6 +9,7 @@ import { crearFicha } from './ficha.js';
 import { aVela, crearFuente, semanas } from './historia.js';
 import { historial } from './mercado.js';
 import * as N from './niveles.js';
+import { ESTADOS, TIEMPOS_OTE, zonaOte } from './ote.js';
 import * as ui from './ui.js';
 
 const { apretar, boton, enCelular, h, leerNumero, p, precio: formato } = ui;
@@ -22,6 +23,7 @@ const VELAS_ACIERTO = { '1m': 5000, '3m': 5000, '5m': 5000, '15m': 5000, '1H': 5
 const POCOS_CASOS = 20;
 const VALE_ACIERTO_MS = 6 * 3600 * 1000;
 const REFRESCO_NIVELES_MS = 60000;
+const VALEN_VELAS_MS = 30000; // divergencias, niveles y OTE leen las mismas velas: se piden una vez
 const PASOS = 40; // para deshacer
 const COLORES = [['#8fc3ff', 'Celeste'], ['#4fd18b', 'Verde'], ['#ff7b7b', 'Rojo'], ['#ffd479', 'Amarillo'], ['#d58bff', 'Violeta'], ['#eef3ef', 'Blanco']];
 const PUNTOS = { horizontal: ['Precio'], alerta: ['Avisar en'], canal: ['Punto 1', 'Punto 2', 'Ancho'] };
@@ -72,6 +74,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   let relojDivergencias = null;
   let turno = 0;
   let niveles = []; // [{ v, nombres }] de la moneda y el tiempo que se ven
+  let otes = []; // zonas OTE de la moneda, de 4 h y de 1 día
   let relojNiveles = null;
   let lecturaNiveles = 0;
 
@@ -93,17 +96,18 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   const indicadores = h('div', { className: 'chips', role: 'group', ariaLabel: 'Indicadores' });
   const chipsNiv = (lista, nombre) => h('div', { className: 'chips', role: 'group', ariaLabel: nombre }, ...lista.map(([k, n]) => {
     const b = apretar(boton(n, () => {
-      const L = cfg().niv;
-      const si = !L.includes(k);
-      ajustar({ niv: si ? [...L, k] : L.filter((x) => x !== k), ...(si && { sinNiv: false }) });
+      const L = N.alternar(cfg().niv, k);
+      const si = L.includes(k);
+      ajustar({ niv: L, ...(si && { sinNiv: false }) });
       apretar(b, si);
       apretar(verNiv, !cfg().sinNiv);
       ponerCapa();
       leerNiveles();
-    }), cfg().niv.includes(k));
+    }), N.conOte(cfg().niv).includes(k));
     return b;
   }));
   const cercaNiv = h('div', { className: 'cerca' });
+  const textoOte = h('div', { className: 'cerca ote' });
   const avisoNiv = p('', 'suave');
   const ayuda = p('Debajo de cada tiempo: divergencia de RSI vigente y hace cuántas velas.', 'suave');
   const acierto = p('', 'acierto');
@@ -113,8 +117,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     h('div', { className: 'marcos', role: 'group', ariaLabel: 'Tiempo de cada vela' }, ...botones),
     herramientas, lienzo, acciones, editor,
     h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto,
-      h('h3', {}, 'Smart Money'), chipsNiv(N.OPCIONES.smc, 'Smart Money'), h('h3', {}, 'Niveles importantes'), chipsNiv(N.OPCIONES.niv, 'Niveles importantes'), cercaNiv, avisoNiv,
-      p('Son zonas probables, no seguras. Las liquidaciones son una estimación con el interés abierto: Bitget no publica los precios reales.', 'suave')), ficha.caja);
+      h('h3', {}, 'Smart Money'), chipsNiv(N.OPCIONES.smc, 'Smart Money'), h('h3', {}, 'Niveles importantes'), chipsNiv(N.OPCIONES.niv, 'Niveles importantes'), cercaNiv, textoOte, avisoNiv,
+      p('Son zonas probables, no seguras. Las liquidaciones son una estimación con el interés abierto: Bitget no publica los precios reales. Las OTE son las de Mis monedas: solo tramos que suben, y en la prueba con historia no le ganaron al azar por sí solas.', 'suave')), ficha.caja);
 
   const aciertos = new Map(); // por moneda y tiempo: { hora, dato } mientras la app está abierta
   const anotar = (i, texto, clase = '') => Object.assign(botones[i].querySelector('small'), { textContent: texto, className: clase });
@@ -265,10 +269,11 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   }
 
   // ---------- Smart Money y niveles
-  const prendidos = () => (cfg().sinNiv ? [] : cfg().niv);
+  const prendidos = () => (cfg().sinNiv ? [] : N.conOte(cfg().niv).filter((k) => k !== '-OTE'));
   function ponerCapa() {
     const on = prendidos();
-    vista?.grafico.capa(on.length ? N.crearCapa({ on, formato, niveles: () => niveles }) : null);
+    if (!on.includes('OTE') && otes.length) { otes = []; contarOtes(); }
+    vista?.grafico.capa(on.length ? N.crearCapa({ on, niveles: () => niveles, otes: () => otes }) : null);
   }
   /** Qué tiene cerca el precio y qué sigue si lo rompe. */
   function contarNiveles() {
@@ -278,6 +283,11 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     const { arriba, abajo } = N.porLado(niveles, ahora);
     cercaNiv.replaceChildren(...[['Arriba', arriba, 'por encima'], ['Abajo', abajo, 'por debajo']].filter(([, [x]]) => x)
       .map(([lado, [x, y], donde]) => p([h('b', {}, `${lado}: ${decir(x)}. `), `${x.nombres.join(' + ')}. `, y && `Si cierra ${donde}, el próximo es ${decir(y)}.`].filter(Boolean))));
+  }
+  function contarOtes(falta) {
+    textoOte.replaceChildren(...otes.map((o) => p([h('b', {}, `OTE ${o.nombre}: ${formato(o.bajo)} a ${formato(o.alto)}. `),
+      `${ESTADOS[o.estado]}. Se invalida debajo de ${formato(o.invalida)}. Parciales en ${formato(o.p1)} y ${formato(o.p2)}.`])));
+    if (vista && prendidos().includes('OTE') && !otes.length && !falta) textoOte.append(p('Sin zona OTE vigente en 4 h ni en 1 día.', 'suave'));
   }
   async function leerNiveles() {
     clearTimeout(relojNiveles);
@@ -301,7 +311,10 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       }
       // Si algo no se pudo leer se muestra lo demás; lo viejo no queda dibujado como si fuera de ahora.
       try { niveles = N.armarNiveles({ on, marco, velas: datos, interes: Array.isArray(interes) ? interes : null, semanas }); } catch { niveles = []; falta = true; }
+      otes = !on.includes('OTE') ? [] : TIEMPOS_OTE.flatMap(([m, nombre, n]) => { const z = zonaOte(datos[m]?.slice(-n)); return z ? [{ ...z, nombre }] : []; });
       contarNiveles();
+      contarOtes(falta);
+      ponerCapa(); // avisa al gráfico que hay algo nuevo para pintar
       avisoNiv.textContent = falta ? 'No pude leer algunos niveles. Reintento en un minuto.'
         : on.includes('LIQ') && !niveles.some((x) => x.nombres.some((n) => n.startsWith('Liq'))) ? `Sin datos suficientes para estimar liquidaciones de ${symbol}.` : '';
     }
@@ -324,12 +337,23 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     pendientes: () => Object.entries(almacen.leer()).filter(([s, L]) => (s !== vista?.symbol || !reloj) && L.some((d) => d.tipo === 'alerta' && !d.f)).map(([s]) => s) });
 
   // ---------- Datos
-  const velas = async (symbol, limit, interval) => (interval === '1W' ? semanas(await velas(symbol, VELAS_SEMANAL, '1D'))
-    : (await mercado('candles', { symbol, interval, limit })).map(aVela).sort((a, b) => a.timestamp - b.timestamp));
+  const leidas = new Map(); // { hora, velas: promesa }
+  async function velas(symbol, limit, interval) {
+    if (interval === '1W') return semanas(await velas(symbol, VELAS_SEMANAL, '1D'));
+    const clave = `${symbol} ${interval} ${limit}`;
+    const ahora = Date.now();
+    for (const [k, x] of leidas) if (ahora - x.hora > VALEN_VELAS_MS) leidas.delete(k);
+    if (!leidas.has(clave)) {
+      const x = { hora: ahora, velas: mercado('candles', { symbol, interval, limit }).then((L) => L.map(aVela).sort((a, b) => a.timestamp - b.timestamp)) };
+      leidas.set(clave, x);
+      x.velas.catch(() => { if (leidas.get(clave) === x) leidas.delete(clave); });
+    }
+    return leidas.get(clave).velas;
+  }
 
   /** Busca divergencias en todos los tiempos, no solo en el que se está mirando. */
   async function verDivergencias(symbol, mio) {
-    for (const [i, [valor]] of MARCOS.entries()) {
+    for (const [i, [valor]] of document.hidden ? [] : MARCOS.entries()) {
       try {
         const d = Grafico.vigente(await velas(symbol, VELAS, valor));
         if (mio !== turno) return;
@@ -337,6 +361,15 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       } catch { if (mio !== turno) return; anotar(i, 'No leída'); }
     }
     relojDivergencias = setTimeout(() => verDivergencias(symbol, mio), REFRESCO_DIVERGENCIAS_MS);
+  }
+
+  // El acierto pide miles de velas: recién cuando se baja hasta su texto.
+  let aMedir = null;
+  const mirarAcierto = new IntersectionObserver(([x]) => { if (x.isIntersecting && aMedir) { const f = aMedir; aMedir = null; f(); } }, { rootMargin: '80px' });
+  function medirAlVer(symbol, mio) {
+    aMedir = () => verAcierto(symbol, mio);
+    mirarAcierto.disconnect();
+    mirarAcierto.observe(acierto);
   }
 
   /** Porcentaje de acierto de las divergencias pasadas de esta moneda en el tiempo elegido. */
@@ -385,7 +418,9 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     clearTimeout(relojDivergencias);
     clearTimeout(relojNiveles);
     niveles = [];
+    otes = [];
     cercaNiv.replaceChildren();
+    textoOte.replaceChildren();
     avisoNiv.textContent = '';
     const mio = turno;
     const otra = vista?.symbol !== symbol;
@@ -445,7 +480,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     editar();
     probarAlertas(symbol, vista.ultima.close);
     verDivergencias(symbol, mio);
-    verAcierto(symbol, mio);
+    medirAlVer(symbol, mio);
     reloj = setInterval(async () => {
       if (document.hidden) return;
       try {
