@@ -18,7 +18,7 @@ writeFileSync(join(dir, 'aciertos.js'), 'export const medir = 0;');
 const traer = (f) => import(pathToFileURL(join(dir, f)));
 const C = await traer('contratos.js');
 const A = await traer('avisos.js');
-const { leerNivel } = await traer('vista-grafico.js');
+const { leerNivel, nivelesPropios } = await traer('vista-grafico.js');
 const { fusionar, avisaCerrada } = await traer('puente.js');
 const { armar } = createRequire(import.meta.url)('../../terminal-bitget/api/puestos.js');
 
@@ -56,6 +56,11 @@ test('nivel de Fibonacci a mano', () => {
   assert.equal(leerNivel(''), null);
 });
 const alerta = (v, x) => ({ id: 'd1', tipo: 'alerta', p: [{ t: 1, v }], ...x });
+test('Fibonacci: el 0,88 se suma a los niveles guardados de antes, una sola vez', () => {
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.5, 1] }), [0, 0.5, 0.88, 1]);
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.88] }), [0, 0.88]);
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.5, 1], con88: true }), [0, 0.5, 1]);
+});
 test('alerta: suena una vez, al llegar', () => {
   let { lista: L, sonaron } = A.revisar([alerta(110)], 100);
   assert.equal(L[0].dir, 'sube');

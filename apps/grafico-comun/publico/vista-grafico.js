@@ -52,6 +52,9 @@ export function leerNivel(texto) {
   return Math.abs(r) <= 10 ? Number(r.toFixed(4)) : null;
 }
 
+/** Los niveles elegidos. El 0,88 llegó después: a los guardados de antes se les suma, y desde ahí se respeta si lo sacan. */
+export const nivelesPropios = ({ niveles, con88 }) => (con88 || niveles.includes(0.88) ? niveles : [...niveles, 0.88].sort((a, b) => a - b));
+
 /**
  * plan(): la operación en curso { posSide, entrada, stop, objetivos } o null.
  * alLado(d): se tocó Long o Short. alArrastrar(d): se movió la operación en el gráfico. Los dos reciben los precios como texto.
@@ -153,7 +156,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       alLado({ posSide: d.s > 0 ? 'long' : 'short', entrada: redondo(d.ent), stop: redondo(d.stop), objetivos: d.tp.map(redondo), ...zona });
       return marcar('plan');
     }
-    if (tipo === 'fibo' && cfg().niveles) d.n = cfg().niveles;
+    if (tipo === 'fibo' && cfg().niveles) d.n = nivelesPropios(cfg());
     if (tipo === 'alerta') prepararSonido();
     d.p = d.p.map((x) => ({ ...x, v: Number(redondo(x.v)) }));
     guardar(vista.symbol, [...lista, d]);
@@ -201,11 +204,11 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       return h('label', {}, PUNTOS[d.tipo]?.[i] || `Punto ${i + 1}`, e);
     };
     const niveles = d.n || (d.tipo === 'fibo' ? Grafico.FIB : []);
-    const ponerNiveles = (n) => { ajustar({ niveles: n }); cambiar(d, { n }); };
-    const nuevoNivel = h('input', { inputMode: 'decimal', autocomplete: 'off', placeholder: 'Ej.: 0,88', ariaLabel: 'Nivel nuevo' });
+    const ponerNiveles = (n) => { ajustar({ niveles: n, con88: true }); cambiar(d, { n }); };
+    const nuevoNivel = h('input', { inputMode: 'decimal', autocomplete: 'off', placeholder: 'Ej.: 0,705', ariaLabel: 'Nivel nuevo' });
     const agregar = () => {
       const r = leerNivel(nuevoNivel.value);
-      if (r === null) { avisar('Escribí un nivel, por ejemplo 0,88'); return; }
+      if (r === null) { avisar('Escribí un nivel, por ejemplo 0,705'); return; }
       if (!niveles.includes(r)) ponerNiveles([...niveles, r].sort((a, b) => a - b));
     };
     nuevoNivel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } });
