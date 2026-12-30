@@ -19,6 +19,7 @@ export function aplicarComun(carpeta) {
   ]);
   cambiar(`${carpeta}/grafico.js`, [
     ["{'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5}", "{'1m':6e4,'3m':18e4,'5m':3e5,'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5}"],
+    ['.618,.786,1,', '.618,.786,.88,1,'],
     ["['short','Short'],", "['short','Short'],['alerta','Alerta'],"],
     ['return divs.map(({s,a,b})=>lin', 'const r=ch.getVisibleRange();return divs.filter(({a,b})=>b>=r.from&&a<=r.to).map(({s,a,b})=>lin'],
     ['datos(v,{paso,pasoP,decP}){', `datos(v,{paso,pasoP,decP,alPedir}){
