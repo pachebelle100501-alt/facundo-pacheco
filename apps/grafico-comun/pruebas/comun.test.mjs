@@ -182,3 +182,15 @@ test('rótulos: los niveles pegados comparten uno y no llevan precio', () => {
   capa({ L, X: () => 10, Y: (v) => (120 - v) * 10, w: 300, h: 400, r: { from: 0, to: 30 }, op, margen: 6 });
   assert.deepEqual(op.map((o) => o.t), ['OTE 4 h y 1 día', 'Liq. shorts ≈ + POC', 'Mín. ayer']);
 });
+
+test('varios gráficos: lo guardado se valida y pasar uno al principal los intercambia', async () => {
+  const { intercambiar, leerCuantos, leerMinis } = await traer('mosaico.js');
+  const marcos = ['15m', '1H', '4H', '1D'];
+  assert.deepEqual(leerMinis(undefined, marcos), [{ s: null, m: '4H' }, { s: null, m: '1D' }, { s: null, m: '15m' }]);
+  assert.deepEqual(leerMinis([{ s: '<b>', m: '9H' }, { s: 'ETHUSDT', m: '1H' }], marcos), [{ s: null, m: '4H' }, { s: 'ETHUSDT', m: '1H' }, { s: null, m: '15m' }]);
+  assert.deepEqual([undefined, 0, 5, 2.5, '3', 4].map(leerCuantos), [1, 1, 1, 1, 1, 4]);
+  const otra = intercambiar([{ s: 'ETHUSDT', m: '1D' }], 0, { s: 'BTCUSDT', m: '1H' });
+  assert.deepEqual(otra, { principal: { s: 'ETHUSDT', m: '1D' }, minis: [{ s: 'BTCUSDT', m: '1H' }] });
+  const misma = intercambiar([{ s: null, m: '1D' }], 0, { s: 'BTCUSDT', m: '1H' });
+  assert.deepEqual(misma, { principal: { s: 'BTCUSDT', m: '1D' }, minis: [{ s: null, m: '1H' }] });
+});

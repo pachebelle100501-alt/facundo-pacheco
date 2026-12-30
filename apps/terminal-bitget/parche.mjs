@@ -129,3 +129,8 @@ cambiar('publico/estilos.css', [
 #aviso { z-index: 10; }
 ${ESTILO}`],
 ]);
+// En computadora los datos de la orden van al costado del gráfico.
+cambiar('publico/app.js', [
+  ["h('div', { id: 'grafico' }), h('div', { id: 'mi-posicion' }),", "h('div', { id: 'grafico' }), h('div', { className: 'lado' }, h('div', { id: 'mi-posicion' }),"],
+  ["p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar);", "p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar));"],
+]);

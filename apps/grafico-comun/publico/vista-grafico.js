@@ -8,6 +8,7 @@ import { crearBuscador } from './contratos.js';
 import { crearFicha } from './ficha.js';
 import { aVela, crearFuente, semanas } from './historia.js';
 import { historial } from './mercado.js';
+import { crearMini, intercambiar, leerCuantos, leerMinis, leyenda, MAXIMO, SIN_PANEL } from './mosaico.js';
 import * as N from './niveles.js';
 import { ESTADOS, TIEMPOS_OTE, zonaOte } from './ote.js';
 import * as ui from './ui.js';
@@ -24,6 +25,8 @@ const POCOS_CASOS = 20;
 const VALE_ACIERTO_MS = 6 * 3600 * 1000;
 const REFRESCO_NIVELES_MS = 60000;
 const VALEN_VELAS_MS = 30000; // divergencias, niveles y OTE leen las mismas velas: se piden una vez
+const ALTO_CON_PANELES = 380; // con menos alto, volumen y RSI no dejan lugar a las velas
+const ANCHA = '(min-width: 1000px)'; // igual que en comun.css
 const PASOS = 40; // para deshacer
 const COLORES = [['#8fc3ff', 'Celeste'], ['#4fd18b', 'Verde'], ['#ff7b7b', 'Rojo'], ['#ffd479', 'Amarillo'], ['#d58bff', 'Violeta'], ['#eef3ef', 'Blanco']];
 const PUNTOS = { horizontal: ['Precio'], alerta: ['Avisar en'], canal: ['Punto 1', 'Punto 2', 'Ancho'] };
@@ -82,17 +85,22 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   let lecturaNiveles = 0;
 
   // ---------- Pantalla
-  const elContrato = boton('', () => buscador.abrir(vista?.symbol), 'contrato-actual');
+  const elContrato = boton('', () => { destino = alElegir; buscador.abrir(vista?.symbol); }, 'contrato-actual');
   const elPrecio = h('b', { className: 'precio' });
-  const buscador = crearBuscador({ mercado, alElegir });
+  let destino = alElegir; // para qué gráfico se está buscando
+  const buscador = crearBuscador({ mercado, alElegir: (s) => destino(s) });
   const botones = MARCOS.map(([valor, texto]) => apretar(h('button', { type: 'button', onclick: () => elegirMarco(valor) }, texto, h('small', {})), valor === marco));
   const lienzo = h('div', { className: 'lienzo' });
+  const rotulo = h('div', { className: 'cabeza' });
+  const mosaico = h('div', { className: 'mosaico' }, h('div', { className: 'celda principal' }, rotulo, lienzo));
+  const elegirCuantos = h('select', { ariaLabel: 'Cuántos gráficos ver a la vez' }, ...Array.from({ length: MAXIMO }, (_, i) => h('option', { value: i + 1 }, i ? `${i + 1} gráficos` : '1 gráfico')));
+  elegirCuantos.addEventListener('change', (e) => { e.stopPropagation(); ajustar({ cuantos: Number(elegirCuantos.value) }); ponerMosaico(); });
   const herramientas = h('div', { className: 'desl', role: 'group', ariaLabel: 'Dibujos' });
   const iman = apretar(boton('Imán', () => { const v = !cfg().iman; ajustar({ iman: v }); vista?.grafico.iman(v); apretar(iman, v); }), cfg().iman);
   const verNiv = apretar(boton('Niveles', () => { ajustar({ sinNiv: !cfg().sinNiv }); apretar(verNiv, !cfg().sinNiv); ponerCapa(); leerNiveles(); }), !cfg().sinNiv);
   verNiv.title = 'Muestra u oculta todos los niveles';
   const agrandar = boton('Agrandar', () => { const v = caja.classList.toggle('lleno'); agrandar.textContent = v ? 'Achicar' : 'Agrandar'; document.documentElement.classList.toggle('sin-scroll', v); });
-  const acciones = h('div', { className: 'desl', role: 'group', ariaLabel: 'Acciones' }, agrandar, boton('Deshacer', deshacer), boton('Borrar dibujo', borrarUno), iman, verNiv, boton('Borrar todo', borrarTodo));
+  const acciones = h('div', { className: 'desl', role: 'group', ariaLabel: 'Acciones' }, elegirCuantos, agrandar, boton('Deshacer', deshacer), boton('Borrar dibujo', borrarUno), iman, verNiv, boton('Borrar todo', borrarTodo));
   const editor = h('div', { className: 'editor', hidden: true });
   const tramo = p('', 'suave');
   tramo.setAttribute('role', 'status');
@@ -118,7 +126,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   const caja = h('div', { className: 'gc' },
     h('div', { className: 'cab' }, elContrato, elPrecio),
     h('div', { className: 'marcos', role: 'group', ariaLabel: 'Tiempo de cada vela' }, ...botones),
-    herramientas, lienzo, acciones, editor,
+    herramientas, mosaico, acciones, editor,
     h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto,
       h('h3', {}, 'Smart Money'), chipsNiv(N.OPCIONES.smc, 'Smart Money'), h('h3', {}, 'Niveles importantes'), chipsNiv(N.OPCIONES.niv, 'Niveles importantes'), cercaNiv, textoOte, avisoNiv,
       p('Son zonas probables, no seguras. Las liquidaciones son una estimación con el interés abierto: Bitget no publica los precios reales. Las OTE son las de Mis monedas: solo tramos que suben, y en la prueba con historia no le ganaron al azar por sí solas.', 'suave')), ficha.caja);
@@ -128,10 +136,59 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   const redondo = (v) => { const { tick, decP } = vista; return (Math.round(v / tick) * tick).toFixed(decP); };
   const enCampo = (v) => String(Number(Number(v).toFixed(vista.decP))).replace('.', ',');
 
-  function elegirMarco(valor) {
+  // ---------- Varios gráficos a la vez
+  const MARCOS_K = MARCOS.map(([k]) => k);
+  const cuantos = () => leerCuantos(cfg().cuantos);
+  const quePintan = () => leerMinis(cfg().minis, MARCOS_K);
+  const guardados = new Map(); // dibujos de las otras monedas, para no releerlos en cada cuadro
+  const deMini = (symbol) => {
+    if (symbol === vista?.symbol) return [...lista, ...dibujoPlan()];
+    if (!guardados.has(symbol)) guardados.set(symbol, almacen.leer()[symbol] || []);
+    return guardados.get(symbol);
+  };
+  const cambiarMini = (i, x) => { ajustar({ minis: quePintan().map((y, j) => (j === i ? { ...y, ...x } : y)) }); ponerMosaico(); };
+  const minis = [];
+  const crearUno = (i) => crearMini({ mercado, marcos: MARCOS, dibujos: deMini, lineas, indicadores: () => cfg().ind.filter((k) => SIN_PANEL.includes(k)),
+    alContrato: () => { destino = (s) => cambiarMini(i, { s: s === vista?.symbol ? null : s }); buscador.abrir(quePintan()[i].s || vista?.symbol); },
+    alMarco: (m) => cambiarMini(i, { m }),
+    alSubir: () => {
+      if (!vista) return;
+      const antes = vista.symbol;
+      const r = intercambiar(quePintan(), i, { s: antes, m: marco });
+      ajustar({ minis: r.minis });
+      ponerMarco(r.principal.m);
+      if (r.principal.s === antes) ver(antes).catch((error) => { tramo.textContent = error.message; });
+      else alElegir(r.principal.s);
+    } });
+  /** Muestra los que se pidieron y apaga el resto. Se puede llamar siempre: el que ya está bien no se vuelve a leer. */
+  function ponerMosaico() {
+    const n = cuantos();
+    elegirCuantos.value = n;
+    mosaico.dataset.n = n;
+    rotulo.textContent = vista ? `Principal: ${vista.symbol}, ${MARCOS.find(([k]) => k === marco)[1]}` : '';
+    while (minis.length < n - 1) { minis.push(crearUno(minis.length)); mosaico.append(minis.at(-1).caja); }
+    while (minis.length > n - 1) { const x = minis.pop(); x.quitar(); x.caja.remove(); }
+    if (vista && reloj) quePintan().slice(0, n - 1).forEach(({ s, m }, i) => { minis[i].ver(s || vista.symbol, m); });
+    ponerIndicadores();
+  }
+  let puestos = '';
+  function ponerIndicadores() {
+    if (!vista) return;
+    const fijo = caja.classList.contains('lleno') || matchMedia(ANCHA).matches; // el alto lo pone la página, no los paneles
+    const L = cuantos() > 1 && fijo && lienzo.clientHeight < ALTO_CON_PANELES ? cfg().ind.filter((k) => SIN_PANEL.includes(k)) : cfg().ind;
+    if (puestos === L.join()) return;
+    puestos = L.join();
+    vista.grafico.indicadores(L);
+  }
+  new ResizeObserver(() => { if (vista) { ponerIndicadores(); leyenda(vista.grafico, lienzo.clientWidth); } }).observe(lienzo);
+
+  function ponerMarco(valor) {
     marco = valor;
     ajustar({ marco });
     botones.forEach((x, i) => apretar(x, MARCOS[i][0] === valor));
+  }
+  function elegirMarco(valor) {
+    ponerMarco(valor);
     if (vista) ver(vista.symbol).catch((error) => { tramo.textContent = error.message; });
   }
 
@@ -141,6 +198,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     const antes = almacen.leer()[symbol] || [];
     almacen.guardar({ ...almacen.leer(), [symbol]: L });
     if (symbol === vista?.symbol) lista = L;
+    guardados.delete(symbol);
     if (JSON.stringify(alertasDe(antes)) !== JSON.stringify(alertasDe(L))) alAlertas(symbol, alertasDe(L));
   }
   const sacarFoto = () => ({ symbol: vista.symbol, lista, plan: guardarPlan() });
@@ -398,7 +456,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     } catch { if (mio === turno) acierto.textContent = 'No pude medir el acierto de las divergencias. Tocá el tiempo para reintentar.'; }
   }
 
-  function pausar() { turno++; clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); clearTimeout(relojNiveles); if (caja.classList.contains('lleno')) agrandar.click(); }
+  function pausar() { turno++; minis.forEach((m) => m.pausar()); clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); clearTimeout(relojNiveles); if (caja.classList.contains('lleno')) agrandar.click(); }
 
   function ponerBotones(G) {
     if (herramientas.childElementCount) return;
@@ -409,7 +467,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
         const si = !L.includes(k);
         ajustar({ ind: si ? [...L, k] : L.filter((x) => x !== k) });
         apretar(b, si);
-        vista?.grafico.indicadores(cfg().ind);
+        ponerIndicadores();
+        minis.forEach((m) => m.indicadores());
       }), cfg().ind.includes(k));
       return b;
     }));
@@ -477,7 +536,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     };
     contar('Deslizá para ver más atrás. Cargado desde el');
     grafico.datos(datos, { paso: vista.paso, pasoP: tick, decP, alPedir });
-    grafico.indicadores(cfg().ind);
+    puestos = '-';
+    ponerIndicadores();
     ponerCapa();
     leerNiveles();
     pintar();
@@ -498,6 +558,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
         probarAlertas(symbol, vista.ultima.close);
       } catch { if (mio === turno) elPrecio.classList.add('viejo'); }
     }, REFRESCO_MS);
+    guardados.clear();
+    ponerMosaico();
   }
 
   /** Pone una alerta desde afuera, por ejemplo la que llega en un enlace. */
@@ -507,5 +569,5 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     guardar(symbol, [...L, { id: `d${Date.now().toString(36)}`, tipo: 'alerta', p: [{ t: Date.now(), v }] }]);
   }
 
-  return { caja, ver, pausar, agregarAlerta, refrescar: () => { if (vista) pintar(); } };
+  return { caja, ver, pausar, agregarAlerta, refrescar: () => { if (vista) { pintar(); minis.forEach((m) => m.pintar()); } } };
 }
