@@ -4,10 +4,18 @@
 const HORA_MS = 36e5;
 export const OPCIONES = {
   smc: [['BOS', 'BOS'], ['CHOCH', 'CHoCH'], ['FVG', 'Fair Value Gap']],
-  niv: [['ZONA', 'Zonas de rebote'], ['HORA', 'Máx. y mín. 1 h'], ['DIA', 'Máx. y mín. de ayer'], ['SEM', 'Semana pasada'], ['POC', 'Más volumen (POC)'], ['LIQ', 'Liquidaciones (est.)']],
+  niv: [['ZONA', 'Zonas de rebote'], ['HORA', 'Máx. y mín. 1 h'], ['DIA', 'Máx. y mín. de ayer'], ['SEM', 'Semana pasada'], ['POC', 'Más volumen (POC)'], ['LIQ', 'Liquidaciones (est.)'], ['OTE', 'Zonas OTE']],
 };
 /** Prendidas la primera vez: pocas, para que se vean las velas. */
-export const DE_ENTRADA = ['BOS', 'CHOCH', 'FVG', 'ZONA', 'HORA'];
+export const DE_ENTRADA = ['BOS', 'CHOCH', 'FVG', 'ZONA', 'HORA', 'OTE'];
+/** Lo elegido por la persona. Las OTE llegaron después: se prenden salvo que las haya apagado ('-OTE'), aunque ya tuviera algo guardado. */
+export const conOte = (niv) => (niv.includes('OTE') || niv.includes('-OTE') ? niv : [...niv, 'OTE']);
+/** Prende o apaga una opción de la lista. */
+export function alternar(niv, k) {
+  const si = !conOte(niv).includes(k);
+  const resto = conOte(niv).filter((x) => x !== k && x !== `-${k}`);
+  return si ? [...resto, k] : [...resto, ...(k === 'OTE' ? ['-OTE'] : [])];
+}
 
 const rango = (L, i) => (i ? Math.max(L[i].high, L[i - 1].close) - Math.min(L[i].low, L[i - 1].close) : L[i].high - L[i].low);
 /** Recorrido normal de una vela: promedio de las últimas n. */
@@ -161,8 +169,8 @@ export function queLeer(on, marco) {
   const x = new Set();
   if (on.includes('ZONA')) x.add(MARCO_ZONA[marco]);
   if (on.includes('HORA') || on.includes('LIQ')) x.add('1H');
-  if (on.includes('DIA') || on.includes('SEM')) x.add('1D');
-  if (on.includes('POC')) x.add('4H');
+  if (on.includes('DIA') || on.includes('SEM') || on.includes('OTE')) x.add('1D');
+  if (on.includes('POC') || on.includes('OTE')) x.add('4H');
   return [...x];
 }
 
@@ -190,11 +198,12 @@ export function armarNiveles({ on, marco, velas, interes, semanas }) {
     if (u && x.v - u.desde <= cerca) { u.nombres.push(x.nombre); u.suma += x.v; u.v = u.suma / u.nombres.length; }
     else juntos.push({ desde: x.v, suma: x.v, v: x.v, nombres: [x.nombre] });
   }
-  // Los tres más cercanos de cada lado: más líneas tapan las velas.
+  // Los dos más cercanos de cada lado: más líneas tapan las velas. Las liquidaciones van siempre, porque suelen quedar más lejos.
   const px = alguna.at(-1).close;
-  const abajo = juntos.filter((x) => x.v < px).slice(-3);
-  const arriba = juntos.filter((x) => x.v >= px).slice(0, 3);
-  return [...abajo, ...arriba].map(({ v, nombres }) => ({ v, nombres }));
+  const abajo = juntos.filter((x) => x.v < px);
+  const arriba = juntos.filter((x) => x.v >= px);
+  const van = new Set([...abajo.slice(-2), ...arriba.slice(0, 2)]);
+  return juntos.filter((x) => van.has(x) || x.nombres.some((n) => n.startsWith('Liq'))).map(({ v, nombres }) => ({ v, nombres }));
 }
 
 /** Los dos niveles más cercanos de cada lado, para contar qué sigue si el primero se rompe. */
@@ -208,39 +217,61 @@ const VERDE = '#4fd18b';
 const ROJO = '#ff7b7b';
 const CELESTE = '#8fc3ff';
 const VIOLETA = '#d58bff';
+const AGUA = '#7de0d0';
+/** Si la de 4 h y la de 1 día son casi la misma, va una sola con los dos nombres. */
+export function juntarOtes(Z) {
+  const [a, b] = Z;
+  if (!b || Math.max(Math.abs(a.alto - b.alto), Math.abs(a.bajo - b.bajo)) > (a.alto - a.bajo) * 0.15) return Z;
+  return [{ ...a, nombre: `${a.nombre} y ${b.nombre}` }];
+}
 const RUPTURAS = 4; // las últimas a la vista
-/** Dibuja todo debajo de las velas propias del usuario. Devuelve la función que llama grafico.js en cada cuadro. */
-export function crearCapa({ on, niveles, formato }) {
+const JUNTOS = 14; // píxeles: dos niveles más pegados que esto llevan un solo rótulo
+/**
+ * Dibuja todo debajo de los dibujos del usuario. Devuelve la función que llama grafico.js cuando cambia algo a la vista.
+ * Los textos no se dibujan acá: van a op como { p: prioridad, t, c, z: tamaño, en: [[x, y, ancla]] } y grafico.js pone los que entran sin tapar a otro.
+ * margen: desde dónde escribir a la izquierda, para no quedar bajo los agarres del stop y los TP.
+ */
+export function crearCapa({ on, niveles, otes = () => [] }) {
   let clave = '';
   let E = [];
   let B = [];
-  return ({ L, X, Y, w, h, r, rot }) => {
+  return ({ L, X, Y, w, h, r, op, margen }) => {
     const u = L.at(-1);
-    const nueva = `${L.length}:${L[0].timestamp}:${u.timestamp}:${u.high}:${u.low}`;
-    if (nueva !== clave) { clave = nueva; E = estructura(L).filter((e) => on.includes(e.tipo)); B = on.includes('FVG') ? brechas(L) : []; }
+    const nueva = `${L.length}:${L[0].timestamp}:${u.timestamp}:${u.high}:${u.low}:${u.close}`;
+    if (nueva !== clave) { clave = nueva; E = estructura(L).filter((e) => on.includes(e.tipo)); B = on.includes('FVG') ? brechasCerca(brechas(L), u.close) : []; }
     const adentro = (y) => y > 4 && y < h - 4;
     let g = '';
-    for (const b of brechasCerca(B, u.close)) {
+    for (const o of juntarOtes(otes())) {
+      const [y1, y2, x] = [Y(o.alto), Y(o.bajo), Math.max(0, X(o.desde))];
+      if (y2 < 0 || y1 > h || x >= w) continue;
+      const raya = (y) => `<line x1="${x}" y1="${y}" x2="${w}" y2="${y}" stroke="${AGUA}" stroke-width="1" stroke-opacity=".6"${o.estado === 'encurso' ? ' stroke-dasharray="5 4"' : ''}/>`;
+      g += `<rect data-n="OTE" x="${x}" y="${y1}" width="${w - x}" height="${Math.max(2, y2 - y1)}" fill="${AGUA}" fill-opacity=".1"/>${raya(y1)}${raya(y2)}`;
+      const medio = (Math.max(0, y1) + Math.min(h, y2)) / 2 + 4;
+      op.push({ p: 2, t: `OTE ${o.nombre}`, c: AGUA, z: 11, en: [...(y2 - y1 > 13 ? [[w - 6, medio, 'end'], [Math.max(margen, x + 6), medio]] : []), [w - 6, y1 - 4, 'end'], [w - 6, y2 + 12, 'end'], [Math.max(margen, x + 6), y1 - 4], [Math.max(margen, x + 6), y2 + 12], [x - 6, medio, 'end']] });
+    }
+    for (const b of B) {
       const [y1, y2, x] = [Y(b.alto), Y(b.bajo), Math.max(0, X(L[b.i].timestamp))];
       if (y2 < 0 || y1 > h || x >= w) continue;
       const c = b.s > 0 ? VERDE : ROJO;
-      g += `<rect data-n="FVG" x="${x}" y="${y1}" width="${w - x}" height="${Math.max(2, y2 - y1)}" fill="${c}" fill-opacity=".13"/>`;
-      if (y2 - y1 > 12 && adentro((y1 + y2) / 2)) g += `<text x="${x + 4}" y="${(y1 + y2) / 2 + 4}" fill="${c}" font-size="10">FVG</text>`;
+      g += `<rect data-n="FVG" x="${x}" y="${y1}" width="${w - x}" height="${Math.max(2, y2 - y1)}" fill="${c}" fill-opacity=".1"/>`;
+      if (y2 - y1 > 12 && adentro((y1 + y2) / 2)) op.push({ p: 5, t: 'FVG', c, z: 10, en: [[x + 4, (y1 + y2) / 2 + 4]] });
     }
     for (const e of E.filter((x) => x.b >= r.from && x.a <= r.to).slice(-RUPTURAS)) {
       const [y, a, b] = [Y(e.v), X(L[e.a].timestamp), X(L[e.b].timestamp)];
       if (!adentro(y)) continue;
       const c = e.s > 0 ? VERDE : ROJO;
-      g += `<line data-n="${e.tipo}" x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${c}" stroke-width="1.2"${e.tipo === 'BOS' ? ' stroke-dasharray="3 3"' : ''}/>`
-        + `<text x="${Math.max(16, (a + b) / 2)}" y="${y + (e.s > 0 ? -4 : 12)}" fill="${c}" font-size="10" text-anchor="middle">${e.tipo === 'BOS' ? 'BOS' : 'CHoCH'}</text>`;
+      g += `<line data-n="${e.tipo}" x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${c}" stroke-width="1.2"${e.tipo === 'BOS' ? ' stroke-dasharray="3 3"' : ''}/>`;
+      const x = Math.max(20, (a + b) / 2);
+      op.push({ p: 4, t: e.tipo === 'BOS' ? 'BOS' : 'CHoCH', c, z: 10, en: e.s > 0 ? [[x, y - 4, 'middle'], [x, y + 12, 'middle']] : [[x, y + 12, 'middle'], [x, y - 4, 'middle']] });
     }
-    for (const n of niveles()) {
-      const y = Y(n.v);
-      if (!adentro(y)) continue;
-      const c = n.nombres.every((x) => x.startsWith('Liq')) ? VIOLETA : CELESTE;
-      g += `<line data-n="nivel" x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${c}" stroke-width="1" stroke-opacity=".7" stroke-dasharray="1 4"/>`;
-      rot.push({ y, x: w - 8, n: `${n.nombres.slice(0, 2).join(' + ')}${n.nombres.length > 2 ? ' +' : ''} ${formato(n.v)}`, c, m: 'text-anchor="end" font-size="11"' });
+    const grupos = [];
+    for (const n of niveles().map((x) => ({ ...x, y: Y(x.v) })).filter((x) => adentro(x.y)).sort((a, b) => a.y - b.y)) {
+      const liq = n.nombres.every((x) => x.startsWith('Liq'));
+      g += `<line data-n="nivel" x1="0" y1="${n.y}" x2="${w}" y2="${n.y}" stroke="${liq ? VIOLETA : CELESTE}" stroke-width="1" stroke-opacity=".5" stroke-dasharray="1 5"/>`;
+      const u = grupos.at(-1);
+      if (u && n.y - u.y < JUNTOS) { u.nombres.push(...n.nombres); u.liq &&= liq; u.fin = n.y; } else grupos.push({ y: n.y, fin: n.y, nombres: [...n.nombres], liq });
     }
+    for (const n of grupos) op.push({ p: 3, t: `${n.nombres.slice(0, 2).join(' + ')}${n.nombres.length > 2 ? ' +' : ''}`, c: n.liq ? VIOLETA : CELESTE, z: 10, en: [[margen, n.y - 4], [margen, n.fin + 11], [margen + 80, n.y - 4], [margen + 80, n.fin + 11]] });
     return g;
   };
 }
