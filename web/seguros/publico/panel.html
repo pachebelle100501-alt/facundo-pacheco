@@ -32,10 +32,10 @@ function ficha(c){
   const a=crea('article'),t=crea('div',null,'arriba');t.append(crea('h2',c.nombre),crea('span',new Date(c.creada).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),'soft'));a.append(t);
   if(c.solicitud)a.append(crea('span','Quiere contratar','pide'));
   a.append(crea('p',c.tipo+(c.aporte?`: ${pesos(c.aporte)} por mes, ${c.anios} años, ${c.tasa}% sobre inflación`:'')));if(c.detalle)a.append(crea('p',c.detalle));
-  a.append(crea('p','+'+c.whatsapp+(c.email?'  '+c.email:''),'soft'));
+  a.append(crea('p',[c.whatsapp&&'+'+c.whatsapp,c.email].filter(Boolean).join('  '),'soft'));
   if(c.envio!=='manual')a.append(crea('p',{enviado:'La información ya le llegó por WhatsApp.',pendiente:'Enviando la información.',error:'No se pudo enviar la información automática. Escribile a mano.'}[c.envio],'soft'));
   if(c.solicitud){const s=c.solicitud,d=crea('dl');for(const [k,v] of [['DNI',s.dni],['Nacimiento',s.nacimiento.split('-').reverse().join('/')],['Mail',s.email],['Domicilio',s.domicilio],['Bien',s.bien],['Pago',s.pago]])if(v)d.append(crea('dt',k),crea('dd',v));a.append(d)}
-  const f=crea('div',null,'fila'),w=crea('a','Escribir por WhatsApp','btn');w.href=`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(mensaje(c))}`;w.target='_blank';w.rel='noopener';
+  const f=crea('div',null,'fila'),w=crea('a',c.whatsapp?'Escribir por WhatsApp':'Escribir por correo','btn');w.href=c.whatsapp?`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(mensaje(c))}`:`mailto:${encodeURIComponent(c.email)}?subject=Tu consulta de seguro&body=${encodeURIComponent(mensaje(c))}`;w.target='_blank';w.rel='noopener';
   const s=crea('select');s.setAttribute('aria-label','Estado de '+c.nombre);for(const k of ['nueva','contactada','contratada','descartada'])s.append(new Option(k[0].toUpperCase()+k.slice(1),k,false,k===c.estado));s.onchange=accion(()=>api('estado',{id:c.id,estado:s.value}));
   const b=crea('button','Borrar','lig');b.onclick=()=>{b.textContent='Confirmar borrado';b.onclick=accion(()=>api('borrar',{id:c.id}))};f.append(w,s,b);a.append(f);return a;
 }
