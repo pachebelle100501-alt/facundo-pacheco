@@ -406,6 +406,11 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     const seguidas = [...(cuenta?.posiciones || []).map((x) => linea(titulo(x), 'abierta')),
       ...G.esperando(cuenta?.ordenes || []).map(({ o, posSide }) => linea(`${o.symbol} ${posSide}`, venceDe(o) ? `espera hasta ${fecha(venceDe(o))}` : 'espera, sin vencimiento'))];
     const partes = [h('h2', {}, 'En seguimiento'), ...(seguidas.length ? seguidas : [p('Cuando abras una operación o dejes una entrada esperando, aparece acá sola.', 'suave')])];
+    if (cuenta?.posiciones.length) {
+      const { url, faltan } = G.enlaceSeguir(cuenta);
+      if (url) partes.push(h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Seguirlas también en la app de alertas')));
+      if (faltan.length) partes.push(p(`${faltan.join(', ')}: para seguirla allá necesita stop del lado de la pérdida y al menos un TP.`, 'suave'));
+    }
     if (!conAvisos) return [...partes, p('Con los avisos activados te llega al celular si se ejecuta el TP1, si el precio llega a tu entrada, si la entrada vence y si hay salida por giro.', 'suave'), boton('Activar avisos', cambiar(A.activar))];
     return [...partes, p('Avisos activados: TP1, llegada a la entrada, entrada vencida y salida por giro.', 'suave'),
       elegirAuto('be', 'Stop a break even cuando toca el TP1', 'Lo confirmo yo', 'Automático'),

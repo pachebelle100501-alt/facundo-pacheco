@@ -74,7 +74,52 @@ ${ESTILO}`],
 if (process.env.SIN_API !== '1') {
   appendFileSync('api/saltos.js', `\n${readFileSync(mio('saltos-memoria.js'), 'utf8')}`);
   // Operaciones de la terminal real (id «term:»): se siguen 30 días y el stop lo mueve la terminal, no esta regla.
-  cambiar('seguir-regla.js', [['    const dura=op.dura||DURA,{d,ent,tp}=op,', "    if(String(op.id).startsWith('term:'))op={...op,fijo:true,dura:MAXIMO};\n    const dura=op.dura||DURA,{d,ent,tp}=op,"]]);
+  // «mia:» es lo mismo para una operación propia seguida en la app. op.be: desde cuándo el stop está en la entrada, si lo marcó.
+  cambiar('seguir-regla.js', [
+    ['    const dura=op.dura||DURA,{d,ent,tp}=op,', "    if(/^(term|mia):/.test(op.id))op={...op,fijo:true,dura:MAXIMO};\n    const dura=op.dura||DURA,{d,ent,tp}=op,"],
+    ["      if(!recien&&pasado(o,st)){cerrar(corre?'corrio':hechos&&!op.fijo?'vuelta'", "      if(op.be&&t>=op.be&&(en-st)*d>0)st=en;\n      if(!recien&&pasado(o,st)){cerrar(corre?'corrio':st===en||hechos&&!op.fijo?'vuelta'"],
+    ["if(toca(v,st)){cerrar(corre?'corrio':hechos&&!op.fijo?'vuelta'", "if(toca(v,st)){cerrar(corre?'corrio':st===en||hechos&&!op.fijo?'vuelta'"],
+    ["vuelta:'volvió a tu entrada después del objetivo'", "vuelta:'volvió a tu entrada'"],
+    ['vuelta:`Después de cobrar un objetivo volvió a tu entrada, ${num(e.p)}.`', "vuelta:`${r.hechos?'Después de cobrar un objetivo v':'V'}olvió a tu entrada, ${num(e.p)}.`"],
+    ['${op.fijo?`El stop queda donde está, ${num(op.stop)}. `:', "${op.fijo?String(op.id).startsWith('term:')?`El stop queda donde está, ${num(op.stop)}. `:op.be?'':`Buen momento para pasar el stop a tu entrada, ${num(r.en)}, y asegurar lo ganado. ${op.id.startsWith('verde:')?`El plan que medí lo deja en ${num(op.stop)}. `:''}`:"],
+  ]);
+  copyFileSync(mio('seguir-consejo.js'), 'seguir-consejo.js');
+  cambiar('api/seguir.js', [
+    ["const R=require('../seguir-regla.js'),", "const R=require('../seguir-regla.js'),C=require('../seguir-consejo.js'),"],
+    ['seg:fin(x.seg)?x.seg:null,', 'seg:fin(x.seg)?x.seg:null,be:fin(x.be)?x.be:null,'],
+    ['module.exports=async function(req,res){', `// Velas de 1 h ya cerradas, con o sin salida por giro, para aconsejar en las que no son de Trading Latino.
+async function lecturas(op,now){
+  const mk='USDT-FUTURES',it=TL.periods[mk][1],rows=await get(\`v3/market/candles?symbol=\${op.s}USDT&category=\${mk}&interval=\${it}&limit=500\`);if(!rows)return null;
+  try{return TL.series(rows,it,now).candles.filter(x=>x.end>op.t-3*H&&x.end<=now).map(x=>({t:x.end,p:x.c,ema:x.ema10,giro:x.bias===-op.d&&(x.c-x.ema10)*op.d<0}))}catch(e){return null}}
+module.exports=async function(req,res){`],
+    ["const [v,g,n]=await Promise.all([", "const mira=op.src==='salto'&&!op.id.startsWith('term:'),[v,g,n,l]=await Promise.all(["],
+    ["op.src==='salto'?normal(op):0]);", "op.src==='salto'?normal(op):0,mira?lecturas(op,now):null]);"],
+    ['return {id,...r,sinGiro:g===null,avisos:r.ev.map(e=>R.mensaje(op,e,r))}}));', 'const {avisos,consejo}=C.mirar(op,r,v,l,now);\n    return {id,...r,sinGiro:g===null||(mira&&l===null),consejo,avisos:[...r.ev.map(e=>R.mensaje(op,e,r)),...avisos]}}));'],
+  ]);
+  // Lo que se toma con «Operar en Bitget» queda solo en seguimiento.
+  const NOTA = 'Al tocarlo queda en seguimiento en la app: te aviso si hay giro de salida, si conviene mantener y cuándo pasar a break even.';
+  cambiar('terminal-real.js', [
+    ['target="_blank" rel="noopener" data-real style=', 'target="_blank" rel="noopener" data-real data-seguir="${JSON.stringify(p).replace(/&/g,\'&amp;\').replace(/"/g,\'&quot;\').replace(/</g,\'&lt;\')}" style='],
+    ['Operar en Bitget (plata real)</a>`', `Operar en Bitget (plata real)</a><p style="margin:0 0 10px;font-size:14px">${NOTA}</p>\``],
+  ]);
+  appendFileSync('terminal-real.js', readFileSync(mio('seguir-solo.js'), 'utf8'));
+  cambiar('latino-ui.js', [['tp:[p.target],vence:p.expires}', 'tp:[p.target],vence:p.expires,t:p.at}']]);
+  cambiar('seguimiento.js', [
+    ['te:o.te??null,seg:o.seg});', 'te:o.te??null,seg:o.seg,be:o.be||null});'],
+    ["vuelta:['Salir: volvió a tu entrada después de un objetivo'", "vuelta:['Salir: volvió a tu entrada'"],
+    ['sinGiro:!!r.sinGiro};', 'sinGiro:!!r.sinGiro,consejo:r.consejo||null};'],
+    ["quitar:id=>{ops=ops.filter(o=>o.id!==id);guardar()},", "quitar:id=>{ops=ops.filter(o=>o.id!==id);guardar()},proteger:(id,t)=>{const o=ops.find(x=>x.id===id);if(o&&!o.fin){o.be=t;guardar()}},"],
+    ["o.src==='tl'?'Trading Latino':'Salto de volumen'}<br>", "o.src==='tl'?'Trading Latino':o.id.startsWith('mia:')?'Tu operación':'Salto de volumen'}<br>"],
+    ["`Entrada <b>${num(o.ent)}</b>`} · Stop", "`Entrada <b>${num(o.ent)}</b>`}${!o.fin&&r.consejo?`<br><b data-consejo style=\"color:var(--${{salir:'hot',be:'hot',mantener:'up'}[r.consejo.c]})\">${esc(r.consejo.txt)}</b><br>`:' · '}Stop"],
+    ["${r.hechos&&o.src==='salto'&&!o.fin&&!o.id.startsWith('verde:')?", "${o.be&&!o.fin&&est!=='corre'?' (en tu entrada)':r.hechos&&o.src==='salto'&&!o.fin&&!/^(verde|mia):/.test(o.id)?"],
+    ["${en!=null?'Corregir entrada':'Ya entré'}</button>", "${en!=null?'Corregir entrada':'Ya entré'}</button>${r.consejo&&!o.be&&(!r.hechos||/^(verde|mia):/.test(o.id)||o.src==='tl')&&r.res>0?`<button type=\"button\" data-sg=\"be\" data-id=\"${id}\">Ya pasé el stop a mi entrada</button>`:''}"],
+    ["if(a==='listo')S.listo(id);", "if(a==='listo')S.listo(id);if(a==='be'){S.proteger(id,Date.now());at=0;revisar()}"],
+    ['  window.Seguimiento=S;\n', `  // Lo que se guarda desde el botón de operar o desde la terminal de la app aparece acá sin recargar.
+  S.releer=()=>{S.leer();if(!box)return;alServidor();pinta(true);at=0;revisar()};
+  addEventListener('storage',e=>{if(e.key===S.LS)S.releer()});addEventListener('pageshow',e=>{if(e.persisted)S.releer()});
+  window.Seguimiento=S;\n`],
+    ['Te aviso cuándo salir y por qué.', 'Las que tomás con «Operar en Bitget» entran solas. Te aviso si hay giro de salida, si conviene mantener, cuándo pasar el stop a tu entrada y cuándo salir.'],
+  ]);
   // saltos.js se carga solo en la app: el módulo va adentro para no tocar index.html.
   cambiar('saltos.js', [
     ["try{const r=await fetch('./api/saltos');if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j.saltos))throw Error('formato');data=j;err=false;avisar();avisarCorto()}catch(e){err=true}",
@@ -177,6 +222,7 @@ if (process.env.SIN_API !== '1') {
   ]);
   cambiar('seguimiento.js', [['En 3 años medidos rindió igual', 'En 3 años medidos, con los objetivos anteriores, rindió igual']]);
 }
+cambiar('terminal.js', [['tp:p.tp,vence:Orden.vence(p)})', "tp:p.tp,vence:Orden.vence(p),t:p.t,...(p.tl&&{mk:p.marco==='1 día/4 h'?'SPOT':'USDT-FUTURES'})})"]]);
 cambiar('terminal.js', [
   ['Este plan rindió poco cuando lo medí: +1,2 %', 'Con los objetivos de ahora no hay medición. Con los anteriores rindió poco: +1,2 %'],
   ['Este plan de compra perdió 0,5 % promedio por operación en 3 años de prueba.', 'Con los objetivos de ahora no hay medición. Con los anteriores perdió 0,5 % promedio por operación en 3 años de prueba.'],
