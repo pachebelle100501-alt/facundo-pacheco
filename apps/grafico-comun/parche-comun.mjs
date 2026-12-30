@@ -39,7 +39,7 @@ export function aplicarComun(carpeta) {
     ['String(+(r*100).toFixed(1))', 'String(+(r*100).toFixed(2))'],
     // Líneas de una operación abierta: las que traen id se agarran y se deslizan. Al soltar decide quien usa el gráfico.
     ['function montar(cont,{num,dibujos,alCambiar,alElegir}){', 'function montar(cont,{num,dibujos,alCambiar,alElegir,alSoltarLinea}){'],
-    ["fijas=[],ult=''", "fijas=[],linea=null,ult=''"],
+    ["fijas=[],ult=''", "fijas=[],linea=null,capa=null,ult=''"],
     [`fijas.map(f=>{const y=Y(f.v);rot.push({y,x:b.width-8,n:f.n,c:f.c,m:'text-anchor="end"'});return lin(0,y,b.width,y,f.c,'stroke-dasharray="7 4"')}).join('')+dibujos().map(d=>forma(d,b.width,b.height)).join('');`,
      `fijas.map(f=>{const on=linea&&linea.id===f.id,v=on?linea.v:f.v,y=Y(v);rot.push({y,x:b.width-8,n:f.texto?f.texto(v):f.n,c:f.c,m:'text-anchor="end"',f:f.id});return lin(0,y,b.width,y,f.c,on?'':'stroke-dasharray="7 4"')}).join('')+dibujos().map(d=>forma(d,b.width,b.height)).join('')
         +fijas.map(f=>{if(!f.id)return '';const on=linea&&linea.id===f.id,y=Y(on?linea.v:f.v);return \`<g data-f="\${esc(f.id)}" class="as"><rect x="0" y="\${y-20}" width="52" height="40" fill="transparent"/><rect x="8" y="\${y-10}" width="30" height="20" rx="6" fill="\${on?f.c:c('bg')}" stroke="\${f.c}" stroke-width="2"/><path d="M17 \${y-3}h12M17 \${y+3}h12" stroke="\${on?c('bg'):f.c}" stroke-width="2"/></g>\`}).join('');`],
@@ -55,6 +55,11 @@ export function aplicarComun(carpeta) {
       try{if(vale&&a.movio&&a.v!==a.f.v)await alSoltarLinea?.(a.f,a.v)}finally{if(linea===a)linea=null}};
     svg.addEventListener('pointerup',e=>soltar(e,true));svg.addEventListener('pointercancel',e=>soltar(e,false));
     svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.as');if(!g||arr)return;e.preventDefault();if(g.dataset.f)return agarrar(e,g);`],
+  ]);
+  // Capa de niveles y Smart Money (niveles.js), detrás de los dibujos.
+  cambiar(`${carpeta}/grafico.js`, [
+    ['let h=marcas()+', "let h=(capa?capa({L,X,Y,w:b.width,h:b.height,r:ch.getVisibleRange(),rot}):'')+marcas()+"],
+    ['elegir:id=>{sel=id},', 'capa:f=>{capa=f},elegir:id=>{sel=id},'],
   ]);
   const mios = new URL('./publico/', import.meta.url);
   for (const archivo of readdirSync(mios)) if (archivo.endsWith('.js')) copyFileSync(new URL(archivo, mios), `${carpeta}/${archivo}`);

@@ -83,3 +83,61 @@ test('alertas del gráfico en la lista de la app', () => {
   assert.deepEqual(fusionar(r, 'SOLUSDT', []).al, S.al);
   assert.deepEqual([avisaCerrada('SOLUSDT', 'crypto'), avisaCerrada('1000PEPEUSDT', 'crypto'), avisaCerrada('NVDAUSDT', 'stock')], [true, false, false]);
 });
+
+// ---------- niveles.js
+const N = await traer('niveles.js');
+const V = (o, h, l, c, i = 0, volume = 1) => ({ timestamp: i * 36e5, open: o, high: h, low: l, close: c, volume });
+const camino = (P) => P.map((c, i) => { const o = P[i - 1] ?? c; return V(o, Math.max(o, c) + 0.1, Math.min(o, c) - 0.1, c, i); });
+const tramo = (...p) => p.slice(1).flatMap((b, i) => Array.from({ length: 10 }, (_, k) => p[i] + ((b - p[i]) * (k + 1)) / 10));
+
+test('estructura: BOS a favor, CHoCH al darse vuelta', () => {
+  const L = camino([100, ...tramo(100, 110, 104, 116, 108, 98, 103, 90, 90)]);
+  const E = N.estructura(L);
+  assert.deepEqual(E.map((e) => [e.tipo, e.s]), [['BOS', 1], ['CHOCH', -1], ['BOS', -1]]);
+  assert.ok(E.every((e) => (L[e.b].close - e.v) * e.s > 0 && e.b - e.a >= 5));
+});
+test('estructura: una mecha no rompe y no mira el futuro', () => {
+  const L = camino([100, ...tramo(100, 110, 104, 109, 105, 105)]);
+  L[28] = { ...L[28], high: 200 };
+  assert.equal(N.estructura(L).filter((e) => e.s > 0).length, 0);
+  const M = camino([100, ...tramo(100, 110, 104, 116, 108, 98, 103, 90, 90)]);
+  const todo = N.estructura(M);
+  for (let k = 20; k < M.length; k++) assert.deepEqual(N.estructura(M.slice(0, k)), todo.filter((e) => e.b < k - 1));
+});
+test('Fair Value Gap: aparece, se achica y se llena', () => {
+  const base = [V(10, 11, 9, 10), V(10, 11, 9, 10, 1), V(10, 15, 10, 15, 2), V(15, 16, 13, 15, 3)];
+  const fin = V(15, 16, 14, 15, 9);
+  assert.deepEqual(N.brechas([...base, fin]), [{ s: 1, bajo: 11, alto: 13, i: 2 }]);
+  assert.equal(N.brechas([...base, V(15, 15, 12, 14, 4), fin])[0].alto, 12);
+  assert.equal(N.brechas([...base, V(15, 15, 10.5, 14, 4), fin]).length, 0);
+  assert.equal(N.brechas(base).length, 0); // la vela en curso todavía no lo confirma
+});
+test('zonas: donde giró varias veces, de los dos lados', () => {
+  const L = camino([100, ...tramo(100, 110, 100, 110, 100, 110, 100, 105)]);
+  const z = N.zonas(L);
+  assert.deepEqual(z.map((x) => [Math.round(x.v), x.toques]), [[110, 3], [100, 3]]);
+});
+test('POC: donde hubo más volumen', () => {
+  const L = Array.from({ length: 60 }, (_, i) => V(100 + (i % 10), 101 + (i % 10), 100 + (i % 10), 101 + (i % 10), i, i % 10 === 4 ? 50 : 1));
+  assert.ok(Math.abs(N.poc([...L, L[0]]) - 104.5) < 0.6);
+  assert.equal(N.poc(L.slice(0, 5)), null);
+});
+test('liquidaciones: longs abajo, shorts arriba, y se borran al tocarse', () => {
+  const L = Array.from({ length: 40 }, (_, i) => V(1000, 1001, 999, i % 2 ? 1000.5 : 999.5, i));
+  const interes = L.map((v, i) => ({ timestamp: String(v.timestamp + 36e5), openInterest: String(100 + i) }));
+  const q = N.liquidaciones(L, interes);
+  assert.ok(q.abajo < 1000 && q.arriba > 1000);
+  L[39] = V(1000, 1001, 850, 1000, 39);
+  assert.equal(N.liquidaciones(L, interes).abajo, null);
+  assert.equal(N.liquidaciones(L, []), null);
+});
+test('niveles: junta los que coinciden y dice qué sigue', () => {
+  const H = Array.from({ length: 30 }, (_, i) => V(100, 100.5, 99.5, 100, i));
+  const D = [V(100, 100.52, 90, 100), V(100, 101, 99, 100, 24)];
+  const n = N.armarNiveles({ on: ['HORA', 'DIA'], marco: '1H', velas: { '1H': H, '1D': D }, interes: null, semanas: (x) => x });
+  assert.deepEqual(n.map((x) => x.nombres), [['Mín. ayer'], ['Mín. 1 h'], ['Máx. 1 h', 'Máx. ayer']]);
+  assert.deepEqual(N.porLado(n, 100).abajo.map((x) => x.v), [99.5, 90]);
+  assert.deepEqual(N.armarNiveles({ on: [], marco: '1H', velas: {}, interes: null, semanas: (x) => x }), []);
+  assert.deepEqual(N.queLeer(['LIQ', 'HORA', 'ZONA'], '1H'), ['4H', '1H']);
+  assert.deepEqual(N.queLeer(['BOS'], '1H'), []);
+});
