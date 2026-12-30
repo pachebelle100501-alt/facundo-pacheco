@@ -98,6 +98,10 @@ dl{display:grid}dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax
 .cerrar{position:absolute;right:12px;top:12px;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-content:center}.cerrar:hover{background:var(--mint)}
 .o{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14.5px}.o::before,.o::after{content:"";flex:1;height:1px;background:var(--line)}
 #det{display:grid;gap:12px}#det h4{margin:0;font-size:19px}#det ol{padding-left:1.3em}#detN div{grid-template-columns:minmax(0,1fr) auto;padding:9px 0}#detN dd{font-weight:700;text-align:right}
+.centro{text-align:center}.marcas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}.marcas div{display:grid;gap:8px;place-content:center;text-align:center;min-height:150px;padding:24px 12px;border:2px solid var(--line);border-radius:24px}.marcas b{font-size:clamp(28px,5vw,56px);line-height:1.05;letter-spacing:-.035em;color:var(--deep2)}.marcas span{color:var(--soft);font-size:15px}
+.combos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}.combos article{display:grid;gap:14px;padding:clamp(22px,3vw,36px);border-radius:24px;background:var(--deep);color:#fff}.combos h3{font-size:30px;color:var(--oro)}.combos p{display:grid;margin:0}.combos p span{font-size:14px;color:#b9d8cd}.combos p b{font-size:21px}
+.otra{max-width:360px}.otra select{background:#fff;color:var(--ink);border-color:#8fa9a1}.tabla{overflow-x:auto}#tabla{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}#tabla th,#tabla td{padding:14px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word}#tabla thead th{font-size:19px}#tabla .mia{color:var(--deep2)}
+@media(max-width:620px){.marcas,.combos{grid-template-columns:minmax(0,1fr)}#tabla{font-size:12.5px}#tabla th,#tabla td{padding:10px 3px}#tabla thead th{font-size:13px}#tabla thead td{width:22%}}
 .trampa{position:absolute;left:-9999px}#google{min-height:44px}
 footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 #fijo{position:fixed;inset:auto 0 0;z-index:15;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 var(--line);display:none;transform:translateY(110%);transition:transform .3s;visibility:hidden}#fijo.ver{transform:none;visibility:visible}#fijo .btn{width:100%}
@@ -115,11 +119,15 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 </style></head><body>
 <header id="cab"><div class="w"><a class="marca" href="#inicio"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21a12 12 0 0 1 24 0Z" fill="#ffc83d"/><path d="M2 24.5h26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 16a7 7 0 0 1 5-4.500" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none"/></svg><span data-c="nombre"></span></a>
 <button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M3 7h18M3 17h18"/></svg></button>
-<nav id="nav" aria-label="Secciones"><a href="#retiro">Retiro</a><a href="#autos">Autos</a><a href="#vida">Vida</a><a href="#otros">Hogar y otros</a><a href="#preguntas">Preguntas</a><a class="btn" href="#consulta">Consultar</a></nav></div></header>
+<nav id="nav" aria-label="Secciones"><a href="#plan-preferencial">Plan auto + retiro</a><a href="#comparar">Comparar</a><a href="#retiro">Retiro</a><a href="#autos">Autos</a><a href="#vida">Vida</a><a href="#otros">Hogar y otros</a><a href="#preguntas">Preguntas</a><a class="btn" href="#consulta">Consultar</a></nav></div></header>
 <main>
 <section class="hero" id="inicio"><div class="w"><div class="stack"><h1>Lo que más cuidás, bien cubierto</h1><p class="lead">Seguros de retiro, auto, vida y hogar. Empezá a armar tu retiro desde $50.000 por mes.</p><div class="fila"><a class="btn" href="#simulador">Simular mi retiro</a><a class="btn b" href="#consulta">Hacer una consulta</a></div></div>
 <div class="mundo" id="mundo"><img class="cartel" src="escena.webp" alt="Un pequeño mundo bajo una cúpula de vidrio, con una casa, un auto, una familia y una pareja mayor en un banco"><canvas id="c3d" aria-hidden="true"></canvas></div></div>
 <div class="rubros"><div class="w" id="rubros"></div></div></section>
+
+<section id="companias" style="padding-block:clamp(44px,6vw,72px) 0"><div class="w"><h2 class="centro">Trabajamos con</h2><div class="marcas" id="marcas"></div></div></section>
+
+<section id="plan-preferencial" style="padding-bottom:0"><div class="w"><div class="stack"><h2>Plan preferencial: tu auto y tu retiro, juntos</h2><p class="lead">Elegís una combinación y te cotizamos las dos cosas de una sola vez. Cada seguro tiene su propia póliza, y también podés contratarlos por separado.</p></div><div class="combos" id="combos"></div><p class="note" style="margin-top:16px">El precio del auto depende del vehículo y de la zona. Los beneficios del plan conjunto se confirman en la cotización.</p></div></section>
 
 <section id="simulador"><div class="w"><div class="stack"><h2>Mirá crecer tu retiro</h2><p class="lead">Mové las dos perillas. Cada columna es un año de ahorro.</p></div>
 <div class="sim"><div class="ctl">
@@ -137,6 +145,8 @@ footer{padding-block:48px 100px}footer a{text-underline-offset:3px}
 <div><details><summary>Formas de cobrar una renta</summary><div><dl><div><dt>Vitalicia</dt><dd>Un ingreso mensual mientras vivas.</dd></div><div><dt>Garantizada</dt><dd>Si fallecés antes de 5, 10 o 15 años, tu beneficiario cobra hasta completar ese plazo.</dd></div><div><dt>Extensible</dt><dd>Después de tu fallecimiento, otra persona sigue cobrando una parte o el total.</dd></div><div><dt>Temporaria</dt><dd>Se cobra durante un período fijo, hasta agotar el fondo.</dd></div></dl><p class="note">Las opciones y los plazos cambian según la compañía.</p></div></details>
 <details><summary>Qué revisar antes de firmar</summary><div><ul class="vi"><li>Qué parte de la cuota se invierte y cuánto va a gastos y coberturas.</li><li>Qué quita se aplica si retirás antes. Suele bajar con la antigüedad.</li><li>Qué parte del rendimiento te transfiere el plan.</li><li>Qué impuestos paga la ganancia en un rescate anticipado.</li></ul></div></details>
 <details><summary>Dónde se invierte la plata</summary><div><p>Cartera de Federación Patronal Seguros de Retiro, noviembre de 2026.</p><dl id="inst"></dl></div></details></div></div></div></section>
+
+<section id="comparar" style="padding-top:0"><div class="w stack"><h2>Compará antes de elegir</h2><p class="lead">Seguros de retiro: lo que cada compañía publica. Elegí con cuál querés comparar.</p><label class="campo otra" for="otra">Otra compañía<select id="otra"></select></label><div class="tabla"><table id="tabla"></table></div><p class="note" id="fuentes" style="max-width:90ch"></p></div></section>
 
 <section class="osc"><div class="w g2"><div class="stack"><h2>Fede empezó con $10.000 por mes</h2><p class="lead">Arrancó en septiembre de 2021 con Federación Patronal Seguros de Retiro y actualizó su aporte cada seis meses por inflación. Hoy aporta $149.527.</p><p class="note">Ejemplo publicado por la aseguradora con datos reales del período, a noviembre de 2026. Son pesos nominales, sin descontar la inflación.</p></div>
 <div class="duo" id="duo"><div><span>Aportó en total</span><b data-n="3827511">$3.827.511</b><i style="--c:#7fc4b0;--v:52.4%"></i></div><div><span>Tiene en su cuenta</span><b data-n="7298734" style="color:var(--oro)">$7.298.734</b><i style="--c:var(--oro);--v:100%"></i></div></div></div>
@@ -201,6 +211,17 @@ const CONFIG = {
     ["Riesgos del trabajo (ART)","Obligatorio para quien tiene empleados, también en casas particulares.",'<path d="M6 30h32M9 30v-3a13 13 0 0 1 26 0v3"/><path class="r" d="M18 15V9h8v6"/><path d="M6 30v5h32v-5"/>']
   ]
 };
+CONFIG.marcas=[['Federación Patronal','Seguros y Seguros de Retiro'],['SMG LIFE','Swiss Medical Seguros']];
+// combos: nombre, cobertura de auto, aporte de retiro por mes
+CONFIG.combos=[['Inicio','Terceros completo',50000],['Protegido','Todo riesgo con franquicia',100000]];
+// comparador: solo datos publicados por cada compañía. Las dos primeras son las nuestras.
+CONFIG.comparar={fecha:'30 de diciembre de 2026',filas:['Moneda','Aporte mínimo publicado','Tasa mínima publicada','Para destacar'],companias:[
+  {n:'Federación Patronal',d:['Pesos','Consultar','Consultar','Publica su cartera e informes']},
+  {n:'SMG LIFE',d:['Pesos y dólares','Consultar','4% en pesos, 2% en dólares','Rescates o préstamos sobre tu cuenta']},
+  {n:'San Cristóbal',d:['Pesos y dólares','No figura','No figura','Anuncia 100% de los aportes garantizados'],u:'https://www.sancristobalretiro.com.ar/seguros-de-retiro/plan-inversor-gold/'},
+  {n:'La Segunda',d:['Pesos y dólares','No figura','No figura','Cuatro tipos de renta'],u:'https://www.lasegunda.com.ar/seguro-retiro/rentista'},
+  {n:'Prevención Retiro',d:['Pesos y dólares','$60.000 o US$100','No figura','Describe su rentabilidad como moderada'],u:'https://www.prevencionretiro.com.ar/ProductosIndividual'}
+]};
 // ====== FIN ======
 </script>
 <script>
@@ -222,6 +243,17 @@ const rub=[['retiro','Retiro','Un ahorro propio a futuro','#retiro'],['auto','Au
 $('rubros').innerHTML=rub.map(r=>`<button type="button" id="rub-${r[0]}" data-k="${r[0]}" data-h="${r[3]}" aria-pressed="false"><b>${r[1]}</b><span>${r[2]}</span></button>`).join('');
 $('rubros').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.getAttribute('aria-pressed')==='true'||!E.mundo){document.querySelector(b.dataset.h).scrollIntoView();return}
  for(const x of $('rubros').children){x.setAttribute('aria-pressed',x===b);x.querySelector('span').textContent=x===b?'Tocá de nuevo para ver más':rub.find(r=>r[0]===x.dataset.k)[2]}E.mundo.foco(b.dataset.k);if(scrollY>200)$('inicio').scrollIntoView()};
+// marcas, comparador y plan preferencial
+$('marcas').innerHTML=CONFIG.marcas.map(([m,d])=>`<div><b>${m}</b><span>${d}</span></div>`).join('');
+const comp=CONFIG.comparar,otras=comp.companias.slice(2);
+$('otra').innerHTML=otras.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+function tabla(){const cs=[...comp.companias.slice(0,2),otras[+$('otra').value]];
+  $('tabla').innerHTML=`<thead><tr><td></td>${cs.map((c,i)=>`<th scope="col" class="${i<2?'mia':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${comp.filas.map((f,k)=>`<tr><th scope="row">${f}</th>${cs.map(c=>`<td>${c.d[k]}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const u=cs[2].u;$('fuentes').innerHTML=`Datos consultados el ${comp.fecha}: folleto e informe de nuestras compañías y <a href="${u}" target="_blank" rel="noopener">sitio de ${cs[2].n}</a>. "No figura" quiere decir que no está en esa página, no que no exista. Las condiciones pueden cambiar: valen las de cada póliza.`}
+$('otra').onchange=tabla;tabla();
+$('combos').innerHTML=CONFIG.combos.map(([n,a,r],i)=>`<article><h3>${n}</h3><p><span>Auto</span><b>${a}</b></p><p><span>Retiro</span><b>${pesos(r)} por mes</b></p><button class="btn" type="button" data-i="${i}">Quiero este plan</button></article>`).join('');
+$('combos').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const [n,a,r]=CONFIG.combos[i];
+  $('tipo-1').checked=true;arma();$('detalle').value=`Plan preferencial ${n}: auto ${a.toLowerCase()} + retiro ${pesos(r)} por mes.`;abre(false)};
 // simulador
 let visto=0,anim=0;
 function sim(){
@@ -269,7 +301,7 @@ const lista=fetch('api/config').then(r=>{if(!r.ok||!/json/.test(r.headers.get('c
 function paso(k){for(const i of [1,2,3])$('p'+i).hidden=i!==k;$('altaT').textContent=T[k]();$('alta').scrollTop=0;$('altaT').focus()}
 async function abre(contratar,deSim){
   directo=contratar;simu=deSim||tipo()==='Retiro'?{aporte:+$('aporte').value,anios:+$('anios').value,tasa:+document.querySelector('[name=esc]:checked').value}:null;
-  $('altaR').textContent=simu?`Retiro: ${pesos(simu.aporte)} por mes durante ${simu.anios} años.`:`Seguro: ${tipo().toLowerCase()}.`;
+  $('altaR').textContent=simu?`Retiro: ${pesos(simu.aporte)} por mes durante ${simu.anios} años.`:/^Plan preferencial/.test($('detalle').value)?$('detalle').value:`Seguro: ${tipo().toLowerCase()}.`;
   $('b1').textContent=contratar?'Continuar':simu?'Ver mi plan':'Enviar consulta';token='';$('alta').showModal();paso(1);
   await lista;$('demo').hidden=!!conf;google();
 }
