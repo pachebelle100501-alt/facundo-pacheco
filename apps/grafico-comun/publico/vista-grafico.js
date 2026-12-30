@@ -52,7 +52,7 @@ export function leerNivel(texto) {
  * plan(): la operación en curso { posSide, entrada, stop, objetivos } o null.
  * alLado(d): se tocó Long o Short. alArrastrar(d): se movió la operación en el gráfico. Los dos reciben los precios como texto.
  * guardarPlan() y ponerPlan(foto): para deshacer y borrar; la foto es de quien usa el gráfico y null borra la operación.
- * lineas(symbol): [{ v, n, c }]. Con id se puede deslizar: al soltarla llama a alMoverLinea(linea, precio como texto). ent: contra qué mostrar el %.
+ * lineas(symbol): [{ v, n, c }]. Con id se puede deslizar: al soltarla llama a alMoverLinea(linea, precio como texto). ent: contra qué mostrar el %. plata(v): cuánto se gana o se pierde ahí.
  * dibujos y ajustes: { leer, guardar }. alAlertas(symbol, lista): cambió alguna alerta. masDeAlerta(symbol, d): algo más para mostrar en su editor.
  */
 export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alPrecio, alContrato, alElegir, avisar, alAlertas = () => {}, masDeAlerta = () => null, alMoverLinea = () => {},
@@ -238,7 +238,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     const x = plan();
     const sueltas = !x || dibujoPlan().length ? [] : [{ v: x.entrada, n: 'Entrada', c: '#eef3ef' }, { v: x.stop, n: 'Stop', c: '#ff7b7b' }].filter((l) => l.v);
     vista.grafico.fijas([...lineas(vista.symbol), ...sueltas].map((l) => ({ ...l, n: `${l.n} ${formato(l.v)}`,
-      ...(l.id && { texto: (v) => `${l.n} ${formato(v)} ${porciento(v / l.ent - 1)}` }) })));
+      ...(l.id && { texto: (v) => `${l.n} ${formato(v)}${l.ent ? ` ${porciento(v / l.ent - 1)}` : ''}${l.plata ? ` · ${l.plata(v)}` : ''}` }) })));
   }
 
   // ---------- Alertas

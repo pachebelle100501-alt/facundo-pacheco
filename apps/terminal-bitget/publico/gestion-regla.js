@@ -96,6 +96,50 @@ export function armarCambios({ x, estrategias, plan, valores, contrato, holdMode
   return cambios;
 }
 
+// ---------- Cuánto se gana o se pierde ----------
+
+const enPlata = (x, precio, qty) => (Number(precio) - Number(x.avgPrice)) * lados[x.posSide].signo * qty;
+/** Cuánto cierra cada TP que falta poner. Son partes iguales de lo que no tiene TP propio: es aproximado hasta que se pongan. */
+function pendienteCadaUno(x, estrategias, plan) {
+  const libre = Number(x.total) - tpsDe(x, estrategias).reduce((a, t) => a + Number(t.qty || 0), 0);
+  return Math.max(0, libre) / (pendientesDe(plan).length + 1);
+}
+/** Resultado de una línea ('tp:<orderId>', 'pl:<i>' o 'stop') si se ejecuta en ese precio: { qty, usdt, aprox }. Sin comisiones. */
+export function resultadoEn({ x, estrategias, plan }, id, precio) {
+  const { signo } = lados[x.posSide];
+  const total = Number(x.total);
+  if (id === 'stop') return { qty: total, usdt: enPlata(x, precio, total), aprox: false };
+  const cada = pendienteCadaUno(x, estrategias, plan);
+  if (id.startsWith('pl:')) return { qty: cada, usdt: enPlata(x, precio, cada), aprox: true };
+  const puestos = tpsDe(x, estrategias);
+  const este = puestos.find((t) => `tp:${t.id}` === id);
+  if (!este) return null;
+  // El que cierra todo se queda con lo que no cerraron antes los más cercanos.
+  const antes = (v) => (precio - v) * signo > 0;
+  const espera = este.qty ? [] : pendientesDe(plan).filter((t) => antes(t.precio));
+  const qty = este.qty ? Number(este.qty) : Math.max(0, total - espera.length * cada
+    - puestos.filter((t) => t !== este && t.qty && antes(t.precio)).reduce((a, t) => a + Number(t.qty), 0));
+  return { qty, usdt: enPlata(x, precio, qty), aprox: espera.length > 0 };
+}
+/** Cómo quedan los TP y el stop después de esos cambios: { tps: [{ id, nombre, precio, qty, usdt, aprox }], todos, stop }. */
+export function comoQueda({ x, estrategias, plan, cambios }) {
+  let lista = estrategias;
+  let despues = plan;
+  cambios.forEach(({ camino, datos, plan: nuevo }, i) => {
+    if (nuevo) despues = nuevo;
+    else if (camino === MODIFICAR) lista = lista.map((e) => (e.orderId === datos.orderId ? { ...e, ...datos } : e));
+    else if (camino === QUITAR) lista = lista.filter((e) => e.orderId !== datos.orderId);
+    else if (camino === PONER) lista = [...lista, { ...datos, posSide: x.posSide, orderId: `nuevo${i}` }];
+  });
+  const caso = { x, estrategias: lista, plan: despues };
+  const tps = [...tpsDe(x, lista).map((t) => [`tp:${t.id}`, t.precio]), ...pendientesDe(despues).map((t) => [`pl:${t.i}`, t.precio])]
+    .sort((a, b) => (a[1] - b[1]) * lados[x.posSide].signo)
+    .map(([id, precio], i) => ({ id, nombre: `TP${i + 1}`, precio, ...resultadoEn(caso, id, precio) }));
+  const stop = stopsDe(x, lista)[0];
+  return { tps, todos: { usdt: tps.reduce((a, t) => a + t.usdt, 0), aprox: tps.some((t) => t.aprox) },
+    stop: stop ? { precio: Number(stop.stopLoss), ...resultadoEn(caso, 'stop', Number(stop.stopLoss)) } : null };
+}
+
 /** Cantidad para un % de la posición, redondeada hacia abajo como exige el contrato. */
 export function parteDe(x, porcentaje, contrato) {
   if (!(porcentaje > 0 && porcentaje <= 100)) throw new Error('La parte va de 1 a 100 %');
@@ -173,6 +217,21 @@ export function paraAvisos(registro, { posiciones, estrategias }) {
   }).slice(0, 12);
 }
 
+// ---------- Orden de las posiciones ----------
+
+/** Resultado sobre el margen puesto, en %. null si Bitget no dice el apalancamiento. */
+export function roiDe(x) {
+  const margen = (Number(x.total) * Number(x.avgPrice)) / Number(x.leverage);
+  return margen > 0 && Number.isFinite(margen) ? (Number(x.unrealisedPnl) / margen) * 100 : null;
+}
+const MEDIDAS = { tam: (x) => Number(x.total) * Number(x.markPrice), pnl: (x) => Number(x.unrealisedPnl), roi: (x) => roiDe(x) ?? -Infinity };
+/** De mayor a menor. por: 'tam', 'pnl' o 'roi'. ver: 'todas', 'gana' o 'pierde'. */
+export function ordenarPosiciones(posiciones, { por = 'tam', ver = 'todas' } = {}) {
+  const medida = MEDIDAS[por] || MEDIDAS.tam;
+  const pasa = { gana: (x) => Number(x.unrealisedPnl) > 0, pierde: (x) => Number(x.unrealisedPnl) < 0 }[ver] || (() => true);
+  return posiciones.filter(pasa).map((x) => [medida(x) || 0, x]).sort((a, b) => (a[0] === b[0] ? 0 : b[0] - a[0])).map(([, x]) => x);
+}
+
 // ---------- Entradas que esperan ----------
 
 const DIA = 864e5;
@@ -208,3 +267,34 @@ export function monedasDe({ posiciones, ordenes }) {
   const todas = [...posiciones, ...esperando(ordenes).map(({ o, posSide }) => ({ symbol: o.symbol, posSide }))].filter((x) => /^[A-Z0-9]{1,20}USDT$/.test(x.symbol));
   return [...new Map(todas.map((x) => [claveDe(x), { sym: x.symbol.slice(0, -4), pos: lados[x.posSide].signo }])).values()];
 }
+
+/** Los TP de una orden que espera, del más cercano al más lejano: los del plan, o el que lleva la orden. */
+export const objetivosDe = (o, plan) => (plan ? plan.objetivos.map(Number) : Number(o.takeProfit) > 0 ? [Number(o.takeProfit)] : []);
+
+/**
+ * Cambios sobre una orden que espera. apertura: lo que da armarApertura con los valores nuevos, que ya revisa todo como si fuera una orden nueva.
+ * Devuelve { textos, datos, objetivos }. datos: null si en Bitget no cambia nada (solo cambian TP que esperan en el celular).
+ * Precio, cantidad y stop viajan siempre: Bitget pide alguno de los dos primeros y la pasarela no deja modificar una orden sin stop.
+ */
+export function armarEdicion({ o, plan, objetivos, apertura }) {
+  const { orden, partes } = apertura;
+  if (partes.length < objetivos.length) throw new Error(`Con esa cantidad entran ${partes.length} TP, no ${objetivos.length}. Subí la cantidad o dejá alguno vacío`);
+  if (Number(orden.qty) <= Number(o.cumExecQty || 0)) throw new Error(`Ya entraron ${o.cumExecQty}: la cantidad tiene que ser mayor`);
+  if (Number(o.takeProfit) > 0 && !orden.takeProfit) throw new Error('El último TP va con la orden: lo podés mover, pero no sacar');
+  const datos = { category: CATEGORIA, symbol: o.symbol, orderId: o.orderId, price: orden.price, qty: orden.qty, stopLoss: orden.stopLoss, slOrderType: 'market' };
+  const textos = [];
+  const cambio = (nombre, antes, ahora) => {
+    if (Number(antes) === Number(ahora)) return false;
+    textos.push(Number(antes) > 0 ? `${nombre}: de ${enPalabras(antes)} a ${enPalabras(ahora)}` : `${nombre}: ${enPalabras(ahora)}`);
+    return true;
+  };
+  let enBitget = [['Entrada', o.price, orden.price], ['Cantidad', o.qty, orden.qty], ['Stop', o.stopLoss, orden.stopLoss]].map((x) => cambio(...x)).some(Boolean);
+  if (orden.takeProfit && Number(orden.takeProfit) !== Number(o.takeProfit)) { Object.assign(datos, { takeProfit: orden.takeProfit, tpOrderType: 'market' }); enBitget = true; }
+  const antes = objetivosDe(o, plan);
+  const nuevos = partes.map((x) => x.precio);
+  nuevos.forEach((v, i) => cambio(`TP${i + 1}`, antes[i], v));
+  if (nuevos.length < antes.length) textos.push(`Quedan ${nuevos.length} TP en vez de ${antes.length}`);
+  return { textos, datos: enBitget ? datos : null, objetivos: nuevos };
+}
+/** true si Bitget ya muestra la orden con esos valores. */
+export const yaCambio = (o, datos) => ['price', 'qty', 'stopLoss', 'takeProfit'].every((k) => !datos[k] || Number(o[k]) === Number(datos[k]));

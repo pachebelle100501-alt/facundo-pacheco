@@ -142,3 +142,83 @@ test('aviso de la entrada: con su vencimiento y sin tamaños', () => {
 test('monedas para el giro: abiertas y en espera, sin repetir', () => {
   assert.deepEqual(G.monedasDe({ posiciones: [largo], ordenes: [O(), O({ symbol: 'ETHUSDT', side: 'sell', posSide: 'short' })] }), [{ sym: 'BTC', pos: 1 }, { sym: 'ETH', pos: -1 }]);
 });
+
+test('cuánto se gana con cada TP y cuánto se pierde con el stop', () => {
+  const x = { ...largo, avgPrice: '60000' };
+  const en = (id, v, mas = {}) => G.resultadoEn({ x, estrategias: base, plan: null, ...mas }, id, v);
+  const cerca = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} no es ${b}`);
+  cerca(en('tp:A', 62000).usdt, 200);
+  cerca(en('tp:S', 66000).usdt, 600); // cierra lo que dejan los otros dos
+  cerca(en('tp:S', 63000).usdt, 600); // antes que el TP2: se lleva 0,2
+  cerca(en('stop', 58000).usdt, -600);
+  cerca(en('stop', 60500).usdt, 150); // stop en ganancia
+  assert.equal(en('tp:no', 1), null);
+  const s = { ...x, posSide: 'short' };
+  const deS = base.map((e) => ({ ...e, posSide: 'short', ...(e.takeProfit && { takeProfit: String(120000 - e.takeProfit) }), ...(e.stopLoss && { stopLoss: '62000' }) }));
+  cerca(G.resultadoEn({ x: s, estrategias: deS, plan: null }, 'tp:A', 58000).usdt, 200);
+  cerca(G.resultadoEn({ x: s, estrategias: deS, plan: null }, 'stop', 62000).usdt, -600);
+  // Dos TP sin poner: tercios, y avisa que es aproximado.
+  const plan = { objetivos: [62000, 64000, 66000], puestos: [], fallas: {} };
+  const solo = { estrategias: [base[0]], plan };
+  cerca(en('pl:0', 62000, solo).usdt, 200);
+  cerca(en('tp:S', 66000, solo).usdt, 600);
+  assert.ok(en('pl:0', 62000, solo).aprox && en('tp:S', 66000, solo).aprox && !en('stop', 58000, solo).aprox);
+});
+
+test('cómo queda la operación después de los cambios', () => {
+  const x = { ...largo, avgPrice: '60000' };
+  const ver = (valores) => G.comoQueda({ x, estrategias: base, plan: null, cambios: cambios(valores) });
+  const uno = ver({ 'tp:A': '63000', stop: '59000' });
+  assert.deepEqual(uno.tps.map((t) => [t.nombre, t.id, Math.round(t.usdt)]), [['TP1', 'tp:A', 300], ['TP2', 'tp:B', 400], ['TP3', 'tp:S', 600]]);
+  assert.equal(Math.round(uno.todos.usdt), 1300);
+  assert.equal(Math.round(uno.stop.usdt), -300);
+  assert.equal(Math.round(ver({ 'tp:A': '' }).todos.usdt), 400 + 1200);
+  assert.equal(Math.round(ver({ nuevo: '61500', parte: '10' }).todos.usdt), 45 + 200 + 400 + 420);
+});
+
+test('posiciones de mayor a menor por tamaño, PNL o ROI, y filtradas', () => {
+  const P = (symbol, total, avgPrice, markPrice, leverage, unrealisedPnl) => ({ symbol, total, avgPrice, markPrice, leverage, unrealisedPnl });
+  const lista = [P('A', '1', '100', '110', '2', '10'), P('B', '10', '100', '99', '5', '-10'), P('C', '2', '50', '52', '20', '4'), P('D', '1', '1', '1', '', '0')];
+  const ver = (x) => G.ordenarPosiciones(lista, x).map((y) => y.symbol).join('');
+  assert.equal(ver({ por: 'tam' }), 'BACD');
+  assert.equal(ver({ por: 'pnl' }), 'ACDB');
+  assert.equal(ver({ por: 'roi' }), 'CABD'); // sin apalancamiento va al final
+  assert.equal(ver({ por: 'pnl', ver: 'gana' }), 'AC');
+  assert.equal(ver({ ver: 'pierde' }), 'B');
+  assert.equal(ver({ por: 'otra' }), 'BACD');
+  assert.equal(G.roiDe(lista[0]), 20);
+});
+
+test('editar una orden que espera: solo lo que cambia, siempre con el stop', () => {
+  const o = { orderId: '7', symbol: 'BTCUSDT', side: 'buy', posSide: 'long', price: '60000', qty: '0.3', stopLoss: '58000', takeProfit: '66000', clientOid: 'c' };
+  const plan = { clientOid: 'c', objetivos: [62000, 64000, 66000] };
+  const armar = (orden, tps, mas = {}) => G.armarEdicion({ o, plan, objetivos: tps, ...mas, apertura: { orden: { price: '60000.0', qty: '0.300', stopLoss: '58000.0', takeProfit: '66000.0', ...orden }, partes: tps.map((precio) => ({ precio })) } });
+  assert.deepEqual(armar({}, plan.objetivos), { textos: [], datos: null, objetivos: plan.objetivos });
+  assert.deepEqual(armar({ price: '59000.0' }, plan.objetivos).datos, { category: 'USDT-FUTURES', symbol: 'BTCUSDT', orderId: '7', price: '59000.0', qty: '0.300', stopLoss: '58000.0', slOrderType: 'market' });
+  const uno = armar({}, [62500, 64000, 66000]);
+  assert.equal(uno.datos, null); // el TP1 espera en el celular
+  assert.equal(uno.textos.length, 1);
+  assert.equal(armar({ takeProfit: '67000.0' }, [62000, 64000, 67000]).datos.takeProfit, '67000.0');
+  assert.match(armar({}, [66000]).textos.join(), /Quedan 1 TP/);
+  assert.throws(() => armar({ takeProfit: null }, []), /no sacar/);
+  assert.throws(() => armar({}, plan.objetivos, { o: { ...o, cumExecQty: '0.3' } }), /Ya entraron/);
+  assert.throws(() => G.armarEdicion({ o, plan, objetivos: [1, 2], apertura: { orden: {}, partes: [{ precio: 1 }] } }), /entran 1 TP/);
+  assert.ok(G.yaCambio({ ...o, price: '59000' }, { price: '59000.0', stopLoss: '58000.0' }) && !G.yaCambio(o, { price: '59000.0' }));
+});
+
+test('editar con las cuentas reales de una orden nueva', { skip: !process.env.PUBLICO }, async () => {
+  const L = await import(pathToFileURL(join(dir, 'logica.js')));
+  copyFileSync(join(process.env.PUBLICO, 'parciales.js'), join(dir, 'parciales.js'));
+  const { repartir, crearPlan } = await import(pathToFileURL(join(dir, 'parciales.js')));
+  const c = { ...contrato, symbol: 'BTCUSDT', status: 'online', maxLeverage: '100', takerFeeRate: '0.0006', maxOrderQty: '100' };
+  const o = { orderId: '7', symbol: 'BTCUSDT', side: 'buy', posSide: 'long', price: '60000', qty: '0.3', stopLoss: '58000', takeProfit: '66000', clientOid: 'c' };
+  const abrir = (precio, cantidad, objetivos, stop = 58000) => L.armarApertura({ contrato: c, precioActual: 61000, posSide: 'long', tipo: 'limit', precio, stop, objetivos, repartir, tramos: [{ maxTierValue: '1000000', leverage: '100', mmr: '0.004' }],
+    patrimonio: 10000, usdt: cantidad * precio, apalancamiento: 1, holdMode: 'hedge_mode', clientOid: 'x' });
+  const tps = [62000, 64000, 66000];
+  // La cantidad no se pierde al pasar por USDT.
+  for (const [v, q] of [[60000, 0.3], [59123.4, 0.287], [57999.9, 0.001], [333.3, 7.777]]) assert.equal(Number(abrir(v, q, [], v * 0.97).orden.qty), q);
+  const plan = crearPlan({ orden: o, partes: abrir(60000, 0.3, tps).partes, posSide: 'long', contrato: c, demo: true, ahora: 1 });
+  assert.equal(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(60000, 0.3, tps) }).textos.length, 0);
+  assert.deepEqual(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(59500, 0.2, tps) }).textos, ['Entrada: de 60.000 a 59.500', 'Cantidad: de 0,3 a 0,2']);
+  assert.throws(() => abrir(57000, 0.3, tps), /stop/);
+});
