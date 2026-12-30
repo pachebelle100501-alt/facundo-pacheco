@@ -6,7 +6,13 @@ El gráfico, los dibujos, las alertas y el buscador son los de [`../grafico-comu
 
 - `publico/riesgo.js`: MMR de la cuenta = `mmr / effEquity` de `/api/v3/account/assets`.
 - `api/moneda.js` (ficha) y `api/puestos.js` (top 250 para el buscador): CoinGecko y, si falla, CoinPaprika. `COINGECKO_DEMO_KEY` es opcional. La app de alertas también las usa.
-- `pruebas/`: `node --test pruebas/logica.test.mjs`.
+- `publico/gestion.js` (pantalla) y `gestion-regla.js` (cuentas, sin red): cerrar 25 %, 50 % o todo, cambiar TP y stop, y break even.
+- `publico/avisos-tp.js`: suscribe el celular al mismo servidor de avisos que la app de alertas. Manda moneda, entrada, stop y TP; nunca tamaño, plata ni claves.
+- `publico/sw.js`: recibe el aviso «objetivo 1». Por defecto muestra «Tocá para pasar el stop a break even» (abre `/#be=BTCUSDT`). En automático comprueba en Bitget que el TP1 se haya ejecutado, mueve el stop, vuelve a leer y avisa cómo salió.
+- `publico/permiso.js`: el permiso del modo automático. Queda solo en IndexedDB del celular, con llaves que no se pueden extraer. Se borra al apagarlo o al borrar la clave.
+- `pruebas/`: `node --test pruebas/*.test.mjs`. `gestion.test.mjs` usa un doble de `logica.js`; con `PUBLICO=/ruta/publico` corre con el real (así corre al publicar).
+
+`vercel.json` necesita `https://alertas-cripto.pachebelle100501.workers.dev` en `connect-src`.
 
 ## Publicar
 Base: archivos `src/` del deploy `dpl_UWLenc2djfoZ58t1oUGhTRexSsMx`, citados por su SHA-1 (el `uid`). Encima van los dos archivos de `api/`, `package.json` y `vercel.json`. El `npm run build` baja `apps/` de GitHub en un commit fijo y corre `parche.mjs`. Si un texto no coincide, la publicación se corta.

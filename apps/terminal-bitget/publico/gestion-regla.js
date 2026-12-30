@@ -1,0 +1,174 @@
+// Cambios sobre una operación abierta: TP, stop, cierre por partes y break even. Sin red ni pantalla, para poder probarlo todo.
+// Lo usan la pantalla (gestion.js) y el aviso con la app cerrada (sw.js).
+import { aMultiplo, armarCierre, armarStop, CATEGORIA, conModo, lados, leerNumero } from './logica.js';
+
+const MODIFICAR = '/api/v3/trade/modify-strategy-order';
+const PONER = '/api/v3/trade/place-strategy-order';
+const QUITAR = '/api/v3/trade/cancel-strategy-order';
+const igual = (a, b) => Math.abs(Number(a) / Number(b) - 1) < 1e-6;
+export const claveDe = (x) => `${x.symbol}|${x.posSide}`;
+const deLaPosicion = (x, estrategias) => estrategias.filter((e) => e.symbol === x.symbol && (!e.posSide || !lados[e.posSide] || e.posSide === x.posSide) && (!e.type || e.type === 'tpsl'));
+
+/** Los TP puestos en Bitget, del más cercano al más lejano. qty null: cierra todo lo que quede. */
+export function tpsDe(x, estrategias) {
+  return deLaPosicion(x, estrategias).filter((e) => Number(e.takeProfit) > 0)
+    .map((e) => ({ id: e.orderId, precio: Number(e.takeProfit), qty: Number(e.qty) > 0 && Number(e.qty) < Number(x.total) ? String(e.qty) : null, e }))
+    .sort((a, b) => (a.precio - b.precio) * lados[x.posSide].signo);
+}
+export const stopsDe = (x, estrategias) => deLaPosicion(x, estrategias).filter((e) => Number(e.stopLoss) > 0);
+
+/** TP de un plan que todavía no están en Bitget: [{i, precio, falla}]. El último viaja con la orden, no va acá. */
+export const pendientesDe = (plan) => (plan ? plan.objetivos.slice(0, -1).flatMap((precio, i) => (plan.puestos.includes(i) ? [] : [{ i, precio: Number(precio), falla: plan.fallas[i] }])) : []);
+
+/** Lo que se manda para cambiar un TP o un stop. Lleva siempre los dos precios, para no perder el que no cambia. */
+export function cuerpoModificar(x, e, { takeProfit, stopLoss }) {
+  const nuevo = { orderId: e.orderId, qty: Number(e.qty) > 0 ? String(e.qty) : String(x.total) };
+  for (const [lado, precio, corto, cambio] of [['takeProfit', e.takeProfit, 'tp', takeProfit], ['stopLoss', e.stopLoss, 'sl', stopLoss]]) {
+    if (!cambio && !(Number(precio) > 0)) continue;
+    nuevo[lado] = String(cambio || precio);
+    const limite = !cambio && e[`${corto}OrderType`] === 'limit' && Number(e[`${corto}LimitPrice`]) > 0;
+    nuevo[`${corto}OrderType`] = limite ? 'limit' : 'market';
+    if (limite) nuevo[`${corto}LimitPrice`] = String(e[`${corto}LimitPrice`]);
+    if (/^(market|mark)$/.test(e[`${corto}TriggerBy`])) nuevo[`${corto}TriggerBy`] = e[`${corto}TriggerBy`];
+  }
+  return nuevo;
+}
+
+const enPalabras = (n) => Number(n).toLocaleString('es-AR', { maximumSignificantDigits: 7 });
+
+/**
+ * Compara lo escrito con lo que hay y devuelve los pedidos, en orden: [{texto, camino, datos}] o {texto, plan} si el TP espera en el celular.
+ * valores: 'tp:<orderId>', 'pl:<i>', 'stop', 'nuevo' y 'parte' (% de la posición).
+ */
+export function armarCambios({ x, estrategias, plan, valores, contrato, holdMode, nuevoId }) {
+  const { signo, cerrar } = lados[x.posSide];
+  const marca = Number(x.markPrice);
+  const alPrecio = (escrito, nombre) => {
+    const v = aMultiplo(leerNumero(escrito, nombre), contrato.priceMultiplier);
+    if ((Number(v) - marca) * signo <= 0) throw new Error(`${nombre}: tiene que quedar ${signo > 0 ? 'arriba' : 'abajo'} del precio actual (${enPalabras(marca)})`);
+    return v;
+  };
+  const cambios = [];
+  const modificar = new Map(); // orderId → { e, takeProfit, stopLoss, textos }
+  const anotar = (e, cual, precio, texto) => { const m = modificar.get(e.orderId) || { e, textos: [] }; m[cual] = precio; m.textos.push(texto); modificar.set(e.orderId, m); };
+
+  const stops = stopsDe(x, estrategias);
+  const actual = stops.find((e) => !(Number(e.qty) > 0 && Number(e.qty) < Number(x.total))) || stops[0];
+  const escrito = String(valores.stop ?? '').trim();
+  if (!escrito && actual) throw new Error('El stop no puede quedar vacío: te dejaría sin protección');
+  if (escrito && !(actual && Number(escrito.replace(',', '.')) === Number(actual.stopLoss))) {
+    const orden = armarStop(x, contrato, leerNumero(escrito, 'Stop'), holdMode, nuevoId());
+    if (actual) anotar(actual, 'stopLoss', orden.stopLoss, `Stop: de ${enPalabras(actual.stopLoss)} a ${enPalabras(orden.stopLoss)}`);
+    else cambios.push({ texto: `Stop nuevo en ${enPalabras(orden.stopLoss)}`, camino: PONER, datos: orden });
+  }
+
+  const quitar = [];
+  tpsDe(x, estrategias).forEach((t, n) => {
+    const v = String(valores[`tp:${t.id}`] ?? t.precio).trim();
+    const nombre = `TP${n + 1}`;
+    if (!v) {
+      if (Number(t.e.stopLoss) > 0) throw new Error(`${nombre} va junto con el stop: lo podés mover, pero no sacar`);
+      quitar.push({ texto: `Sacar ${nombre} (${enPalabras(t.precio)})`, camino: QUITAR, datos: { orderId: t.id } });
+    } else if (Number(v.replace(',', '.')) !== t.precio) {
+      const nuevo = alPrecio(v, nombre);
+      anotar(t.e, 'takeProfit', nuevo, `${nombre}: de ${enPalabras(t.precio)} a ${enPalabras(nuevo)}`);
+    }
+  });
+  for (const m of modificar.values()) cambios.push({ texto: m.textos.join('. '), camino: MODIFICAR, datos: cuerpoModificar(x, m.e, m) });
+  cambios.push(...quitar);
+
+  const espera = pendientesDe(plan).filter((t) => String(valores[`pl:${t.i}`] ?? t.precio).trim() !== String(t.precio));
+  if (espera.length) {
+    const objetivos = [...plan.objetivos];
+    for (const t of espera) objetivos[t.i] = Number(alPrecio(valores[`pl:${t.i}`], `TP${t.i + 1}`));
+    if (objetivos.some((o, i) => i && (o - objetivos[i - 1]) * signo <= 0)) throw new Error('Los TP van del más cercano al más lejano');
+    cambios.push({ texto: espera.map((t) => `TP${t.i + 1} (todavía sin poner): de ${enPalabras(t.precio)} a ${enPalabras(objetivos[t.i])}`).join('. '), plan: { ...plan, objetivos } });
+  }
+
+  if (String(valores.nuevo ?? '').trim()) {
+    const takeProfit = alPrecio(valores.nuevo, 'TP nuevo');
+    const { qty, todo } = parteDe(x, leerNumero(valores.parte, 'Qué parte cierra'), contrato);
+    if (qty * Math.min(Number(takeProfit), marca) < Number(contrato.minOrderAmount || 0)) throw new Error(`TP nuevo: esa parte no llega al mínimo de Bitget (${enPalabras(contrato.minOrderAmount)} USDT)`);
+    cambios.push({ texto: `TP nuevo en ${enPalabras(takeProfit)}: cierra ${todo ? 'todo' : qty}`, camino: PONER, datos: {
+      category: CATEGORIA, symbol: x.symbol, type: 'tpsl', tpslMode: 'partial', side: cerrar, ...conModo(x.posSide, holdMode),
+      qty, reduceOnly: 'yes', marginMode: x.marginMode || 'crossed', takeProfit, tpOrderType: 'market', clientOid: nuevoId() } });
+  }
+  return cambios;
+}
+
+/** Cantidad para un % de la posición, redondeada hacia abajo como exige el contrato. */
+export function parteDe(x, porcentaje, contrato) {
+  if (!(porcentaje > 0 && porcentaje <= 100)) throw new Error('La parte va de 1 a 100 %');
+  if (porcentaje === 100) return { qty: String(x.total), todo: true };
+  const qty = aMultiplo((Number(x.total) * porcentaje) / 100, contrato.quantityMultiplier);
+  if (!(Number(qty) > 0) || Number(qty) < Number(contrato.minOrderQty || 0)) throw new Error(`El ${enPalabras(porcentaje)} % no llega al mínimo de Bitget en ${x.symbol} (${contrato.minOrderQty}). Elegí una parte más grande`);
+  return { qty, todo: false };
+}
+export const armarCierreParcial = (x, porcentaje, contrato, holdMode, id) => ({ ...armarCierre(x, holdMode, id), qty: parteDe(x, porcentaje, contrato).qty });
+
+// ---------- Break even ----------
+
+/** La entrada, redondeada a favor: el stop nunca queda del lado de la pérdida. */
+export function precioBe(x, contrato) {
+  const paso = Number(contrato.priceMultiplier);
+  const n = Number(x.avgPrice) / paso;
+  const pasos = x.posSide === 'long' ? Math.ceil(n - 1e-6) : Math.floor(n + 1e-6);
+  return (pasos * paso).toFixed((String(contrato.priceMultiplier).split('.')[1] || '').length);
+}
+
+/** true si todo stop de la posición ya está en la entrada o mejor. */
+export function protegida(x, estrategias) {
+  const { signo } = lados[x.posSide];
+  const stops = stopsDe(x, estrategias);
+  return stops.length > 0 && stops.every((e) => (Number(e.stopLoss) / Number(x.avgPrice) - 1) * signo > -1e-4);
+}
+
+/** Pedidos para llevar el stop a la entrada. Cambia el que hay; no lo saca nunca. */
+export function armarBe({ x, estrategias, contrato, holdMode, nuevoId }) {
+  const { signo } = lados[x.posSide];
+  const precio = precioBe(x, contrato);
+  if ((Number(x.markPrice) - Number(precio)) * signo <= 0) throw new Error('El precio ya volvió a tu entrada: un stop ahí cerraría ya mismo');
+  const stops = stopsDe(x, estrategias);
+  if (!stops.length) return [{ camino: PONER, datos: armarStop(x, contrato, Number(precio), holdMode, nuevoId()) }];
+  return stops.filter((e) => (Number(e.stopLoss) - Number(precio)) * signo < 0).map((e) => ({ camino: MODIFICAR, datos: cuerpoModificar(x, e, { stopLoss: precio }) }));
+}
+
+/**
+ * Sigue cada posición para saber cuándo se ejecutó el TP1: ya no está en Bitget y la posición quedó más chica.
+ * Si el TP1 cambió pero el tamaño es el mismo, fue una edición y se empieza de nuevo.
+ * registro: { 'BTCUSDT|long': { avg, total, tp1, tp2, desde, estado } }, estado: 'uno' (sin parciales), 'esperando', 'tocado' o 'hecho'.
+ */
+export function avanzarBe(registro, { posiciones, estrategias, planes = [], ahora }) {
+  const nuevo = {};
+  for (const x of posiciones) {
+    const k = claveDe(x);
+    const ant = registro[k];
+    const total = Number(x.total);
+    const plan = planes.find((q) => q.symbol === x.symbol && q.posSide === x.posSide);
+    const puestos = tpsDe(x, estrategias);
+    const niveles = [...puestos.map((t) => t.precio), ...pendientesDe(plan).filter((t) => !t.falla).map((t) => t.precio)].sort((a, b) => (a - b) * lados[x.posSide].signo);
+    const hayParciales = niveles.length > 1 || (puestos.length === 1 && puestos[0].qty !== null);
+    const desdeCero = () => ({ avg: x.avgPrice, total, tp1: hayParciales ? niveles[0] : null, tp2: niveles[1] ?? null, desde: ahora, estado: hayParciales ? 'esperando' : 'uno' });
+    if (!ant || !igual(ant.avg, x.avgPrice) || total > ant.total * (1 + 1e-9)) nuevo[k] = desdeCero();
+    else if (ant.estado === 'tocado' || ant.estado === 'hecho') nuevo[k] = { ...ant, total, estado: ant.estado === 'hecho' || protegida(x, estrategias) ? 'hecho' : 'tocado' };
+    else if (ant.estado === 'esperando' && !niveles.some((v) => igual(v, ant.tp1)) && total < ant.total * (1 - 1e-9)) nuevo[k] = { ...ant, total, estado: protegida(x, estrategias) ? 'hecho' : 'tocado', tocado: ahora };
+    else if (ant.estado === 'esperando' && niveles.length && igual(niveles[0], ant.tp1)) nuevo[k] = { ...ant, total, tp2: niveles[1] ?? null };
+    else nuevo[k] = desdeCero();
+  }
+  return nuevo;
+}
+
+/** Lo que mira el servidor de avisos: solo la moneda, la entrada, el stop y los TP. Sin tamaño, sin plata y sin claves. */
+export function paraAvisos(registro, { posiciones, estrategias }) {
+  return posiciones.flatMap((x) => {
+    const r = registro[claveDe(x)];
+    if (r?.estado !== 'esperando' || !x.symbol.endsWith('USDT')) return [];
+    const { signo } = lados[x.posSide];
+    const en = Number(x.avgPrice);
+    const stop = Number(stopsDe(x, estrategias)[0]?.stopLoss) || en * (1 - signo * 0.5);
+    if ((en - stop) * signo <= 0 || (r.tp1 - en) * signo <= 0) return [];
+    const lejos = signo > 0 ? r.tp1 * 10 : r.tp1 / 10;
+    return [{ id: `term:${x.symbol.slice(0, -4)}:${x.posSide}:${r.desde.toString(36)}`, s: x.symbol.slice(0, -4), src: 'salto', mk: 'USDT-FUTURES', d: signo,
+      ent: en, stop, tp: [r.tp1, r.tp2 && (r.tp2 - r.tp1) * signo > 0 ? r.tp2 : lejos], t: r.desde, exp: r.desde + 30 * 864e5, en, te: r.desde, seg: r.desde }];
+  }).slice(0, 12);
+}

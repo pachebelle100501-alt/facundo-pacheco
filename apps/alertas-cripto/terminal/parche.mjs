@@ -1,9 +1,10 @@
 // Pone en la app de alertas el mismo gráfico que usa la terminal. Corre al publicar, antes de build.mjs, sobre los archivos ya publicados.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../../grafico-comun/parche-comun.mjs';
 
 aplicarComun('.');
-copyFileSync(new URL('./puente.js', import.meta.url), 'puente.js');
+const mio = (n) => new URL(`./${n}`, import.meta.url);
+for (const n of ['puente.js', 'senales-ya.js', 'historial.js']) copyFileSync(mio(n), n);
 
 /** Cambia un tramo entero, desde un texto hasta antes de otro. Los dos tienen que aparecer una sola vez. */
 function tramo(archivo, desde, hasta, nuevo) {
@@ -66,4 +67,86 @@ ${ESTILO}`],
   ['<li><b>Dibujos:</b> quedan guardados por moneda en este celular.</li></ul>', `<li><b>Editar:</b> tocá un dibujo y abajo cambiás precios, color y, en Fibonacci, los niveles (por ejemplo 0,88).</li>
 <li><b>Alerta:</b> arrastrá el punto amarillo hasta el precio. Suena una vez.</li>
 <li><b>Dibujos:</b> quedan guardados por moneda en este celular.</li></ul>`],
+]);
+
+
+// ---- Señales al instante, tiempo que queda e historial
+if (process.env.SIN_API !== '1') {
+  appendFileSync('api/saltos.js', `\n${readFileSync(mio('saltos-memoria.js'), 'utf8')}`);
+  // Operaciones de la terminal real (id «term:»): se siguen 30 días y el stop lo mueve la terminal, no esta regla.
+  cambiar('seguir-regla.js', [['    const dura=op.dura||DURA,{d,ent,tp}=op,', "    if(String(op.id).startsWith('term:'))op={...op,fijo:true,dura:MAXIMO};\n    const dura=op.dura||DURA,{d,ent,tp}=op,"]]);
+  // saltos.js se carga solo en la app: el módulo va adentro para no tocar index.html.
+  cambiar('saltos.js', [
+    ["try{const r=await fetch('./api/saltos');if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j.saltos))throw Error('formato');data=j;err=false;avisar();avisarCorto()}catch(e){err=true}",
+      'try{if(!await SenalesYa.pedir(j=>{data=j;err=false;avisar();avisarCorto();paint()}))throw 0;err=false}catch(e){err=true}'],
+  ]);
+  writeFileSync('saltos.js', `${readFileSync(mio('senales-ya.js'), 'utf8')}\n${readFileSync('saltos.js', 'utf8')}`);
+  // El aviso de una señal abre esa señal, no el Radar entero.
+  cambiar('sw.js', [["target=u.href}catch(x){}", `target=u.href;
+  const s=/^(?:Salto de volumen en |Compra en verde: |Extra, short en )([A-Z0-9]{1,20})$/.exec(e.notification.title||'');if(s)target=new URL('./terminal.html#aviso-'+s[1],self.location).href}catch(x){}`]]);
+}
+
+tramo('terminal.js', '    // En la app: el gráfico abre ya, sin esperar al radar', '  // En la app: revisa las monedas de Mis monedas', `    // En la app: abre ya con lo último guardado y se actualiza solo cuando llega la lectura nueva.
+    datos={verdes:[],contra:[],planes:[],at:0};vivo=true;buscando=true;pinta();latino();
+    const h=()=>location.hash.slice(1),llega=()=>{if(!h()||h()==='senales')senales();else if(h()==='historial')historial();else if(/^aviso-/.test(h())||(/^(verde|salto|short)-/.test(h())&&(!act||clave(act)!==h())))pinta()};
+    const bien=await SenalesYa.pedir(j=>{datos=j;leyendo=false;error='';llega()});
+    buscando=leyendo=false;if(!bien)error=datos.at?'No pude actualizar ahora: esto es lo último que leí.':'No pude leer las señales de volumen. Volvé a abrir la terminal en un minuto.';llega();
+  }
+  // Con la terminal a la vista se vuelve a leer cada 2 minutos y al volver desde otra app.
+  async function repasar(){if(M||document.hidden||buscando||Date.now()-repaso<6e4)return;repaso=Date.now();buscando=true;try{await SenalesYa.pedir(j=>{if(j.at<=datos.at)return;datos=j;error='';const h=location.hash.slice(1);if(!h||h==='senales')senales();else if(h==='historial')historial();else if(/^aviso-/.test(h))pinta()})}finally{buscando=false}}
+`);
+cambiar('terminal.js', [
+  ["fichas={},error='',leyendo=true;", "fichas={},error='',leyendo=true,buscando=false,repaso=Date.now(),latinas2=null,viejas='';"],
+  ['if(p)out.push(p)}}catch(e){}}}));', "if(p){out.push(p);latinas=[...out];const h=location.hash.slice(1);if(!h||h==='senales')senales();else if(h===clave(p)&&!act)ticket(h)}}}catch(e){}}}));"],
+  ["if(!h||h==='senales')senales();else if(h.startsWith('latino-'))ticket(h);\n  }", `if(!h||h==='senales')senales();else if(h.startsWith('latino-')&&(!act||clave(act)!==h))ticket(h);
+  }
+  // Cuánto queda para entrar en una señal.
+  const dura=ms=>{const m=Math.ceil(ms/6e4);return m>=1440?Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h':m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'};
+  const queda=v=>v>ahora()?\`Te quedan \${dura(v-ahora())} para entrar\`:'Ya pasó el tiempo para entrar';
+  const plazo=p=>{const v=Orden.vence(p);return v>0&&v<Infinity&&estado(p)[1]==='up'?\`<span class="queda" data-vence="\${v}">\${queda(v)}</span>\`:''};
+  setInterval(()=>{for(const e of V.querySelectorAll('[data-vence]'))e.textContent=queda(+e.dataset.vence)},1e4);
+  // Lo que abre el aviso del celular: la señal más nueva de esa moneda.
+  function aviso(s){
+    const L=todas().filter(p=>p.s===s&&!p.mio).sort((a,b)=>(estado(b)[1]==='up')-(estado(a)[1]==='up')||b.t-a.t),p=L.find(p=>estado(p)[1]==='up');
+    if(p||(!buscando&&!leyendo&&L[0]&&viva(L[0])))return location.replace('#'+clave(p||L[0]));
+    V.innerHTML=buscando||leyendo?\`<h2>\${esc(s)}</h2><p>Buscando la señal…</p>\`:\`<h2>\${esc(s)}</h2><p>Esa señal ya no está vigente. Mirala en el <a href="#historial">Historial</a> o abrí <a href="#senales">las de ahora</a>.</p>\`;
+  }
+  // Historial: lo guardado en este celular sale al toque; el servidor y Trading Latino se suman cuando llegan.
+  function historial(){
+    const f=cfg.get().filtro||'todas',L=[...SenalesYa.historial(),...(latinas2||[])].filter(p=>f==='todas'||(f==='latino')===!!p.tl).sort((a,b)=>b.t-a.t),k=Historial.cuenta(L),ver=L.slice(0,cfg.get().cuantas||40);
+    const abiertos=[...V.querySelectorAll('.hist[open]')].map(x=>x.dataset.k),dia=t=>new Date(t).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    V.innerHTML=\`<h2>Historial de señales</h2>\${chipsFiltro(f)}<p class="n">\${k.n?\`\${k.n} terminadas: \${k.bien} en ganancia, resultado promedio \${pc(k.prom)} sin apalancamiento.\`:''} \${viejas}</p>\`
+      +(ver.map(p=>{const t=Orden.tipo(p),[n,c]=Historial.estado(p,t,ahora()),q=clave(p);return \`<details class="hist" data-k="\${esc(q)}"\${abiertos.includes(q)?' open':''}><summary><b>\${esc(p.s)}</b> <span class="\${c}">\${esc(n)}</span>\${p.res!=null?\` <span class="\${p.res>0?'up':'dn'}">\${pc(p.res)}</span>\`:''}<br><span class="n">\${esc(nombre(p))}, \${dia(p.t)}</span></summary>
+        <p class="n">Entrada \${num(p.en??p.ent)} · Stop \${num(p.stop)} · \${p.tp.map((v,i)=>\`TP\${i+1} \${num(v)}\${p.tps>i?' ✓':''}\`).join(' · ')}</p><div class="bt"><button data-a="ver-hist" data-k="\${esc(q)}">Ver en el gráfico</button></div></details>\`}).join('')||'<p>Todavía no hay señales guardadas.</p>')
+      +(L.length>ver.length?'<div class="bt" style="margin-top:12px"><button data-a="mas-hist">Ver más</button></div>':'');
+  }
+  let pedido=false;
+  async function abreHistorial(){
+    cfg.set({...cfg.get(),cuantas:40});historial();if(pedido||M)return;pedido=true;viejas='Sumando las de los últimos días…';historial();
+    const sigue=()=>{if(location.hash==='#historial')historial()};
+    const [a,b]=await Promise.all([SenalesYa.traerViejas(sigue),Historial.traerLatino().then(L=>{latinas2=L;sigue();return true}).catch(()=>false)]);
+    pedido=a&&b;viejas=a&&b?'':\`No pude sumar \${!a&&!b?'las de otros días':a?'las de Trading Latino':'las de volumen de otros días'} ahora.\`;sigue();
+  }`],
+  ['  function senales(){\n', "  const chipsFiltro=f=>`<div class=\"chips\" role=\"group\" aria-label=\"Qué señales ver\">${[['todas','Todas'],['volumen','Volumen'],['latino','Trading Latino']].map(([k,n])=>`<button data-a=\"filtro\" data-f=\"${k}\" aria-pressed=\"${f===k}\">${n}</button>`).join('')}</div>`;\n  function senales(){\n"],
+  ["sort((a,b)=>(estado(a)[1]==='mut')-(estado(b)[1]==='mut'));", "sort((a,b)=>(estado(a)[1]==='mut')-(estado(b)[1]==='mut')||b.t-a.t);"],
+]);
+cambiar('terminal.js', [
+  ["leyendo?'Leyendo las señales de tu radar, puede tardar 30 segundos…':error||`Las de tu radar, leídas a las ${hora(datos.at)}.`", "leyendo?'Leyendo las señales de tu radar, la primera vez puede tardar 30 segundos…':error||`Las de tu radar, leídas a las ${hora(datos.at)}.${buscando?' Buscando nuevas…':''}`"],
+  ['<span class="n">Entrada ${num(p.ent)}</span></button>', '<span class="n">Entrada ${num(p.ent)}</span>${plazo(p)}</button>'],
+  ["if(!datos||(k.startsWith('latino-')?latinoLeido==null:leyendo&&!k.startsWith('propia-')))return", "if(!p&&(!datos||(k.startsWith('latino-')?latinoLeido==null:(leyendo||buscando)&&!k.startsWith('propia-'))))return"],
+  ["if(!p)return V.innerHTML='<h2>Esa señal ya no está</h2><p>Volvé a <a href=\"#senales\">Señales</a> y elegí otra.</p>';", "if(!p)return V.innerHTML='<h2>Esa señal ya no está</h2><p>Volvé a <a href=\"#senales\">Señales</a> y elegí otra, o buscala en el <a href=\"#historial\">Historial</a>.</p>';"],
+  ["V.innerHTML='<p>Leyendo las reglas de Bitget para esta moneda…</p>';", "V.innerHTML=`<h2>${esc(p.s)} · ${esc(nombre(p))}</h2>${plazo(p)}<p>Leyendo el precio en Bitget…</p>`;"],
+  ["'Volver al gráfico':'Ver en el gráfico'}</a></p><div id=\"r1\">", "'Volver al gráfico':'Ver en el gráfico'}</a></p>${plazo(p)}<div id=\"r1\">"],
+  ["if(h==='ordenes')ordenes();", "if(!/^(verde|salto|short|latino|propia)-/.test(h))act=null;if(/^aviso-[A-Z0-9]{1,20}$/.test(h))aviso(h.slice(6));else if(h==='historial')abreHistorial();else if(h==='ordenes')ordenes();"],
+  ["['ordenes','como','grafico'].includes(h)", "['ordenes','como','grafico','historial'].includes(h)"],
+  ["filtro:b=>{cfg.set({...cfg.get(),filtro:b.dataset.f});senales()},", `filtro:b=>{cfg.set({...cfg.get(),filtro:b.dataset.f});location.hash==='#historial'?historial():senales()},
+    'mas-hist':()=>{cfg.set({...cfg.get(),cuantas:(cfg.get().cuantas||40)+40});historial()},
+    'ver-hist':b=>{const p=[...SenalesYa.historial(),...(latinas2||[])].find(x=>clave(x)===b.dataset.k);if(p){alGrafico(p);location.hash='grafico'}},`],
+  ["  addEventListener('hashchange',()=>{pinta();scrollTo(0,0)});", "  addEventListener('hashchange',()=>{pinta();scrollTo(0,0)});document.addEventListener('visibilitychange',repasar);setInterval(repasar,12e4);"],
+]);
+cambiar('terminal.html', [
+  ['grid-template-columns:repeat(4,1fr);background:var(--card)', 'grid-template-columns:repeat(5,1fr);background:var(--card)'],
+  ['<a href="#senales">Señales</a><a href="#grafico">', '<a href="#senales">Señales</a><a href="#historial">Historial</a><a href="#grafico">'],
+  ['<script src="orden-regla.js"></script>', '<script src="orden-regla.js"></script>\n<script src="senales-ya.js"></script>\n<script src="historial.js"></script>'],
+  ['footer{height:40px}\n', 'footer{height:40px}\n.queda{color:var(--hot);font-weight:600;font-size:14px}.s .queda{grid-column:1/-1;text-align:left!important}\n'],
 ]);

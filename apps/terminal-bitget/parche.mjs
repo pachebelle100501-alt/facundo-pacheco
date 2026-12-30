@@ -1,12 +1,12 @@
 // Aplica los cambios sobre los archivos publicados antes. Corre al publicar, desde la carpeta del proyecto en Vercel.
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-copyFileSync(new URL('./publico/riesgo.js', import.meta.url), 'publico/riesgo.js');
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
-  ["import * as P from './parciales.js';", "import * as P from './parciales.js';\nimport * as R from './riesgo.js';"],
+  ["import * as P from './parciales.js';", "import * as P from './parciales.js';\nimport * as R from './riesgo.js';\nimport { crearGestion } from './gestion.js';"],
   ['      patrimonio: Number(activos.usdtEquity', '      riesgo: R.leerRiesgo(activos), patrimonio: Number(activos.usdtEquity'],
   ["    h('h2', {}, 'Posiciones'),", "    R.verRiesgo(cuenta, { h, p, linea, num }),\n    h('h2', {}, 'Posiciones'),"],
   ["    partes.length < objetivos.length && avisoTp(", "    R.lineaMmr(cuenta.riesgo, resumen.nominal, tramos, contrato, { linea, num }),\n    partes.length < objetivos.length && avisoTp("],
@@ -17,7 +17,7 @@ cambiar('publico/app.js', [
       campo('Contrato', { name: 'symbol', value: 'BTCUSDT', autocapitalize: 'characters', spellcheck: false }),
       boton('Ver gráfico', (e) => conBoton(e.currentTarget, ver))),
     elPrecio, caja,
-`, "    elSymbol, h('div', { id: 'grafico' }),\n"],
+`, "    elSymbol, h('div', { id: 'grafico' }), h('div', { id: 'mi-posicion' }),\n"],
   [`  const alArrastrar = ({ entrada, stop, objetivos }) => {`, `  const elegirContrato = (symbol) => { limpiarSenal(); poner('symbol', symbol); ver().catch((error) => avisar(error.message)); };
   // Lo que se puede deshacer: los campos de la operación y la señal de la que salió.
   const DE_LA_OPERACION = ['posSide', 'tipo', 'precio', 'stop', ...CAMPOS_TP];
@@ -41,7 +41,7 @@ cambiar('publico/app.js', [
   const alArrastrar = ({ entrada, stop, objetivos }) => {`],
   ["  const grafico = crearGrafico({ caja, mercado, plan, lineas, alArrastrar, alPrecio: (t) => { elPrecio.textContent = t; }, formato: precio,\n",
     "  const grafico = crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alElegir: elegirContrato, avisar, masDeAlerta: enlaceAlerta,\n"],
-  ['  const ver = () => grafico.ver(simbolo(f));', "  f.querySelector('#grafico').replaceWith(grafico.caja);\n  const ver = () => { localStorage.setItem('terminal.contrato', simbolo(f)); return grafico.ver(simbolo(f)); };"],
+  ['  const ver = () => grafico.ver(simbolo(f));', "  f.querySelector('#grafico').replaceWith(grafico.caja);\n  const ver = () => { localStorage.setItem('terminal.contrato', simbolo(f)); gestion.pintar(); return grafico.ver(simbolo(f)); };"],
   [`    if (e.target.name === 'symbol') {
       // Los precios de una moneda no sirven para otra.
       limpiarSenal();
@@ -50,6 +50,29 @@ cambiar('publico/app.js', [
 `, ''],
   ["c: '#e9eef0'", "c: '#eef3ef'"], ["c: '#ef6f5e'", "c: '#ff7b7b'"], ["c: '#3cc48d'", "c: '#4fd18b'"], ["c: '#f0b849'", "c: '#ffd479'"],
 ]);
+
+// Operaciones abiertas: cerrar por partes, cambiar TP y stop, y break even.
+cambiar('publico/app.js', [
+  ['    verCuenta();\n    await ponerParciales(con);', '    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n    await ponerParciales(con);\n    if (con === sesion) gestion.despues();'],
+  ["  $('v-cuenta').replaceChildren(hay ? formularioDesbloqueo()", "  $('v-cuenta').replaceChildren(...gestion.enBloqueada(), hay ? formularioDesbloqueo()"],
+  ["    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),", "    ...gestion.panel(),\n    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),"],
+  ["    !conStop && p('No veo un stop para esta posición.', 'alerta'),", "    !conStop && p('No veo un stop para esta posición.', 'alerta'),\n    gestion.tocado(x),"],
+  ["      boton('Cerrar', (e) => conBoton(e.currentTarget, () => cerrar(x)), 'chico'),", '      gestion.botones(x),'],
+  ["  if ($('dialogo').open) $('dialogo').close('');\n  verCuentaBloqueada();", "  if ($('dialogo').open) $('dialogo').close('');\n  gestion.pintar();\n  verCuentaBloqueada();"],
+  ['        localStorage.removeItem(HUELLA);\n        bloquear();', "        localStorage.removeItem(HUELLA);\n        await gestion.olvidar().catch((error) => avisar(`No pude borrar todo: ${error.message}`));\n        bloquear();"],
+  ["!$('v-cuenta').hidden || planesDe(sesion).length;", "!$('v-cuenta').hidden || planesDe(sesion).length || cuenta?.posiciones.length;"],
+  ['const operador = armarOperar();', `const gestion = crearGestion({ ui: { h, p, linea, boton, campo, opciones, signo, conSigno, num, precio, avisar, preguntar, conBoton }, estado: () => ({ sesion, cuenta, leyendo }),
+  pedir, mandarOrden, refrescar, contratoDe, planesDe, guardarPlan, verCuenta, verBloqueada: verCuentaBloqueada, mostrar });
+const operador = armarOperar();`],
+  ["window.addEventListener('hashchange', tomarSenal);\ntomarSenal();", "window.addEventListener('hashchange', tomarSenal);\nwindow.addEventListener('hashchange', gestion.tomarAviso);\ntomarSenal();\ngestion.tomarAviso();"],
+]);
+// El cierre de antes, que solo cerraba todo, queda reemplazado.
+{
+  const app = readFileSync('publico/app.js', 'utf8');
+  const [a, b] = [app.indexOf('async function cerrar(x) {'), app.indexOf('async function contratoDe(symbol) {')];
+  if (a < 0 || b < a) throw new Error('app.js: no encontré el cierre anterior');
+  writeFileSync('publico/app.js', app.slice(0, a) + app.slice(b));
+}
 
 cambiar('publico/index.html', [['content="#11161a"', 'content="#0f1714"']]);
 // Los mismos colores que la app de alertas.
