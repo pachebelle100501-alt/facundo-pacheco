@@ -9,7 +9,9 @@ El gráfico, los dibujos, las alertas y el buscador son los de [`../grafico-comu
 - `publico/gestion.js` (pantalla) y `gestion-regla.js` (cuentas, sin red): cerrar 25 %, 50 %, 75 % o todo, cambiar TP y stop, y break even.
 - `publico/avisos-tp.js`: suscribe el celular al mismo servidor de avisos que la app de alertas. Manda moneda, entrada, stop y TP; nunca tamaño, plata ni claves.
 - `publico/sw.js`: recibe el aviso «objetivo 1». Por defecto muestra «Tocá para pasar el stop a break even» (abre `/#be=BTCUSDT`). En automático comprueba en Bitget que el TP1 se haya ejecutado, mueve el stop, vuelve a leer y avisa cómo salió.
-- Líneas de TP y stop de lo abierto: se deslizan en el gráfico (`gestion.lineasDe` y `mover`). Al soltar pide confirmar; recién ahí se manda.
+- Líneas de TP y stop de lo abierto: se deslizan en el gráfico (`gestion.lineasDe` y `mover`). El cartel dice cuánto se gana o se pierde en cada precio (`resultadoEn`, sin comisiones). Al soltar pide confirmar; recién ahí se manda.
+- Órdenes que esperan: ver gráfico y editar entrada, cantidad, stop y TP (`gestion.editarOrden`, a mano o deslizando). Pasa por las mismas revisiones que una orden nueva (`armarApertura`). La pasarela suma `modify-order`, siempre con stop.
+- Posiciones: de mayor a menor por tamaño, PNL o ROI, y filtro por ganando o perdiendo (`ordenarPosiciones`).
 - Seguimiento: posiciones y entradas en espera van solas al servidor de avisos (moneda y lado para el giro; entrada, stop, TP y vencimiento para el resto).
 - Entrada vencida: Bitget no tiene órdenes con vencimiento, así que la cancela la terminal. Solo toca las que mandó ella con una señal que vence. Cerrada, lo hace `sw.js` si está prendida la baja automática.
 - `publico/permiso.js`: el permiso del modo automático. Queda solo en IndexedDB del celular, con llaves que no se pueden extraer. Se borra al apagarlo o al borrar la clave.

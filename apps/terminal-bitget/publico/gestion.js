@@ -3,11 +3,15 @@
 import * as A from './avisos-tp.js';
 import * as G from './gestion-regla.js';
 import * as L from './logica.js';
+import { mercado } from './mercado.js';
+import * as P from './parciales.js';
 import { borrarPermiso, cambiarModos, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerRegistro } from './permiso.js';
 
 const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto' }; // lo que puede hacer sola con la app cerrada
 const ORDEN = '/api/v3/trade/place-order';
 const CANCELAR = '/api/v3/trade/cancel-order';
+const EDITAR = '/api/v3/trade/modify-order';
+const ORDENAR = 'terminal.posiciones.orden';
 const PARTES = [['100', 'Todo'], ['75', '75 %'], ['50', '50 %'], ['25', '25 %']];
 const REINTENTO_MS = 60 * 1000;
 
@@ -91,7 +95,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       let cambios;
       try { cambios = G.armarCambios({ x, estrategias, plan, valores, contrato, holdMode, nuevoId: L.nuevoClientOid }); error = ''; } catch (e) { error = e.message; continue; }
       if (!cambios.length) { avisar('No cambiaste nada'); return; }
-      if (!await preguntar('¿Hacer estos cambios?', [real(), ...cambios.map((c) => p(c.texto))], 'Sí, cambiar')) continue;
+      if (!await preguntar('¿Hacer estos cambios?', [real(), ...cambios.map((c) => p(c.texto)), ...resultados({ x, estrategias, plan, cambios })], 'Sí, cambiar')) continue;
       const dudas = await ejecutar(cambios);
       avisar(dudas ? 'Sin respuesta clara de Bitget: revisá los TP y el stop antes de repetir' : 'Cambios hechos');
       return;
@@ -100,10 +104,23 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
 
   // ---------- TP y stop en el gráfico ----------
 
+  const plata = ({ usdt, aprox }) => `${aprox ? '≈ ' : ''}${conSigno(usdt).replace('-', '−')} USDT`;
+  /** Lo que se gana o se pierde después de los cambios. Con id, solo esa línea y el total. */
+  function resultados(datos, id) {
+    const { tps, todos, stop } = G.comoQueda(datos);
+    const { patrimonio } = estado().cuenta;
+    const lineaStop = stop && linea(stop.usdt < 0 ? 'Si salta el stop, perdés' : 'Si salta el stop, ganás', `${plata(stop)}${patrimonio > 0 ? ` (${num((Math.abs(stop.usdt) / patrimonio) * 100)}% de la cuenta)` : ''}`, signo(stop.usdt));
+    return [...(id === 'stop' ? [] : tps.filter((t) => !id || t.id === id).map((t) => linea(`Si toca ${id ? 'este TP' : `el ${t.nombre}`}`, plata(t), signo(t.usdt)))),
+      id !== 'stop' && tps.length > 1 && linea('Si toca todos los TP', plata(todos), signo(todos.usdt)),
+      (!id || id === 'stop') && lineaStop,
+      p('Contado desde tu entrada, sin comisiones.', 'suave')];
+  }
+
   /** Líneas de una posición para el gráfico. Las que tienen id se pueden deslizar. */
   function lineasDe(x) {
     const { estrategias } = estado().cuenta;
-    const linea = (id, v, n, c) => ({ id: `${G.claveDe(x)}|${id}`, v: Number(v), n, c, ent: Number(x.avgPrice) });
+    const caso = { x, estrategias, plan: planDe(x) };
+    const linea = (id, v, n, c) => ({ id: `${G.claveDe(x)}|${id}`, v: Number(v), n, c, ent: Number(x.avgPrice), plata: (en) => plata(G.resultadoEn(caso, id, en)) });
     return [...G.tpsDe(x, estrategias).map((t, i) => linea(`tp:${t.id}`, t.precio, `TP${i + 1}`, '#4fd18b')),
       ...G.pendientesDe(planDe(x)).map((t) => linea(`pl:${t.i}`, t.precio, `TP${t.i + 1} sin poner`, '#4fd18b')),
       ...G.stopsDe(x, estrategias).slice(0, 1).map((e) => linea('stop', e.stopLoss, 'Stop', '#ff7b7b'))];
@@ -112,6 +129,8 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   async function mover(l, valor) {
     try {
       const [symbol, posSide, id] = l.id.split('|');
+      const [, orderId, cual] = /^orden:([^:]+):(\w+)$/.exec(id) || [];
+      if (orderId) { await editarOrden({ symbol, orderId }, { [cual]: valor }); return; }
       const contrato = await contratoDe(symbol);
       await releer();
       const x = actual({ symbol, posSide });
@@ -122,7 +141,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       const cambios = G.armarCambios({ x, estrategias, plan: planDe(x), contrato, holdMode, nuevoId: L.nuevoClientOid,
         valores: { stop: String(G.stopsDe(x, estrategias)[0]?.stopLoss ?? ''), [id]: valor } });
       if (!cambios.length) return;
-      if (!await preguntar(`¿Mover en ${titulo(x)}?`, [real(), ...cambios.map((c) => p(c.texto)), tp && linea('Cierra', tp.qty || 'todo lo que quede'), linea('Precio ahora', precio(x.markPrice))], 'Sí, mover')) return;
+      if (!await preguntar(`¿Mover en ${titulo(x)}?`, [real(), ...cambios.map((c) => p(c.texto)), ...resultados({ x, estrategias, plan: planDe(x), cambios }, id), tp && linea('Cierra', tp.qty || 'todo lo que quede'), linea('Precio ahora', precio(x.markPrice))], 'Sí, mover')) return;
       avisar(await ejecutar(cambios) ? 'Sin respuesta clara de Bitget: revisá los TP y el stop antes de repetir' : 'Cambio hecho');
     } catch (error) { avisar(error.message); }
   }
@@ -149,6 +168,88 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     await guardarEntradas(entradas).catch(() => {});
     const entro = posiciones.some((x) => G.claveDe(x) === G.claveDe(e));
     avisar(entro ? `Venció la entrada de ${nombre}. Hay una posición abierta: revisala` : `Venció la entrada de ${nombre} y la di de baja`);
+  }
+
+  const planDeOrden = (o) => planesDe(estado().sesion).find((q) => q.clientOid === o.clientOid);
+  /** Entrada, stop y TP de las órdenes que esperan, para el gráfico. También se deslizan. */
+  function lineasEspera(symbol) {
+    return G.esperando(estado().cuenta?.ordenes || []).filter(({ o }) => o.symbol === symbol).flatMap(({ o, posSide, ent }) => {
+      const objetivos = G.objetivosDe(o, planDeOrden(o));
+      const linea = (id, v, n, c, parte) => ({ id: `${symbol}|${posSide}|orden:${o.orderId}:${id}`, v: Number(v), n, c,
+        ...(parte && { ent, plata: (en) => plata({ usdt: (en - ent) * L.lados[posSide].signo * Number(o.qty) * parte, aprox: id !== 'stop' && objetivos.length > 1 }) }) });
+      return [linea('entrada', ent, `Entrada ${posSide}, espera`, '#ffd479'), Number(o.stopLoss) > 0 && linea('stop', o.stopLoss, 'Stop', '#ff7b7b', 1),
+        ...objetivos.map((v, i) => linea(`tp${i}`, v, `TP${i + 1}`, '#4fd18b', 1 / objetivos.length))].filter(Boolean);
+    });
+  }
+  /** Cambia una orden que espera. Con directo ({ campo: valor }, lo que se deslizó en el gráfico) va derecho a la confirmación. */
+  async function editarOrden(o0, directo) {
+    const { symbol, orderId } = o0;
+    const [contrato, tramos] = await Promise.all([contratoDe(symbol), mercado('position-tier', { symbol })]);
+    let valores = directo || {};
+    let error = '';
+    for (;;) {
+      await releer();
+      const { ordenes, patrimonio, holdMode } = estado().cuenta;
+      const [espera] = G.esperando(ordenes.filter((y) => y.orderId === orderId));
+      if (!espera) throw new Error('Esa orden ya no está esperando: entró o se canceló');
+      const { o, posSide, ent } = espera;
+      const plan = planDeOrden(o);
+      const [t] = await mercado('tickers', { symbol });
+      const ahora = Number(t?.lastPrice);
+      const objetivos = G.objetivosDe(o, plan);
+      const valor = (k, v) => valores[k] ?? String(v ?? '');
+      const de = { entrada: valor('entrada', o.price), cantidad: valor('cantidad', o.qty), stop: valor('stop', Number(o.stopLoss) > 0 ? o.stopLoss : ''), ...Object.fromEntries([0, 1, 2].map((i) => [`tp${i}`, valor(`tp${i}`, objetivos[i])])) };
+      if (!directo) {
+        const campoDe = (texto, name) => campo(texto, { name, inputMode: 'decimal', value: de[name] });
+        const escrito = await preguntar(`Editar ${symbol} ${posSide}`, [error && p(error, 'alerta'), linea('Precio ahora', precio(ahora)),
+          campoDe('Precio de entrada', 'entrada'), campoDe(`Cantidad (${symbol.replace(/USDT$/, '')})`, 'cantidad'), campoDe('Stop', 'stop'),
+          ...[0, 1, 2].map((i) => campoDe(`TP${i + 1} (opcional)`, `tp${i}`))], 'Revisar cambios');
+        if (!escrito) return;
+        valores = escrito;
+        Object.assign(de, escrito);
+      }
+      let edicion, apertura;
+      try {
+        const entrada = L.leerNumero(de.entrada, 'Precio de entrada');
+        const quiere = [0, 1, 2].flatMap((i) => (de[`tp${i}`].trim() ? [L.leerNumero(de[`tp${i}`], `TP${i + 1}`)] : []));
+        const redondo = Number(L.aMultiplo(entrada, contrato.priceMultiplier));
+        // Las mismas revisiones que una orden nueva: mínimos, lado de cada precio, tamaño y liquidación antes del stop. El apalancamiento no se toca.
+        apertura = L.armarApertura({ contrato, precioActual: ahora, posSide, tipo: 'limit', precio: entrada, stop: L.leerNumero(de.stop, 'Stop'), objetivos: quiere, repartir: P.repartir,
+          tramos, patrimonio, usdt: L.leerNumero(de.cantidad, 'Cantidad') * redondo, apalancamiento: 1, holdMode, clientOid: L.nuevoClientOid() });
+        edicion = G.armarEdicion({ o, plan, objetivos: quiere, apertura });
+        if (quiere.length > 1 && !o.clientOid) throw new Error('Esta orden acepta un solo TP');
+        error = '';
+      } catch (e) { if (directo) throw e; error = e.message; continue; }
+      if (!edicion.textos.length) { avisar('No cambiaste nada'); return; }
+      const { resumen, partes } = apertura;
+      const entraYa = (ahora - resumen.entrada) * L.lados[posSide].signo <= 0;
+      if (!await preguntar(`¿Cambiar la orden de ${symbol} ${posSide}?`, [real(), ...edicion.textos.map((x) => p(x)),
+        linea('Tamaño', `${num(resumen.nominal)} USDT (${resumen.qty})`),
+        linea('Si salta el stop, perdés', `−${num(resumen.perdida)} USDT (${num((resumen.perdida / patrimonio) * 100)}% de la cuenta)`, 'baja'),
+        ...partes.map((x, i) => linea(`Si toca el TP${i + 1}`, `${conSigno(x.ganancia)} USDT`, signo(x.ganancia))),
+        partes.length > 1 && linea('Si toca todos los TP', `${conSigno(resumen.ganancia)} USDT`, signo(resumen.ganancia)),
+        entraYa && p('El precio ya pasó esa entrada: la orden entra apenas la cambies.', 'alerta'),
+        p('Con comisiones aproximadas.', 'suave')], 'Sí, cambiar')) { if (directo) return; continue; }
+      const base = plan || P.crearPlan({ orden: { clientOid: o.clientOid, symbol }, partes, posSide, contrato, demo: estado().sesion.demo, ahora: Date.now() });
+      const guardarTp = () => { if (base) guardarPlan(o.clientOid, edicion.objetivos.length > 1 ? { ...base, objetivos: edicion.objetivos } : null); };
+      if (edicion.datos) {
+        const r = await pedir('POST', EDITAR, edicion.datos);
+        if (r.tipo === 'rechazo') throw new Error(`No se cambió. ${r.mensaje}`);
+        if (r.tipo === 'ok') guardarTp(); // antes de volver a leer: si entró en el acto, los TP salen con los precios nuevos
+        let visto = false;
+        for (let i = 0; i < 3 && !visto; i++) {
+          if (i) await new Promise((listo) => setTimeout(listo, 1000));
+          await releer();
+          const queda = estado().cuenta.ordenes.find((y) => y.orderId === orderId);
+          visto = queda ? G.yaCambio(queda, edicion.datos) : r.tipo === 'ok'; // si ya no espera, es que entró
+        }
+        if (!visto) { avisar('Bitget todavía no muestra el cambio: revisá la orden antes de repetir'); return; }
+      }
+      guardarTp();
+      await releer();
+      avisar('Orden cambiada');
+      return;
+    }
   }
 
   // ---------- Break even ----------
@@ -246,8 +347,30 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       h('div', { className: 'linea' }, h('strong', {}, `Tu ${x.posSide} abierto`), h('strong', { className: signo(Number(x.unrealisedPnl)) }, `${conSigno(x.unrealisedPnl)} USDT`)),
       ...G.tpsDe(x, cuenta.estrategias).map((t, i) => linea(`TP${i + 1}, cierra ${t.qty || 'todo'}`, precio(t.precio))),
       ...[G.stopsDe(x, cuenta.estrategias)[0]].map((e) => linea('Stop', e ? precio(e.stopLoss) : 'Sin stop', e ? '' : 'alerta')),
-      tocado(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))));
+      tocado(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))),
+    ...G.esperando(cuenta?.ordenes || []).filter(({ o }) => o.symbol === symbol).map(({ o, posSide, ent }) => h('div', { className: 'fila' },
+      linea(`Tu entrada ${posSide}, espera`, `${o.qty} a ${precio(ent)}`), h('div', { className: 'botones' }, ...botonesOrden(o)))));
   }
+  const botonesOrden = (o) => (G.esperando([o]).length ? [accion('Editar', o, (y) => editarOrden(y))] : []);
+
+  // Con una sola posición no hay nada que ordenar.
+  let filtro = 'todas';
+  const orden = () => ({ por: localStorage.getItem(ORDENAR) || 'tam', ver: filtro });
+  const ordenadas = (posiciones) => (posiciones.length > 1 ? G.ordenarPosiciones(posiciones, orden()) : posiciones);
+  function verOrden(posiciones) {
+    if (posiciones.length < 2) return [];
+    const elegir = (nombre, texto, lista, actual, alElegir) => {
+      const caja = opciones(nombre, texto, lista);
+      for (const i of caja.querySelectorAll('input')) i.checked = i.value === actual;
+      caja.addEventListener('change', (e) => { alElegir(e.target.value); verCuenta(); });
+      return caja;
+    };
+    const { por, ver } = orden();
+    return [elegir('pos-orden', 'De mayor a menor por', [['tam', 'Tamaño'], ['pnl', 'PNL'], ['roi', 'ROI']], por, (v) => localStorage.setItem(ORDENAR, v)),
+      elegir('pos-ver', 'Mostrar', [['todas', 'Todas'], ['gana', 'Ganando'], ['pierde', 'Perdiendo']], ver, (v) => { filtro = v; }),
+      !ordenadas(posiciones).length && p(`No hay posiciones ${ver === 'gana' ? 'ganando' : 'perdiendo'} ahora.`, 'suave')].filter(Boolean);
+  }
+  const roi = (x) => { const r = G.roiDe(x); return r === null ? null : linea('ROI', `${conSigno(r)}%`, signo(r)); };
 
   /** Prende o apaga lo que la terminal puede hacer cerrada. Sin nada prendido, el permiso se borra del celular. */
   async function apagarAuto(...cuales) {
@@ -304,8 +427,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     pendiente = { que, symbol };
     mostrar('cuenta');
   }
-  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada,
-    lineasEspera: (symbol) => G.esperando(estado().cuenta?.ordenes || []).filter(({ o }) => o.symbol === symbol).map(({ posSide, ent }) => ({ v: ent, n: `Tu entrada ${posSide}, espera`, c: '#ffd479' })),
+  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada, lineasEspera, botonesOrden, ordenadas, verOrden, roi,
     vence: (o) => { const v = venceDe(o); return v && linea('Vence', `${fecha(v)}, se da de baja sola`); },
     textoVence: (v) => ` Si no entró antes del ${fecha(v)}, la terminal la da de baja${auto('baja') ? '' : ' (tiene que estar abierta y desbloqueada; para que lo haga cerrada, activalo en Cuenta)'}.`,
     /** Al borrar la clave: no queda ningún permiso ni aviso en el celular. */

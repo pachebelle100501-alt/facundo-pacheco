@@ -78,6 +78,12 @@ cambiar('publico/app.js', [
   ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
   ["`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),", "`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),\n    gestion.vence(o),"],
 ]);
+// Posiciones ordenadas, y órdenes que esperan con gráfico y edición.
+cambiar('publico/app.js', [
+  ["...(cuenta.posiciones.length ? cuenta.posiciones.map(filaPosicion)", "...gestion.verOrden(cuenta.posiciones),\n    ...(cuenta.posiciones.length ? gestion.ordenadas(cuenta.posiciones).map(filaPosicion)"],
+  ["    linea('Entrada / ahora', `${precio(x.avgPrice)} / ${precio(x.markPrice)}`),\n    Number(x.liquidationPrice)", "    gestion.roi(x),\n    linea('Entrada / ahora', `${precio(x.avgPrice)} / ${precio(x.markPrice)}`),\n    Number(x.liquidationPrice)"],
+  ["    h('div', { className: 'botones' }, boton('Cancelar', (e) => conBoton(e.currentTarget, () => cancelar('/api/v3/trade/cancel-order',", "    h('div', { className: 'botones' }, ...gestion.botonesOrden(o), boton('Ver gráfico', () => { operador.elegir(o.symbol); mostrar('operar'); }, 'chico'),\n      boton('Cancelar', (e) => conBoton(e.currentTarget, () => cancelar('/api/v3/trade/cancel-order',"],
+]);
 // El cierre de antes, que solo cerraba todo, queda reemplazado.
 {
   const app = readFileSync('publico/app.js', 'utf8');
@@ -100,6 +106,9 @@ cambiar('publico/parciales.js', [
 cambiar('api/_pasarela.js', [
   ['// Cierra solo si dice reduceOnly yes y no se contradice: comprar long o vender short siempre abre.', '// Cierra si dice reduceOnly yes, o si vende un long o compra un short. Comprar long o vender short siempre abre.'],
   ["  return reduceOnly !== 'yes' || abrePorLado;", "  const cierraPorLado = reduceOnly === undefined && ((side === 'sell' && posSide === 'long') || (side === 'buy' && posSide === 'short'));\n  return abrePorLado || (reduceOnly !== 'yes' && !cierraPorLado);"],
+  // Editar una orden que espera: siempre con stop, igual que al abrir.
+  ["  ['POST /api/v3/trade/cancel-order', { categoria: true }],", "  ['POST /api/v3/trade/modify-order', { categoria: true, revisar: revisarEdicion }],\n  ['POST /api/v3/trade/cancel-order', { categoria: true }],"],
+  ['function revisarOrden(datos) {', "function revisarEdicion(datos) {\n  exigir('orderId' in datos, 'Falta la orden');\n  exigir('price' in datos && 'qty' in datos, 'Faltan el precio y la cantidad');\n  exigir('stopLoss' in datos, 'Una orden que abre necesita stopLoss');\n}\n\nfunction revisarOrden(datos) {"],
 ]);
 
 cambiar('publico/index.html', [['content="#11161a"', 'content="#0f1714"']]);
