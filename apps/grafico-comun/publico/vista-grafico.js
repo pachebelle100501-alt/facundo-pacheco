@@ -211,6 +211,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     nuevoNivel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } });
     editor.replaceChildren(...[
       h('div', { className: 'cab' }, h('h3', {}, titulo), boton('Listo', () => marcar(null), 'chico')),
+      d.tipo === 'fibo' && boton('⇅ Dar vuelta: punto 1 por punto 2', () => cambiar(d, { p: [...d.p].reverse() })),
       d.tipo === 'alerta' && p(d.f ? `Sonó el ${new Date(d.f).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}.` : 'Arrastrá el punto amarillo o escribí el precio. Suena una vez.', d.f ? 'alerta' : 'suave'),
       h('div', { className: 'campos' }, ...d.p.map((_, i) => campo(i))),
       d.tipo === 'fibo' && [
