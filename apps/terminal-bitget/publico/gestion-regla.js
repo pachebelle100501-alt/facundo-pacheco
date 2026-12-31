@@ -22,7 +22,9 @@ export const pendientesDe = (plan) => (plan ? plan.objetivos.slice(0, -1).flatMa
 
 /** Lo que se manda para cambiar un TP o un stop. Lleva siempre los dos precios, para no perder el que no cambia. */
 export function cuerpoModificar(x, e, { takeProfit, stopLoss }) {
-  const nuevo = { orderId: e.orderId, qty: Number(e.qty) > 0 ? String(e.qty) : String(x.total) };
+  // Al ejecutarse un TP la posición se achica, pero el stop conserva la cantidad original. Si se manda esa, Bitget rechaza el cambio (25157).
+  const entra = Number(e.qty) > 0 && Number(e.qty) <= Number(x.total);
+  const nuevo = { orderId: e.orderId, qty: String(entra ? e.qty : x.total) };
   for (const [lado, precio, corto, cambio] of [['takeProfit', e.takeProfit, 'tp', takeProfit], ['stopLoss', e.stopLoss, 'sl', stopLoss]]) {
     if (!cambio && !(Number(precio) > 0)) continue;
     nuevo[lado] = String(cambio || precio);

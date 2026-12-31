@@ -15,6 +15,7 @@ El gráfico, los dibujos, las alertas y el buscador son los de [`../grafico-comu
 - Seguimiento: posiciones y entradas en espera van solas al servidor de avisos (moneda y lado para el giro; entrada, stop, TP y vencimiento para el resto).
 - Entrada vencida: Bitget no tiene órdenes con vencimiento, así que la cancela la terminal. Solo toca las que mandó ella con una señal que vence. Cerrada, lo hace `sw.js` si está prendida la baja automática.
 - `publico/permiso.js`: el permiso del modo automático. Queda solo en IndexedDB del celular, con llaves que no se pueden extraer. Se borra al apagarlo o al borrar la clave.
+- Cantidad al modificar: después de un TP el stop conserva en Bitget la cantidad original; `cuerpoModificar` la baja a lo que queda, porque si no la rechaza (25157).
 - `pruebas/`: `node --test pruebas/*.test.mjs`. `gestion.test.mjs` usa un doble de `logica.js`; con `PUBLICO=/ruta/publico` corre con el real (así corre al publicar).
 
 `vercel.json` necesita `https://alertas-cripto.pachebelle100501.workers.dev` en `connect-src`.
