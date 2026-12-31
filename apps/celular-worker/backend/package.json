@@ -1,0 +1,3 @@
+{ "name": "celular-worker-backend", "private": true, "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "migrate": "wrangler d1 migrations apply celular-worker-jobs --remote" },
+  "devDependencies": { "wrangler": "^4", "@cloudflare/workers-types": "^4" } }

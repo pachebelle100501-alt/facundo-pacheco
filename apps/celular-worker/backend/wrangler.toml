@@ -1,0 +1,14 @@
+name = "celular-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "celular-worker-jobs"
+database_id = "ec887cc3-06bd-4358-ac6a-e47674863ba0"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "celular-worker-results"
+
+# Secret requerido: wrangler secret put API_TOKEN
