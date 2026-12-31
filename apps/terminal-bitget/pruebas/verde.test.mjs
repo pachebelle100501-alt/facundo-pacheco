@@ -21,7 +21,7 @@ if (REAL) {
   const dir = mkdtempSync(join(tmpdir(), 'verde-'));
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
   for (const n of ['logica.js', 'parciales.js']) copyFileSync(join(REAL, n), join(dir, n));
-  for (const n of ['gestion-regla.js', 'permiso.js', 'riesgo.js', 'sw.js', 'verde-regla.js']) copyFileSync(fileURLToPath(new URL(`../publico/${n}`, import.meta.url)), join(dir, n));
+  for (const n of ['gestion-regla.js', 'enlace.js', 'permiso.js', 'riesgo.js', 'sw.js', 'verde-regla.js']) copyFileSync(fileURLToPath(new URL(`../publico/${n}`, import.meta.url)), join(dir, n));
   writeFileSync(join(dir, 'firma.js'), 'export const crearFirmante = () => async () => "firma";');
   writeFileSync(join(dir, 'mercado.js'), 'export const horaBitget = () => 1; export const mercado = (que, x) => globalThis.mercadoFalso(que, x);');
   globalThis.mercadoFalso = async (que, { symbol }) => {

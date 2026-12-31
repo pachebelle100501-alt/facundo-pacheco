@@ -38,6 +38,9 @@ export const leerPlanes = async () => (await pedir('readonly', (t) => t.get('pla
 export const cambiarPlanes = (f) => cambiar('planes', f);
 export const leerAvisado = () => pedir('readonly', (t) => t.get('avisado'));
 export const guardarAvisado = (v) => pedir('readwrite', (t) => t.put(v, 'avisado'));
+// Llave y último envío del enlace con la app de alertas.
+export const leerEnlace = () => pedir('readonly', (t) => t.get('enlace'));
+export const guardarEnlace = (v) => pedir('readwrite', (t) => t.put(v, 'enlace'));
 /** true la primera vez que se pide esa señal; después, siempre false. */
 export async function tomarVerde(id) {
   const antes = await cambiar('verdes', (lista) => [...lista.filter((x) => x !== id), id].slice(-200));

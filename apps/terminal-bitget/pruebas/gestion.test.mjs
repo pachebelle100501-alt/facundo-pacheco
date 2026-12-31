@@ -234,9 +234,8 @@ test('editar con las cuentas reales de una orden nueva', { skip: !process.env.PU
   assert.throws(() => abrir(57000, 0.3, tps), /stop/);
 });
 
-test('enlace para seguir las posiciones en la app de alertas: solo precios', () => {
-  const { url, faltan } = G.enlaceSeguir({ posiciones: [largo, { ...corto, symbol: 'SOLUSDT' }], estrategias: base });
-  assert.equal(url, 'https://alertas-cripto.vercel.app/#seguir=BTC,long,60000.04,58000,62000/64000/66000');
-  assert.deepEqual(faltan, ['SOLUSDT']); // sin stop ni TP
-  assert.equal(G.enlaceSeguir({ posiciones: [], estrategias: [] }).url, null);
+test('posiciones para la app de alertas: todas, solo precios, con lo que falta en cero', () => {
+  const van = G.paraEnlace({ posiciones: [largo, { ...corto, symbol: 'SOLUSDT' }], estrategias: base });
+  assert.deepEqual(van[0], ['BTC', 1, 60000.04, 58000, [62000, 64000, 66000]]);
+  assert.deepEqual([van[1][0], van[1][1], van[1][3], van[1][4]], ['SOL', -1, 0, []]);
 });

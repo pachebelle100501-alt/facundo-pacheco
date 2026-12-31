@@ -8,8 +8,9 @@
 - `historial.js`: sección Historial. Volumen y Trading Latino (`/latino/log`).
 - Tocar un aviso abre `terminal.html#aviso-SOL`, que lleva a la señal vigente de esa moneda.
 - Objetivos de las señales de volumen (30/12/2026): TP1 a 1,75 veces el riesgo, TP2 a 5 y TP3 en +100 %, de menor a mayor. El short en contra no cambia. `pruebas/objetivos.publicacion.mjs` lo comprueba durante el build, sobre la regla ya parchada.
-- `seguir-solo.js` (dentro de `terminal-real.js`): al tocar «Operar en Bitget» la operación queda en seguimiento y va al servidor de avisos. También recibe las posiciones abiertas desde un enlace de la terminal (`#seguir=…`).
-- `seguir-consejo.js` (lo usa `api/seguir.js`): avisos de giro en 1 h, giro que se deshace y break even al llegar 1 a 1, y el consejo de la lista. No cambia el plan; no toca las `term:`, que ya avisa la terminal. Sin medir.
+- `seguir-solo.js` (dentro de `terminal-real.js`): al tocar «Operar en Bitget» la operación queda en seguimiento y va al servidor de avisos.
+- `enlazar.js` (también dentro de `terminal-real.js`): una sola lista con lo abierto en Bitget. La terminal deja la lectura cifrada en `/api/seguir` (`enlace-api.js`, Runtime Cache, 30 días) y la app la lee cada minuto con la llave que recibió una vez en `#enlace=…`. Junta las repetidas (una por moneda y lado), respeta stop y TP reales y pasa a Terminadas lo que se cerró.
+- `seguir-consejo.js` (lo usa `api/seguir.js`): avisos de giro en 1 h, giro que se deshace y break even al llegar 1 a 1, y el consejo de la lista. También avisa si va en contra (mitad del camino al stop, o 3 % sin stop), dónde conviene un cierre parcial y las zonas de 4 h donde el precio ya se dio vuelta. En lo enlazado calla los avisos que ya da la terminal. No cambia el plan; no toca las `term:`, que ya avisa la terminal. Sin medir.
 - `pruebas/seguir.publicacion.mjs` lo comprueba durante el build sobre los archivos ya parchados.
 - `node --test pruebas/*.test.mjs`.
 

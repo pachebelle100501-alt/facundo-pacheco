@@ -1,5 +1,6 @@
 // Avisos de la terminal con la app cerrada: TP1, llegada a la entrada, entrada vencida, salida por giro y compras en semáforo verde.
 // Antes de tocar algo se comprueba en Bitget, y solo se toca lo que tenga prendido el automático.
+import { publicar } from './enlace.js';
 import { crearFirmante } from './firma.js';
 import * as G from './gestion-regla.js';
 import * as L from './logica.js';
@@ -254,23 +255,33 @@ async function alGirar(symbol, d) {
 }
 const callado = (d) => self.registration.showNotification(d.title || 'Terminal', { body: d.body || '', tag: 'otros', silent: true, data: { url: '/' } });
 
+/** Después de cada aviso, si hay permiso para leer la cuenta, le deja a la app de alertas cómo quedaron las posiciones. */
+async function enlazar() {
+  const con = await leerPermiso();
+  if (!con || con.demo) return;
+  await mercado('tickers', { symbol: 'BTCUSDT' }); // ajusta el reloj antes de firmar
+  const hora = Date.now();
+  const cuenta = await leerCuenta({ ...con, firmar: crearFirmante(con.llave) });
+  await publicar(G.paraEnlace(cuenta, await leerPlanes()), { hora, avisos: true });
+}
 self.addEventListener('push', (e) => {
+  const esperarA = (tarea) => e.waitUntil(tarea.finally(() => enlazar().catch(() => {})));
   let d = {};
   try { d = e.data.json(); } catch { /* aviso vacío */ }
   const [, moneda, resto = ''] = /^([A-Z0-9]{1,20}): (.*)$/.exec(d.title || '') || [];
-  if (moneda && /^objetivo 1\b/.test(resto)) return e.waitUntil(alTocar(`${moneda}USDT`));
-  if (moneda && resto === 'la entrada venció') return e.waitUntil(alVencer(`${moneda}USDT`));
+  if (moneda && /^objetivo 1\b/.test(resto)) return esperarA(alTocar(`${moneda}USDT`));
+  if (moneda && resto === 'la entrada venció') return esperarA(alVencer(`${moneda}USDT`));
   if (moneda && resto === 'llegó a la entrada') {
-    return e.waitUntil(alEntrar(`${moneda}USDT`, d.title));
+    return esperarA(alEntrar(`${moneda}USDT`, d.title));
   }
   if (moneda && resto === 'compra en verde') {
     turno = turno.then(() => alVerde(d)).catch(() => {});
-    return e.waitUntil(turno);
+    return esperarA(turno);
   }
   const [, girada] = /^Trading Latino · (?:salida por giro|señal (?:long|short)) en ([A-Z0-9]{1,20})$/.exec(d.title || '') || [];
-  if (girada) return e.waitUntil(alGirar(`${girada}USDT`, d));
+  if (girada) return esperarA(alGirar(`${girada}USDT`, d));
   // Lo demás es de la app de alertas, que ya avisa por su cuenta: acá va callado y uno pisa al otro.
-  return e.waitUntil(callado(d));
+  return esperarA(callado(d));
 });
 
 self.addEventListener('notificationclick', (e) => {

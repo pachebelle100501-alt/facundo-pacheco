@@ -43,6 +43,13 @@ assert.equal(a.sinGiro, false); assert.ok(claves(a).includes('be'), claves(a).jo
 assert.ok(!claves(b).some((k) => ['be', 'giro', 'firme'].includes(k))); assert.equal(b.consejo, null);
 assert.equal(c.st, 100); assert.ok(!c.error);
 
+// Lo abierto en Bitget: sin los avisos que ya da la terminal, con zonas de 4 h, y el buzón del enlace.
+const [z, y0] = await llamar([{ ...base, id: 'mia:SOL:9', bit: true, bt: true, ss: false, stp: false }, { ...base, id: 'mia:SOL:8', stop: 50, ss: true, bit: true, tp: [1000], stp: true }]);
+assert.ok(!claves(z).some((k) => ['entrada', 'giro'].includes(k)), claves(z).join()); assert.ok(claves(z).includes('be')); assert.ok('zonas' in z);
+assert.ok(!claves(y0).includes('be'), claves(y0).join()); assert.match(y0.consejo.txt, /stop/); assert.doesNotMatch(JSON.stringify(y0.avisos) + y0.consejo.txt, / 50[,. ]/);
+assert.equal(R.evaluar({ ...mia, be: T, sb: 103 }, velas, [], T + 4 * MIN).res > 0, true); // stop con ganancia
+{ let c; let j; const res = { setHeader() {}, status(x) { c = x; return this; }, json(x) { j = x; } }; await api({ method: 'POST', body: { enlace: { id: 'zz' } } }, res); assert.equal(c, 400); assert.ok(j.error); }
+
 // Compras en verde para la terminal: solo las nuevas y vivas, con el enlace entero, y sin molestar al resto de las operaciones.
 const VA = pide('./verde-auto.js');
 const verde = { s: 'PEPE', g: 1, t: ahora - 10 * MIN, ent: 0.00000123, stop: 0.0000011, tp: [0.0000014, 0.0000018, 0.00000246], tps: 0, est: 'abierta' };
@@ -57,25 +64,26 @@ assert.deepEqual(conVerde.map((y) => y.id), ['auto:verde', 'term:SOL:long:1']); 
 assert.deepEqual((await llamar([pedida])).map((y) => y.id), ['auto:verde']);
 
 // Botón: el enlace a la terminal no cambia y lleva los datos para seguirla.
-const w = {}; w.window = w; Object.assign(w, { URLSearchParams, document: { readyState: 'complete', addEventListener() {} }, location: { hash: '' }, addEventListener() {} });
+const w = {}; w.window = w; Object.assign(w, { URLSearchParams, document: { readyState: 'complete', addEventListener() {} }, location: { hash: '' }, addEventListener() {}, setInterval() {} });
 vm.runInNewContext(readFileSync('terminal-real.js', 'utf8'), w);
 const html = w.TerminalReal.boton({ origen: 'verde', s: 'SOLUSDT', d: 1, ent: 100, stop: 95, tp: [108], vence: 5, t: 7 });
 const dato = /data-seguir="([^"]*)"/.exec(html)[1].replace(/&quot;/g, '"');
 assert.equal(w.SeguirSolo.operacion(JSON.parse(dato)).id, 'verde:SOL:7'); assert.match(html, /#senal=verde&amp;s=SOLUSDT/);
 
 // Lista de la app: dibuja el consejo y el botón del stop.
-const guardado = { 'alertasCripto.seguir.v1': JSON.stringify({ ops: [{ ...base, id: `verde:SOL:${te}` }] }) };
+const guardado = { 'alertasCripto.seguir.v1': JSON.stringify({ ops: [{ ...base, id: 'mia:SOL:7', bit: true, bt: true }, { ...base, id: 'mia:ADA:7', s: 'ADA', stop: 50, ss: true, stp: true, bit: true, tp: [1000] }, { ...base, id: `verde:SOL:${te}` }] }) };
 const partes = {}; let avisos = 0; const eventos = {};
 const nodo = () => ({ dataset: {}, addEventListener() {}, insertAdjacentHTML() {}, querySelector: (s) => (partes[s] ??= {}), querySelectorAll: () => [], prepend() {}, setAttribute() {} });
 const S = { ch: {} };
 const p = { document: { readyState: 'complete', hidden: false, head: nodo(), createElement: nodo, getElementById: (i) => (i === 'radar' ? nodo() : null), querySelector: (s) => (s === '.app-tabs' ? nodo() : null), querySelectorAll: () => [], addEventListener: (n, f) => { eventos[n] = f; } },
   localStorage: { getItem: (k) => guardado[k] ?? null, setItem: (k, x) => { guardado[k] = x; } }, setInterval() {}, setTimeout() {}, MutationObserver: class { observe() {} }, addEventListener() {}, AbortSignal, notify: () => { avisos++; }, alertasApp: { S, save() {} },
   fetch: async (u, o) => ({ ok: true, json: async () => ({ ops: await llamar(JSON.parse(o.body).ops) }) }), toast() {}, console, Date, JSON };
-p.window = p; vm.runInNewContext(readFileSync('seguimiento.js', 'utf8'), p);
+p.Enlazar = { enlazada: () => true, estado: () => 'Enlazada con Bitget, leída recién.' }; p.window = p; vm.runInNewContext(readFileSync('seguimiento.js', 'utf8'), p);
 const espera = async (f) => { for (let i = 0; i < 80 && !f(); i++) await new Promise((x) => setTimeout(x, 50)); assert.ok(f(), 'no llegó a dibujarse'); };
 await espera(() => /data-consejo/.test(partes['[data-b]']?.innerHTML || ''));
 assert.match(partes['[data-b]'].innerHTML, /Giro en contra en 1 h/);
 console.log(partes['[data-b]'].innerHTML.replace(/\s+/g, ' '));
 p.Seguimiento.proteger(`verde:SOL:${te}`, hora0 - H); p.Seguimiento.releer();
-assert.equal(S.ch.seguir[0].be, hora0 - H); assert.equal(typeof avisos, 'number');
+assert.equal(S.ch.seguir[2].be, hora0 - H); assert.equal(S.ch.seguir[1].ss, true);
+for (const t of [/Abierta en Bitget/, /Enlazada con Bitget/, /sin posición en Bitget/, /sin poner/, /Sin TP puesto/, /Manejarla en Bitget/]) assert.match(partes['[data-b]'].innerHTML, t); assert.equal(typeof avisos, 'number');
 console.log('seguimiento bien');
