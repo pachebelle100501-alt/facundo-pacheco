@@ -433,7 +433,9 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     const partes = [h('h2', {}, 'En seguimiento'), ...(seguidas.length ? seguidas : [p('Cuando abras una operación o dejes una entrada esperando, aparece acá sola.', 'suave')])];
     if (enlace) {
       partes.push(p(`La app de alertas sigue esta misma lista${enlazada ? `. Última lectura enviada: ${fecha(enlazada)}` : ''}. Se actualiza cada vez que la terminal lee tu cuenta.`, 'suave'),
-        h('p', {}, h('a', { href: enlace, target: '_blank', rel: 'noopener noreferrer' }, 'Enlazar con la app de alertas (una vez por aparato)')));
+        h('p', {}, h('a', { href: enlace, target: '_blank', rel: 'noopener noreferrer' }, 'Enlazar con la app de alertas (una vez por aparato)')),
+        boton('Copiar el enlace', () => navigator.clipboard.writeText(enlace).then(() => avisar('Copiado. En la app de alertas: Pegar el enlace'), () => avisar('No se pudo copiar: usá el enlace de arriba')), 'chico'),
+        p('Si abrís la app de alertas desde su ícono y no quedó enlazada, copiá el enlace y pegalo ahí. No lo compartas: deja ver tus operaciones abiertas.', 'suave'));
     }
     if (!conAvisos) return [...partes, p('Con los avisos activados te llega al celular si se ejecuta el TP1, si el precio llega a tu entrada, si la entrada vence y si hay salida por giro.', 'suave'), boton('Activar avisos', cambiar(A.activar))];
     return [...partes, p('Avisos activados: TP1, llegada a la entrada, entrada vencida y salida por giro.', 'suave'),

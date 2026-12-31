@@ -46,12 +46,12 @@ function pagina({ permiso = 'granted', hash = '', mas = {}, antes } = {}) {
   const pedidos = []; const oye = {}; const carteles = [];
   const nodo = () => ({ style: {}, setAttribute() {}, append() {}, remove() {}, set textContent(t) { carteles.push(t); } });
   const g = { localStorage: { getItem: (k) => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, v) }, location: { hash }, history: { replaceState() {} }, URLSearchParams, JSON, setTimeout() {}, addEventListener() {},
-    document: { readyState: 'complete', addEventListener: (n, f) => { oye[n] = f; }, getElementById: () => null, createElement: nodo, body: nodo() }, PushManager: 1, Notification: { permission: permiso },
+    document: { readyState: 'complete', addEventListener: (n, f) => { const a = oye[n]; oye[n] = (e) => { a?.(e); f(e); }; }, getElementById: () => null, createElement: nodo, body: nodo() }, PushManager: 1, Notification: { permission: permiso },
     navigator: { serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => ({ toJSON: () => ({ endpoint: 'x' }) }) } }) } }, fetch: async (u, o) => { pedidos.push(JSON.parse(o.body)); return { ok: true }; } };
   Object.assign(g, { crypto, TextEncoder, TextDecoder, atob, AbortSignal, setInterval() {}, confirm: () => true }, mas);
   g.window = g; vm.runInNewContext(['seguir-solo.js', 'enlazar.js'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n'), g);
   const ops = () => JSON.parse(datos.get('alertasCripto.seguir.v1') || '{"ops":[]}').ops;
-  return { g, pedidos, carteles, ops, tocar: (p) => oye.click({ target: { closest: () => ({ dataset: { seguir: JSON.stringify(p) } }) } }), listo: () => new Promise((f) => setTimeout(f, 20)) };
+  return { g, pedidos, carteles, ops, tocar: (p) => oye.click({ target: { closest: (q) => q !== '[data-enlazar]' && ({ dataset: { seguir: JSON.stringify(p) } }) } }), pegar: () => oye.click({ target: { closest: (q) => q === '[data-enlazar]' && {} } }), listo: () => new Promise((f) => setTimeout(f, 20)) };
 }
 const senal = { origen: 'verde', s: 'SOLUSDT', d: 1, ent: 100, stop: 95, tp: [108, 125, 200], vence: Date.now() + H, t: 1234567 };
 
@@ -119,6 +119,8 @@ test('la terminal cifra, el servidor guarda sin poder leer y la app lo abre', as
   const x = pagina({ hash: new URL(url).hash, antes: [{ ...verde, id: 'mia:SOL:1' }, verde], mas: { fetch: buzon } });
   for (let i = 0; i < 40 && x.ops().length !== 1; i++) await new Promise((f) => setTimeout(f, 25));
   assert.deepEqual(x.ops().map((o) => [o.id, o.bit]), [['verde:SOL:5', true]]); assert.match(x.g.Enlazar.estado(), /leída recién/);
+  const y = pagina({ mas: { fetch: buzon, prompt: () => ` ${url} ` } }); assert.equal(y.g.Enlazar.enlazada(), false);
+  y.pegar(); for (let i = 0; i < 40 && !y.ops().length; i++) await new Promise((f) => setTimeout(f, 25)); assert.equal(y.ops()[0].s, 'SOL'); // pegado a mano
   x.tocar({ ...senal, t: 99 }); assert.equal(x.ops().length, 1); // ya está abierta: la señal no la repite
   assert.equal((await buzon('', { body: JSON.stringify({ enlace: { id: 'x' } }) })).status, 400);
   assert.equal((await (await buzon('', { body: '{"ops":[]}' })).json()).ops, 'original');

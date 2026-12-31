@@ -56,8 +56,8 @@ window.Enlazar=(()=>{
       return x;
     }catch(err){return null}finally{ocupado=false}
   }
-  async function recibir(){
-    const m=/^#enlace=([A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;history.replaceState(null,'','#radar');
+  async function recibir(pegado){
+    const m=/#enlace=([A-Za-z0-9_-]{43})$/.exec(pegado??location.hash);if(!m){if(pegado)SeguirSolo.decir('Ese no es el enlace. Copialo desde Cuenta, en la terminal.');return}if(!pegado)history.replaceState(null,'','#radar');
     const e=leer();if(e?.llave&&e.llave!==m[1]&&!confirm('Esta app ya está enlazada con otra terminal. ¿La cambio por la que acabás de abrir?'))return;
     if(e?.llave!==m[1])poner({llave:m[1],at:0});
     const x=await traer();SeguirSolo.decir(x?`Enlazada con Bitget. ${x.ops.length===1?'Hay 1 operación abierta':`Hay ${x.ops.length} operaciones abiertas`} y se siguen solas.`:'Enlazada. Cuando la terminal lea tu cuenta, tus operaciones aparecen acá solas.');
@@ -68,7 +68,7 @@ window.Enlazar=(()=>{
     const m=Math.max(0,Math.round((now-e.at)/6e4)),t=m<1?'recién':m<60?`hace ${m} min`:m<2880?`hace ${Math.floor(m/60)} h`:`hace ${Math.floor(m/1440)} días`;
     return `Enlazada con Bitget, leída ${t}.${m>=60?' Si abriste o cerraste algo después, abrí la terminal para actualizarla.':''}`;
   }
-  const iniciar=()=>{recibir().then(traer);addEventListener('hashchange',recibir);setInterval(()=>{if(!document.hidden)traer()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traer()})};
+  const iniciar=()=>{recibir().then(traer);addEventListener('hashchange',()=>recibir());document.addEventListener('click',e=>{if(e.target.closest?.('[data-enlazar]')){const t=prompt('Pegá acá el enlace que copiaste en la terminal, en Cuenta:');if(t)recibir(t.trim())}});setInterval(()=>{if(!document.hidden)traer()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traer()})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
   return {unir,estado,traer,enlazada:()=>!!leer()?.llave};
 })();

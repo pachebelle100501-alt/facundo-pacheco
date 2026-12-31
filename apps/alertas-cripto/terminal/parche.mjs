@@ -133,13 +133,14 @@ module.exports=async function(req,res){`],
     ["if(a==='listo')S.listo(id);", "if(a==='listo')S.listo(id);if(a==='be'){S.proteger(id,Date.now());at=0;revisar()}"],
     [":`<button type=\"button\" data-sg=\"edit\"", ":o.bit?`<a href=\"https://terminal-bitget.vercel.app/#${{be:'be',salir:'giro',parcial:'giro',contra:'giro'}[r.consejo?.c]||'entro'}=${esc(o.s)}USDT\" target=\"_blank\" rel=\"noopener\">Manejarla en Bitget</a>`:`<button type=\"button\" data-sg=\"edit\""],
     ['  function pinta(fuerza){', `  // Dónde frenó antes: del lado de la ganancia puede cortarla; del lado de la pérdida puede hacer de piso.
-  const Zonas=(z,d,num,dif)=>[z.favor&&\`Puede frenarse en <b>\${num(z.favor.lo)} a \${num(z.favor.hi)}</b> (\${dif(z.favor.p)}, \${z.favor.n} toques)\`,z.contra&&\`\${d>0?'Puede rebotar':'Puede girar a tu favor'} en <b>\${num(z.contra.lo)} a \${num(z.contra.hi)}</b> (\${dif(z.contra.p)}, \${z.contra.n} toques)\`].filter(Boolean).map(x=>x+'<br>').join('');
+  const rango=x=>num(x.lo)===num(x.hi)?num(x.lo):num(x.lo)+' a '+num(x.hi);
+  const Zonas=(z,d,num,dif)=>[z.favor&&\`Puede frenarse en <b>\${rango(z.favor)}</b> (\${dif(z.favor.p)}, \${z.favor.n} toques)\`,z.contra&&\`\${d>0?'Puede rebotar':'Puede girar a tu favor'} en <b>\${rango(z.contra)}</b> (\${dif(z.contra.p)}, \${z.contra.n} toques)\`].filter(Boolean).map(x=>x+'<br>').join('');
   function pinta(fuerza){`],
     ["box.hidden=!L.length;marcas();if(!L.length||", "const vacio=!L.length&&!window.Enlazar;box.hidden=vacio;marcas();if(vacio||"],
     ["o.fin==='limite'?''", "o.fin==='limite'||o.fin==='cerrada'?''"],
     ["num=v=>v==null?'—'", "SALIO=['stop','vuelta','objetivo','cierre','giro','limite','corrio','plazo'],num=v=>v==null?'—'"],
     ["[txt,c]=S.ESTADO[est]||[est,'mut']", "[txt,c]=o.bit&&!o.fin&&SALIO.includes(est)?['Por el precio ya habría salido: abrí la terminal para confirmarlo','hot']:S.ESTADO[est]||[est,'mut']"],
-    ['    const html=`<ul', '    const html=`${window.Enlazar?`<p class="note">${esc(Enlazar.estado(now))}</p>`:\'\'}<ul'],
+    ['    const html=`<ul', '    const html=`${window.Enlazar?`<p class="note">${esc(Enlazar.estado(now))}</p>${Enlazar.enlazada()?\'\':\'<button type="button" data-enlazar>Pegar el enlace</button>\'}`:\'\'}<ul'],
     ['  window.Seguimiento=S;\n', `  // Lo que se guarda desde el botón de operar o desde la terminal de la app aparece acá sin recargar.
   S.releer=()=>{S.leer();if(!box)return;alServidor();pinta(true);at=0;revisar()};
   addEventListener('storage',e=>{if(e.key===S.LS)S.releer()});addEventListener('pageshow',e=>{if(e.persisted)S.releer()});

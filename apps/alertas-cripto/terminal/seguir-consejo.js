@@ -29,7 +29,7 @@ const SeguirConsejo=(()=>{
     if(!V||V.length<30||!(p>0))return null;
     const u=V.slice(-60),medio=u.reduce((a,v)=>a+v[2]-v[3],0)/u.length/2,P=[],G=[];
     for(let i=3;i<V.length-3;i++){const o=[-3,-2,-1,1,2,3];
-      if(o.every(k=>V[i][2]>=V[i+k][2]))P.push(V[i][2]);if(o.every(k=>V[i][3]<=V[i+k][3]))P.push(V[i][3])}
+      if(o.every(k=>k<0?V[i][2]>V[i+k][2]:V[i][2]>=V[i+k][2]))P.push(V[i][2]);if(o.every(k=>k<0?V[i][3]<V[i+k][3]:V[i][3]<=V[i+k][3]))P.push(V[i][3])}
     for(const x of P.sort((a,b)=>a-b)){const g=G.at(-1);if(g&&x-g[0]<=medio)g.push(x);else G.push([x])}
     const Z=G.filter(g=>g.length>1).map(g=>({lo:g[0],hi:g.at(-1),p:(g[0]+g.at(-1))/2,n:g.length})),arriba=Z.find(z=>z.hi>=p&&z.p>p)||null,abajo=Z.filter(z=>z.lo<=p&&z.p<=p).at(-1)||null;
     return {favor:d>0?arriba:abajo,contra:d>0?abajo:arriba};
