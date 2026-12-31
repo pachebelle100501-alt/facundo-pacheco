@@ -6,6 +6,8 @@ aplicarComun('publico');
 for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
+  // Al abrir con la sesión guardada no se saca a la persona de donde ya entró (cortaba la carga del gráfico).
+  ["  mostrar(senal || volverAOperar ? 'operar' : 'cuenta');\n", "  const donde = document.querySelector('nav [aria-current]')?.dataset.vista;\n  mostrar(senal || volverAOperar ? 'operar' : !donde || donde === 'clave' ? 'cuenta' : donde);\n"],
   ["import * as P from './parciales.js';", "import * as P from './parciales.js';\nimport * as R from './riesgo.js';\nimport { crearGestion } from './gestion.js';"],
   ['      patrimonio: Number(activos.usdtEquity', '      riesgo: R.leerRiesgo(activos), patrimonio: Number(activos.usdtEquity'],
   ["    h('h2', {}, 'Posiciones'),", "    R.verRiesgo(cuenta, { h, p, linea, num }),\n    h('h2', {}, 'Posiciones'),"],

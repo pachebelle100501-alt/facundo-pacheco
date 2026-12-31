@@ -194,3 +194,10 @@ test('varios gráficos: lo guardado se valida y pasar uno al principal los inter
   const misma = intercambiar([{ s: null, m: '1D' }], 0, { s: 'BTCUSDT', m: '1H' });
   assert.deepEqual(misma, { principal: { s: 'BTCUSDT', m: '1D' }, minis: [{ s: null, m: '1H' }] });
 });
+test('hueco de velas después de tener el celular dormido', async () => {
+  const { hayHueco } = await traer('historia.js');
+  const v = (t) => ({ timestamp: t });
+  assert.equal(hayHueco(v(10), [v(10), v(20)]), false);
+  assert.equal(hayHueco(v(10), [v(20), v(30)]), true);
+  assert.equal(hayHueco(v(10), []), false);
+});

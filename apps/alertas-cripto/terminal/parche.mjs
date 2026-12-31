@@ -1,5 +1,5 @@
 // Pone en la app de alertas el mismo gráfico que usa la terminal. Corre al publicar, antes de build.mjs, sobre los archivos ya publicados.
-import { appendFileSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../../grafico-comun/parche-comun.mjs';
 
 aplicarComun('.');
@@ -40,6 +40,7 @@ tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // D
   }
 `);
 cambiar('terminal.js', [
+  ["No pude abrir el gráfico. Volvé a entrar en un minuto.</p>'}", "No pude abrir el gráfico. Reintento solo en unos segundos.</p>';if(c)setTimeout(()=>{if(c.isConnected)grafico()},4000)}"],
   ["const e=V.querySelector('#pp');if(!e)return;const d=posicion();", "const e=V.querySelector('#pp');if(!e||!vista.f)return;const d=posicion();"],
   ["const e=V.querySelector('#rr'),d=posicion();if(!e||!d)return;", "const e=V.querySelector('#rr'),d=posicion();if(!e||!d||!vista.f)return;"],
   ['if(p.mio)return;\n    guardaPaso();ponLista(', 'if(p.mio)return;\n    ponLista('],
@@ -254,3 +255,47 @@ cambiar('terminal.js', [
   ['Este plan rindió poco cuando lo medí: +1,2 %', 'Con los objetivos de ahora no hay medición. Con los anteriores rindió poco: +1,2 %'],
   ['Este plan de compra perdió 0,5 % promedio por operación en 3 años de prueba.', 'Con los objetivos de ahora no hay medición. Con los anteriores perdió 0,5 % promedio por operación en 3 años de prueba.'],
 ]);
+
+// ---- Fuera lo que quedó viejo: las órdenes simuladas (ahora se opera en Bitget) y el interruptor de un aviso que el servidor ya no manda.
+cambiar('terminal.js', [
+  ['// Pantalla de la terminal. Versión de prueba: todo lo que «se manda» va al Bitget de mentira, en memoria.', '// Señales, historial y gráfico. No manda órdenes: para operar abre la terminal de Bitget.'],
+  [",ords=LS('terminal.prueba.ordenes',{}),falso=LS('terminal.prueba.bitget',{ord:{},est:[]});", ";try{localStorage.removeItem('terminal.prueba.ordenes');localStorage.removeItem('terminal.prueba.bitget')}catch(e){}"],
+  ['  const bg=BitgetMentira.crear(falso.get(),falso.set),mesa=Orden.mesa({enviar:bg.enviar,leer:()=>ords.get(),guardar:ords.set});\n', ''],
+  ["const ya=ords.get()[Orden.id(p,'e')],r1=", 'const r1='],
+  ["return r2.innerHTML=cart+'<button class=\"p\" disabled>Revisar orden</button>'}", 'return r2.innerHTML=cart}'],
+  ["      ${ya?'<p class=\"av\">Ya mandaste una orden con esta señal. Está en <a href=\"#ordenes\">Órdenes</a>.</p>':''}\n", ''],
+  ["<button class=\"p\" data-a=\"revisar\" ${o.ok&&!ya?'':'disabled'}>Probar con la orden simulada</button>\n", '\n'],
+  ["['ordenes','como','grafico','historial']", "['como','grafico','historial']"],
+  ["else if(h==='ordenes')ordenes();", ''],
+  ["armar:()=>{let d=posicion();const s=par().slice(0,-4);if(ords.get()[Orden.id({s,mio:1,t:d.t},'e')]){cambiaPos(()=>({t:Date.now()}));d=posicion()}\n", 'armar:()=>{const d=posicion(),s=par().slice(0,-4);\n'],
+  ["const k=b.closest('article')?.dataset.k;await A[b.dataset.a](b,k);if(k||b.dataset.a==='borrar')ordenes()});", 'await A[b.dataset.a](b)});'],
+]);
+tramo('terminal.js', '  function dialogo(){', '  // ---- Gráfico para operar por cuenta propia', '');
+tramo('terminal.js', '    lineas:s=>Object.values(ords.get())', '    alLado:x=>', '    lineas:()=>[],\n');
+tramo('terminal.js', "    revisar:dialogo,'cerrar-d'", "  };\n  document.addEventListener('click',async e=>", '');
+tramo('orden-regla.js', '  // Pedidos tal como los describe la documentación v3', '  return {LEV,TOPE,VALE,', '');
+cambiar('orden-regla.js', [['margenPara,id,pedidos,mesa}', 'margenPara,id}']]);
+
+cambiar('terminal.html', [
+  ['<div class="top">Órdenes simuladas: no manda nada a Bitget ni toca tu plata</div>\n', ''],
+  ['<h1>Terminal</h1>', '<h1>Gráficos y señales</h1>'],
+  ['<a href="#ordenes">Órdenes</a>', ''],
+  ['grid-template-columns:repeat(5,1fr)', 'grid-template-columns:repeat(4,1fr)'],
+  ['<script src="bitget-mentira.js"></script>\n', ''],
+  ['<h2>Así sería con plata real</h2>\n<p>Tocás el aviso, revisás la orden y la confirmás vos. La terminal nunca manda nada sola.</p>', '<h2>Cómo se usa</h2>\n<p>Acá ves las señales y el gráfico. Las órdenes se mandan desde la terminal de Bitget.</p>'],
+]);
+tramo('terminal.html', '<details open><summary>Pasos de una orden</summary>', '<details><summary>Operar por tu cuenta</summary>', `<details open><summary>De la señal a la orden</summary><ol>
+<li>Tocá el aviso o la señal y mirá la entrada, el stop y los TP.</li>
+<li>Tocá <b>Operar en Bitget</b>. Se abre la terminal con la orden cargada, y la confirmás ahí con tu huella.</li>
+<li>Los TP, el break even y el cierre se manejan en la terminal.</li></ol></details>
+`);
+tramo('terminal.html', '<details><summary>Si algo falla</summary>', '<p class="n">Datos de la documentación de Bitget', '');
+cambiar('terminal.html', [['<p class="n">Datos de la documentación de Bitget y de pruebas sin clave, 28 de diciembre de 2026. Gráfico hecho', '<p class="n">Gráfico hecho']]);
+
+if (process.env.SIN_API !== '1') {
+  rmSync('bitget-mentira.js');
+  cambiar('terminal-enlace.js', [['Terminal, con órdenes simuladas', 'Gráficos y señales'], ["textContent='Armar orden'", "textContent='Ver y operar'"]]);
+  // El elemento queda escondido porque monedas-ui.js lo lee.
+  tramo('index.html', '<label class="mn-sw"><input type="checkbox" id="mnFlujo"', '<p class="note">Lectura para la próxima hora en 5 niveles.', '<input type="checkbox" id="mnFlujo" hidden>\n      ');
+  tramo('index.html', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte,', '<p class="note">Una hora es muy poco tiempo:', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada si Trading Latino da la salida en la posición que marcaste y cuando el precio llega a las zonas de Fibonacci. Los saltos de volumen se avisan desde Radar.</p>\n      ');
+}
