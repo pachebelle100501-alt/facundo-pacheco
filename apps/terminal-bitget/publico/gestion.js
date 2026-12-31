@@ -1,11 +1,12 @@
 // Manejo de las operaciones: cerrar todo o una parte, cambiar los TP y el stop, break even después del TP1,
 // seguimiento de lo abierto y lo que espera, baja de entradas vencidas y salida por giro.
 import * as A from './avisos-tp.js';
+import * as E from './enlace.js';
 import * as G from './gestion-regla.js';
 import * as L from './logica.js';
 import { mercado } from './mercado.js';
 import * as P from './parciales.js';
-import { borrarPermiso, cambiarEntradas, cambiarModos, cambiarPlanes, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerPlanes, leerRegistro } from './permiso.js';
+import { borrarPermiso, cambiarEntradas, cambiarModos, cambiarPlanes, guardarEnlace, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerPlanes, leerRegistro } from './permiso.js';
 import { REGLAS, pedido, unirPlanes } from './verde-regla.js';
 
 const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto', verde: 'terminal.verde.auto' }; // lo que puede hacer sola con la app cerrada
@@ -21,6 +22,8 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   const { h, p, linea, boton, campo, opciones, signo, conSigno, num, precio, avisar, preguntar, conBoton, fecha } = ui;
   let registro = {};
   let conAvisos = false;
+  let enlazada = null; // cuándo se le mandó la última lectura a la app de alertas
+  let enlace = null;
   let pendiente = null; // { que, symbol } del aviso que se tocó
   let entradas = []; // las que mandó la terminal con vencimiento
   const intentado = {}; // para no repetir el automático en cada lectura
@@ -303,6 +306,10 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       entradas = await leerEntradas();
       conAvisos = await A.activos();
       if (conAvisos) A.sincronizar({ seguir: [...(auto('verde') ? [pedido(Number(localStorage.getItem(VERDE_DESDE)))] : []), ...G.paraAvisos(registro, cuenta), ...G.entradasParaAvisos(entradas, cuenta.ordenes, planesDe(sesion))].slice(0, 12), monedas: G.monedasDe(cuenta) }).catch(() => {}); // se reintenta en la próxima lectura
+      if (!sesion.demo) {
+        enlace = await E.direccion();
+        E.publicar(G.paraEnlace(cuenta, planesDe(sesion)), { hora: cuenta.hora, avisos: conAvisos }).then((t) => { enlazada = t; }, () => {}); // se reintenta en la próxima lectura
+      }
     } catch { /* sin memoria en el navegador no hay break even, pero la cuenta se ve igual */ }
   }
   /** Con la cuenta ya en pantalla: lo que pidió el aviso y el modo automático. */
@@ -424,10 +431,11 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     const seguidas = [...(cuenta?.posiciones || []).map((x) => linea(titulo(x), 'abierta')),
       ...G.esperando(cuenta?.ordenes || []).map(({ o, posSide }) => linea(`${o.symbol} ${posSide}`, venceDe(o) ? `espera hasta ${fecha(venceDe(o))}` : 'espera, sin vencimiento'))];
     const partes = [h('h2', {}, 'En seguimiento'), ...(seguidas.length ? seguidas : [p('Cuando abras una operación o dejes una entrada esperando, aparece acá sola.', 'suave')])];
-    if (cuenta?.posiciones.length) {
-      const { url, faltan } = G.enlaceSeguir(cuenta);
-      if (url) partes.push(h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Seguirlas también en la app de alertas')));
-      if (faltan.length) partes.push(p(`${faltan.join(', ')}: para seguirla allá necesita stop del lado de la pérdida y al menos un TP.`, 'suave'));
+    if (enlace) {
+      partes.push(p(`La app de alertas sigue esta misma lista${enlazada ? `. Última lectura enviada: ${fecha(enlazada)}` : ''}. Se actualiza cada vez que la terminal lee tu cuenta.`, 'suave'),
+        h('p', {}, h('a', { href: enlace, target: '_blank', rel: 'noopener noreferrer' }, 'Enlazar con la app de alertas (una vez por aparato)')),
+        boton('Copiar el enlace', () => navigator.clipboard.writeText(enlace).then(() => avisar('Copiado. En la app de alertas: Pegar el enlace'), () => avisar('No se pudo copiar: usá el enlace de arriba')), 'chico'),
+        p('Si abrís la app de alertas desde su ícono y no quedó enlazada, copiá el enlace y pegalo ahí. No lo compartas: deja ver tus operaciones abiertas.', 'suave'));
     }
     if (!conAvisos) return [...partes, p('Con los avisos activados te llega al celular si se ejecuta el TP1, si el precio llega a tu entrada, si la entrada vence y si hay salida por giro.', 'suave'), boton('Activar avisos', cambiar(A.activar))];
     return [...partes, p('Avisos activados: TP1, llegada a la entrada, entrada vencida y salida por giro.', 'suave'),
@@ -455,5 +463,5 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     vence: (o) => { const v = venceDe(o); return v && linea('Vence', `${fecha(v)}, se da de baja sola`); },
     textoVence: (v) => ` Si no entró antes del ${fecha(v)}, la terminal la da de baja${auto('baja') ? '' : ' (tiene que estar abierta y desbloqueada; para que lo haga cerrada, activalo en Cuenta)'}.`,
     /** Al borrar la clave: no queda ningún permiso ni aviso en el celular. */
-    olvidar: async () => { registro = {}; await apagarAuto(); await guardarRegistro({}); entradas = []; await guardarEntradas([]); await A.apagar(); } };
+    olvidar: async () => { registro = {}; await apagarAuto(); await guardarRegistro({}); entradas = []; await guardarEntradas([]); await guardarEnlace(undefined); enlace = null; enlazada = null; await A.apagar(); } };
 }
