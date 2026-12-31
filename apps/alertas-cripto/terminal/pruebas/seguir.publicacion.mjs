@@ -43,6 +43,19 @@ assert.equal(a.sinGiro, false); assert.ok(claves(a).includes('be'), claves(a).jo
 assert.ok(!claves(b).some((k) => ['be', 'giro', 'firme'].includes(k))); assert.equal(b.consejo, null);
 assert.equal(c.st, 100); assert.ok(!c.error);
 
+// Compras en verde para la terminal: solo las nuevas y vivas, con el enlace entero, y sin molestar al resto de las operaciones.
+const VA = pide('./verde-auto.js');
+const verde = { s: 'PEPE', g: 1, t: ahora - 10 * MIN, ent: 0.00000123, stop: 0.0000011, tp: [0.0000014, 0.0000018, 0.00000246], tps: 0, est: 'abierta' };
+const lectura = { at: ahora, verdes: [verde, { ...verde, s: 'VIEJA', t: ahora - 2 * H }, { ...verde, s: 'ANTES', t: ahora - 50 * MIN }, { ...verde, s: 'STOP', tf: ahora, est: 'stop' }, { ...verde, s: 'COBRO', tps: 1 }], planes: [{ ...verde, s: 'AMARILLA', g: 0 }] };
+const pedida = { id: 'auto:verde', s: 'VERDE', src: 'salto', t: ahora - 40 * MIN, seg: ahora - 40 * MIN };
+const { avisos: verdes } = await VA.responder(pedida, ahora, async () => lectura);
+assert.deepEqual(verdes.map((y) => y.title), ['PEPE: compra en verde']);
+assert.equal(verdes[0].url, `/#senal=verde&s=PEPEUSDT&d=long&e=0.00000123&st=0.0000011&tp=0.0000014,0.0000018,0.00000246&v=${verde.t + 5 * MIN + 12 * H}&t=${verde.t}`);
+assert.ok((await VA.responder(pedida, ahora, async () => null)).error);
+const conVerde = await llamar([pedida, { ...base, id: 'term:SOL:long:1' }]);
+assert.deepEqual(conVerde.map((y) => y.id), ['auto:verde', 'term:SOL:long:1']); assert.equal(conVerde[1].est, b.est);
+assert.deepEqual((await llamar([pedida])).map((y) => y.id), ['auto:verde']);
+
 // Botón: el enlace a la terminal no cambia y lleva los datos para seguirla.
 const w = {}; w.window = w; Object.assign(w, { URLSearchParams, document: { readyState: 'complete', addEventListener() {} }, location: { hash: '' }, addEventListener() {} });
 vm.runInNewContext(readFileSync('terminal-real.js', 'utf8'), w);

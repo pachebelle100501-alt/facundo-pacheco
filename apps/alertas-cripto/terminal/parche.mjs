@@ -84,6 +84,7 @@ if (process.env.SIN_API !== '1') {
     ['${op.fijo?`El stop queda donde está, ${num(op.stop)}. `:', "${op.fijo?String(op.id).startsWith('term:')?`El stop queda donde está, ${num(op.stop)}. `:op.be?'':`Buen momento para pasar el stop a tu entrada, ${num(r.en)}, y asegurar lo ganado. ${op.id.startsWith('verde:')?`El plan que medí lo deja en ${num(op.stop)}. `:''}`:"],
   ]);
   copyFileSync(mio('seguir-consejo.js'), 'seguir-consejo.js');
+  copyFileSync(mio('verde-auto.js'), 'verde-auto.js');
   cambiar('api/seguir.js', [
     ["const R=require('../seguir-regla.js'),", "const R=require('../seguir-regla.js'),C=require('../seguir-consejo.js'),"],
     ['seg:fin(x.seg)?x.seg:null,', 'seg:fin(x.seg)?x.seg:null,be:fin(x.be)?x.be:null,'],
@@ -96,6 +97,7 @@ module.exports=async function(req,res){`],
     ["op.src==='salto'?normal(op):0]);", "op.src==='salto'?normal(op):0,mira?lecturas(op,now):null]);"],
     ['return {id,...r,sinGiro:g===null,avisos:r.ev.map(e=>R.mensaje(op,e,r))}}));', 'const {avisos,consejo}=C.mirar(op,r,v,l,now);\n    return {id,...r,sinGiro:g===null||(mira&&l===null),consejo,avisos:[...r.ev.map(e=>R.mensaje(op,e,r)),...avisos]}}));'],
   ]);
+  appendFileSync('api/seguir.js', `\n${readFileSync(mio('verde-auto-api.js'), 'utf8')}`); // compras en verde para la terminal
   // Lo que se toma con «Operar en Bitget» queda solo en seguimiento.
   const NOTA = 'Al tocarlo queda en seguimiento en la app: te aviso si hay giro de salida, si conviene mantener y cuándo pasar a break even.';
   cambiar('terminal-real.js', [

@@ -14,11 +14,14 @@ if (process.env.PUBLICO) copyFileSync(join(process.env.PUBLICO, 'logica.js'), jo
 else poner('logica.js', `${readFileSync(aca('./doble-logica.mjs'), 'utf8')}
 export const ruta = (c) => c; export const nuevoClientOid = () => 'id'; export const leerLista = (d) => d.list;
 export const interpretar = (j) => (j.code === '00000' ? { tipo: 'ok', datos: j.data } : { tipo: 'rechazo', mensaje: 'Bitget: ' + j.msg + ' (' + j.code + ')' });`);
-for (const n of ['gestion-regla.js', 'sw.js']) copyFileSync(aca(`../publico/${n}`), join(dir, n));
+if (process.env.PUBLICO) copyFileSync(join(process.env.PUBLICO, 'parciales.js'), join(dir, 'parciales.js'));
+else poner('parciales.js', '');
+for (const n of ['gestion-regla.js', 'riesgo.js', 'verde-regla.js', 'sw.js']) copyFileSync(aca(`../publico/${n}`), join(dir, n));
 poner('firma.js', 'export const crearFirmante = () => async () => "firma";');
 poner('mercado.js', `export const horaBitget = () => 1; export const mercado = async () => [{ priceMultiplier: '0.000001', quantityMultiplier: '1', minOrderQty: '1', minOrderAmount: '5' }];`);
 poner('permiso.js', `const m = globalThis.memoria; export const leerRegistro = async () => m.registro; export const guardarRegistro = async (r) => { m.registro = r; };
-export const leerEntradas = async () => []; export const guardarEntradas = async () => {}; export const leerPermiso = async () => ({ clave: 'c', frase: 'f', llave: 'l', demo: false, modos: { be: m.automatico } });`);
+export const leerEntradas = async () => []; export const guardarEntradas = async () => {}; export const leerPermiso = async () => ({ clave: 'c', frase: 'f', llave: 'l', demo: false, modos: { be: m.automatico } });
+export const [cambiarEntradas, cambiarPlanes, guardarAvisado, leerAvisado, leerPlanes, tomarVerde] = Array(6).fill(async () => []);`);
 
 // La posición empezó en 31130 y el TP1 cerró la mitad. El stop conserva la cantidad del principio.
 const x = { symbol: 'BLURUSDT', posSide: 'long', total: '15565', avgPrice: '0.002736', markPrice: '0.002811', marginMode: 'crossed' };
