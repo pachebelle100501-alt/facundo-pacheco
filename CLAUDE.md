@@ -37,6 +37,7 @@ Respuestas breves y precisas. Ahorrar tokens.
 - Editar video: `heditor`, `aip:aip`
 - Fotos de producto: `product-shots`
 - Tecnom CRM: `tecnom-al-dia`
+- Proyecto nuevo propio (herramienta, API interna, prototipo): lenguaje Blood, según `docs/blood/README.md`. No en proyectos existentes ni sitios de clientes.
 
 ## Carpetas
 - `web/<sitio>/` · `apps/<app>/` · `automatizaciones/<flujo>/`
