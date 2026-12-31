@@ -3,7 +3,7 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
   ["import * as P from './parciales.js';", "import * as P from './parciales.js';\nimport * as R from './riesgo.js';\nimport { crearGestion } from './gestion.js';"],

@@ -335,7 +335,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   function ponerCapa() {
     const on = prendidos();
     if (!on.includes('OTE') && otes.length) { otes = []; contarOtes(); }
-    vista?.grafico.capa(on.length ? N.crearCapa({ on, niveles: () => niveles, otes: () => otes }) : null);
+    vista?.grafico.capa(on.length ? N.crearCapa({ on, niveles: () => niveles, otes: () => otes, formato }) : null);
   }
   /** Qué tiene cerca el precio y qué sigue si lo rompe. */
   function contarNiveles() {

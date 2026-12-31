@@ -175,12 +175,12 @@ test('OTE: viene prendida aunque ya hubiera elegido otros niveles, y se puede ap
   assert.ok(!N.conOte(N.alternar(no, 'FVG')).includes('OTE'));
   assert.deepEqual(N.queLeer(['OTE'], '15m').sort(), ['1D', '4H']);
 });
-test('rótulos: los niveles pegados comparten uno y no llevan precio', () => {
+test('rótulos: POC y liquidaciones llevan su precio, el resto comparte uno sin precio', () => {
   const L = Array.from({ length: 30 }, (_, i) => V(100, 100.5, 99.5, 100, i));
   const op = [];
-  const capa = N.crearCapa({ on: ['POC'], niveles: () => [{ v: 101, nombres: ['POC'] }, { v: 101.5, nombres: ['Liq. shorts ≈'] }, { v: 90, nombres: ['Mín. ayer'] }], otes: () => [{ alto: 97, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '4 h' }, { alto: 97.1, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '1 día' }] });
+  const capa = N.crearCapa({ on: ['POC'], niveles: () => [{ v: 101, nombres: ['POC'] }, { v: 101.5, nombres: ['Liq. shorts ≈'] }, { v: 90, nombres: ['Mín. ayer'] }, { v: 90.5, nombres: ['Mín. semana'] }], formato: (v) => `$${v}`, otes: () => [{ alto: 97, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '4 h' }, { alto: 97.1, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '1 día' }] });
   capa({ L, X: () => 10, Y: (v) => (120 - v) * 10, w: 300, h: 400, r: { from: 0, to: 30 }, op, margen: 6 });
-  assert.deepEqual(op.map((o) => o.t), ['OTE 4 h y 1 día', 'Liq. shorts ≈ + POC', 'Mín. ayer']);
+  assert.deepEqual(op.map((o) => o.t), ['OTE 4 h y 1 día', 'Liq. shorts ≈ $101.5', 'POC $101', 'Mín. semana + Mín. ayer']);
 });
 
 test('varios gráficos: lo guardado se valida y pasar uno al principal los intercambia', async () => {

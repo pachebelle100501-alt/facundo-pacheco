@@ -5,9 +5,11 @@ import * as G from './gestion-regla.js';
 import * as L from './logica.js';
 import { mercado } from './mercado.js';
 import * as P from './parciales.js';
-import { borrarPermiso, cambiarModos, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerRegistro } from './permiso.js';
+import { borrarPermiso, cambiarEntradas, cambiarModos, cambiarPlanes, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerPlanes, leerRegistro } from './permiso.js';
+import { REGLAS, pedido, unirPlanes } from './verde-regla.js';
 
-const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto' }; // lo que puede hacer sola con la app cerrada
+const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto', verde: 'terminal.verde.auto' }; // lo que puede hacer sola con la app cerrada
+const VERDE_DESDE = 'terminal.verde.desde';
 const ORDEN = '/api/v3/trade/place-order';
 const CANCELAR = '/api/v3/trade/cancel-order';
 const EDITAR = '/api/v3/trade/modify-order';
@@ -150,12 +152,13 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
 
   /** Antes de mandar una orden límite, para saber después cuál es y cuándo vence. */
   async function anotarEntrada(e) {
-    entradas = [...entradas, { ...e, vence: e.vence || null, creada: Date.now() }];
-    await guardarEntradas(entradas).catch(() => avisar('Este navegador no guarda datos: si se cierra la terminal, la baja automática se pierde'));
+    const nueva = { ...e, vence: e.vence || null, creada: Date.now() };
+    entradas = [...entradas, nueva];
+    await cambiarEntradas((l) => [...l, nueva]).catch(() => avisar('Este navegador no guarda datos: si se cierra la terminal, la baja automática se pierde'));
   }
   async function olvidarEntrada(clientOid) {
     entradas = entradas.filter((e) => e.clientOid !== clientOid);
-    await guardarEntradas(entradas).catch(() => {});
+    await cambiarEntradas((l) => l.filter((e) => e.clientOid !== clientOid)).catch(() => {});
   }
   const venceDe = (o) => entradas.find((e) => e.clientOid === o.clientOid)?.vence;
   async function darDeBaja({ e, orden }) {
@@ -165,7 +168,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     const { ordenes, posiciones } = estado().cuenta;
     if (ordenes.some((o) => o.orderId === orden.orderId)) throw new Error(r.mensaje || 'Bitget todavía la muestra');
     entradas = entradas.map((x) => (x.clientOid === e.clientOid ? { ...x, baja: true } : x));
-    await guardarEntradas(entradas).catch(() => {});
+    await cambiarEntradas((l) => l.map((x) => (x.clientOid === e.clientOid ? { ...x, baja: true } : x))).catch(() => {});
     const entro = posiciones.some((x) => G.claveDe(x) === G.claveDe(e));
     avisar(entro ? `Venció la entrada de ${nombre}. Hay una posición abierta: revisala` : `Venció la entrada de ${nombre} y la di de baja`);
   }
@@ -289,12 +292,17 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   async function alLeer() {
     const { sesion, cuenta } = estado();
     try {
+      // Los TP de lo que abrió sola con la terminal cerrada pasan a esta lista.
+      const suyos = (await leerPlanes()).filter((q) => Boolean(q.demo) === Boolean(sesion.demo));
+      const unidos = unirPlanes(suyos, planesDe(sesion));
+      for (const u of unidos) guardarPlan(u.id, u.app);
+      if (unidos.length) await cambiarPlanes((l) => l.flatMap((q) => { const u = unidos.find((v) => v.id === q.clientOid); return u ? (u.cerrada ? [u.cerrada] : []) : [q]; }));
       registro = G.avanzarBe(await leerRegistro(), { ...cuenta, planes: planesDe(sesion), ahora: Date.now() });
       await guardarRegistro(registro);
-      entradas = G.limpiarEntradas(await leerEntradas(), cuenta.ordenes, Date.now());
-      await guardarEntradas(entradas);
+      await cambiarEntradas((l) => G.limpiarEntradas(l, cuenta.ordenes, Date.now()));
+      entradas = await leerEntradas();
       conAvisos = await A.activos();
-      if (conAvisos) A.sincronizar({ seguir: [...G.paraAvisos(registro, cuenta), ...G.entradasParaAvisos(entradas, cuenta.ordenes, planesDe(sesion))].slice(0, 12), monedas: G.monedasDe(cuenta) }).catch(() => {}); // se reintenta en la próxima lectura
+      if (conAvisos) A.sincronizar({ seguir: [...(auto('verde') ? [pedido(Number(localStorage.getItem(VERDE_DESDE)))] : []), ...G.paraAvisos(registro, cuenta), ...G.entradasParaAvisos(entradas, cuenta.ordenes, planesDe(sesion))].slice(0, 12), monedas: G.monedasDe(cuenta) }).catch(() => {}); // se reintenta en la próxima lectura
     } catch { /* sin memoria en el navegador no hay break even, pero la cuenta se ve igual */ }
   }
   /** Con la cuenta ya en pantalla: lo que pidió el aviso y el modo automático. */
@@ -372,23 +380,33 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   }
   const roi = (x) => { const r = G.roiDe(x); return r === null ? null : linea('ROI', `${conSigno(r)}%`, signo(r)); };
 
+  const losModos = () => Object.fromEntries(Object.keys(AUTO).map((m) => [m, auto(m)]));
   /** Prende o apaga lo que la terminal puede hacer cerrada. Sin nada prendido, el permiso se borra del celular. */
   async function apagarAuto(...cuales) {
     for (const m of cuales.length ? cuales : Object.keys(AUTO)) localStorage.removeItem(AUTO[m]);
-    await (auto('be') || auto('baja') ? cambiarModos({ be: auto('be'), baja: auto('baja') }) : borrarPermiso());
+    const modos = losModos();
+    await (Object.values(modos).some(Boolean) ? cambiarModos(modos) : borrarPermiso());
   }
   const EXPLICA = {
     be: ['Break even automático', 'Cuando se ejecute el TP1, el stop pasa solo a tu entrada, aunque la terminal esté cerrada o bloqueada.'],
     baja: ['Baja automática', 'Cuando venza una entrada que mandaste desde una señal, se cancela sola aunque la terminal esté cerrada o bloqueada.'],
+    verde: ['Abrir solas las compras en verde', 'Cuando salga una compra en semáforo verde nueva, la terminal manda la orden REAL a Bitget sin preguntarte, aunque esté cerrada o bloqueada. Las demás señales siguen a mano.'],
   };
+  const DETALLE = { verde: () => [
+    linea('Si salta el stop, perdés', `${REGLAS.riesgo} % de la cuenta`), linea('Apalancamiento', 'El máximo del contrato'), linea('Margen', 'Cruzado'), linea('Cantidad de operaciones', 'Sin tope'),
+    linea('No abre si el MMR pasa', `${REGLAS.mmr} %`), linea('No abre si todos los stops juntos pasan', `${REGLAS.juntos} % de la cuenta`),
+    p('Va con stop y los 3 TP, y se da de baja si no entró en 12 horas. No abre si ya tenés algo en esa moneda, si alguna posición no tiene stop o si el mínimo de Bitget arriesga más de 1 %.', 'suave'),
+    p('El stop sale a mercado: con un movimiento brusco podés perder más de 1 %. No la cierra por tiempo: el plan medido sale a los 7 días y eso queda a mano. Apagarlo no cierra ni cancela lo que ya abrió.', 'alerta')] };
   async function prenderAuto(modo) {
-    const si = await preguntar(EXPLICA[modo][0], [p(EXPLICA[modo][1]),
+    const si = await preguntar(EXPLICA[modo][0], [...(modo === 'verde' ? [real()] : []), p(EXPLICA[modo][1]), ...(DETALLE[modo]?.() || []),
       p('Para eso este celular guarda un permiso para firmar en Bitget sin pedir la huella. Tu clave no sale del celular ni va a otro servidor, y no tiene permiso de retiro.'),
       p('Mientras esté prendido, alguien con tu celular desbloqueado podría aprovechar ese permiso. Apagalo cuando no lo uses.', 'alerta'),
       p('Se revisa cada 2 minutos, más o menos. Necesita internet y que el ahorro de batería no frene el navegador. Si no puede, te avisa para hacerlo a mano.', 'suave')], 'Prender automático');
     if (!si) return;
-    await guardarPermiso(estado().sesion, { be: auto('be'), baja: auto('baja'), [modo]: true });
+    await guardarPermiso(estado().sesion, { ...losModos(), [modo]: true });
+    if (modo === 'verde') localStorage.setItem(VERDE_DESDE, String(Date.now())); // las señales de antes no se abren
     localStorage.setItem(AUTO[modo], '1');
+    if (modo === 'verde') refrescar(); // le avisa al servidor de avisos
     avisar('Automático prendido');
   }
   function elegirAuto(modo, texto, aMano, sola) {
@@ -406,18 +424,24 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     const seguidas = [...(cuenta?.posiciones || []).map((x) => linea(titulo(x), 'abierta')),
       ...G.esperando(cuenta?.ordenes || []).map(({ o, posSide }) => linea(`${o.symbol} ${posSide}`, venceDe(o) ? `espera hasta ${fecha(venceDe(o))}` : 'espera, sin vencimiento'))];
     const partes = [h('h2', {}, 'En seguimiento'), ...(seguidas.length ? seguidas : [p('Cuando abras una operación o dejes una entrada esperando, aparece acá sola.', 'suave')])];
+    if (cuenta?.posiciones.length) {
+      const { url, faltan } = G.enlaceSeguir(cuenta);
+      if (url) partes.push(h('p', {}, h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Seguirlas también en la app de alertas')));
+      if (faltan.length) partes.push(p(`${faltan.join(', ')}: para seguirla allá necesita stop del lado de la pérdida y al menos un TP.`, 'suave'));
+    }
     if (!conAvisos) return [...partes, p('Con los avisos activados te llega al celular si se ejecuta el TP1, si el precio llega a tu entrada, si la entrada vence y si hay salida por giro.', 'suave'), boton('Activar avisos', cambiar(A.activar))];
     return [...partes, p('Avisos activados: TP1, llegada a la entrada, entrada vencida y salida por giro.', 'suave'),
       elegirAuto('be', 'Stop a break even cuando toca el TP1', 'Lo confirmo yo', 'Automático'),
       elegirAuto('baja', 'Dar de baja la entrada vencida', 'Con la terminal abierta', 'También cerrada'),
+      elegirAuto('verde', 'Abrir las compras en semáforo verde', 'Las mando yo', 'Automático'),
       boton('Apagar avisos', cambiar(async () => { await apagarAuto(); await A.apagar(); }), 'chico')];
   }
   /** Lo que se ve con la terminal bloqueada. */
   const PIDE = { be: (s) => `pasar el stop de ${s} a break even`, giro: (s) => `decidir qué hacer con ${s}: hay salida por giro`, vence: (s) => `dar de baja la entrada vencida de ${s}`, entro: (s) => `ver si entró tu orden de ${s}` };
   const enBloqueada = () => [
     pendiente && p(`Desbloqueá para ${PIDE[pendiente.que](pendiente.symbol)}.`, 'alerta'),
-    (auto('be') || auto('baja')) && h('div', { className: 'recuadro' }, h('strong', {}, 'Automático prendido'),
-      p(`${[auto('be') && 'Break even', auto('baja') && 'Baja de entradas vencidas'].filter(Boolean).join(' y ')}. Sigue activo con la terminal bloqueada.`),
+    Object.keys(AUTO).some(auto) && h('div', { className: 'recuadro' }, h('strong', {}, 'Automático prendido'),
+      p(`${[auto('verde') && 'Compras en verde', auto('be') && 'Break even', auto('baja') && 'Baja de entradas vencidas'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Sigue activo con la terminal bloqueada.`),
       boton('Apagar', (e) => conBoton(e.currentTarget, async () => { await apagarAuto(); verBloqueada(); }), 'chico'))].filter(Boolean);
 
   function tomarAviso() {

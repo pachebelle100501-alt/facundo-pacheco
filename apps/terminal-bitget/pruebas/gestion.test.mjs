@@ -66,6 +66,17 @@ test('break even: a favor, sin perder el TP y nunca hacia atrás', () => {
   assert.equal(G.armarBe({ x: largo, estrategias: [], contrato, holdMode: 'hedge_mode', nuevoId })[0].datos.side, 'sell');
   assert.throws(() => G.armarBe({ x: { ...largo, markPrice: '59900' }, estrategias: base, contrato, holdMode: 'hedge_mode', nuevoId }), /volvió/);
 });
+test('después del TP1 ningún cambio pide más que lo que queda (Bitget 25157)', () => {
+  for (const x of [{ ...largo, total: '0.2' }, { ...corto, total: '0.2' }]) {
+    const d = x.posSide === 'long' ? 1 : -1;
+    const puestas = [E('S', { posSide: x.posSide, qty: '0.3', stopLoss: String(60000 - d * 2000), takeProfit: String(60000 + d * 6000) }), E('B', { posSide: x.posSide, qty: '0.1', takeProfit: String(60000 + d * 4000) })];
+    const be = G.armarBe({ x, estrategias: puestas, contrato, holdMode: 'hedge_mode', nuevoId });
+    assert.equal(be.length, 1);
+    assert.equal(be[0].datos.orderId, 'S'); assert.equal(be[0].datos.qty, '0.2'); assert.equal(Number(be[0].datos.takeProfit), 60000 + d * 6000);
+    const editar = G.armarCambios({ x, estrategias: puestas, plan: null, contrato, holdMode: 'hedge_mode', nuevoId, valores: { stop: String(60000 - d * 1000), 'tp:B': String(60000 + d * 4500), 'tp:S': String(60000 + d * 7000) } });
+    assert.deepEqual(editar.map((c) => [c.datos.orderId, c.datos.qty]).sort(), [['B', '0.1'], ['S', '0.2']]);
+  }
+});
 test('todo lo que cierra lleva posSide o reduceOnly, nunca los dos (Bitget 25238)', () => {
   for (const x of [largo, corto]) for (const holdMode of ['hedge_mode', 'one_way_mode']) {
     const tp = x.posSide === 'long' ? '63000' : '57000';
@@ -221,4 +232,11 @@ test('editar con las cuentas reales de una orden nueva', { skip: !process.env.PU
   assert.equal(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(60000, 0.3, tps) }).textos.length, 0);
   assert.deepEqual(G.armarEdicion({ o, plan, objetivos: tps, apertura: abrir(59500, 0.2, tps) }).textos, ['Entrada: de 60.000 a 59.500', 'Cantidad: de 0,3 a 0,2']);
   assert.throws(() => abrir(57000, 0.3, tps), /stop/);
+});
+
+test('enlace para seguir las posiciones en la app de alertas: solo precios', () => {
+  const { url, faltan } = G.enlaceSeguir({ posiciones: [largo, { ...corto, symbol: 'SOLUSDT' }], estrategias: base });
+  assert.equal(url, 'https://alertas-cripto.vercel.app/#seguir=BTC,long,60000.04,58000,62000/64000/66000');
+  assert.deepEqual(faltan, ['SOLUSDT']); // sin stop ni TP
+  assert.equal(G.enlaceSeguir({ posiciones: [], estrategias: [] }).url, null);
 });

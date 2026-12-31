@@ -22,7 +22,9 @@ export const pendientesDe = (plan) => (plan ? plan.objetivos.slice(0, -1).flatMa
 
 /** Lo que se manda para cambiar un TP o un stop. Lleva siempre los dos precios, para no perder el que no cambia. */
 export function cuerpoModificar(x, e, { takeProfit, stopLoss }) {
-  const nuevo = { orderId: e.orderId, qty: Number(e.qty) > 0 ? String(e.qty) : String(x.total) };
+  // Al ejecutarse un TP la posición se achica, pero el stop conserva la cantidad original. Si se manda esa, Bitget rechaza el cambio (25157).
+  const entra = Number(e.qty) > 0 && Number(e.qty) <= Number(x.total);
+  const nuevo = { orderId: e.orderId, qty: String(entra ? e.qty : x.total) };
   for (const [lado, precio, corto, cambio] of [['takeProfit', e.takeProfit, 'tp', takeProfit], ['stopLoss', e.stopLoss, 'sl', stopLoss]]) {
     if (!cambio && !(Number(precio) > 0)) continue;
     nuevo[lado] = String(cambio || precio);
@@ -215,6 +217,23 @@ export function paraAvisos(registro, { posiciones, estrategias }) {
     return [{ id: `term:${x.symbol.slice(0, -4)}:${x.posSide}:${r.desde.toString(36)}`, s: x.symbol.slice(0, -4), src: 'salto', mk: 'USDT-FUTURES', d: signo,
       ent: en, stop, tp: [r.tp1, r.tp2 && (r.tp2 - r.tp1) * signo > 0 ? r.tp2 : lejos], t: r.desde, exp: r.desde + 30 * 864e5, en, te: r.desde, seg: r.desde }];
   }).slice(0, 12);
+}
+
+/**
+ * Enlace que suma las posiciones abiertas al seguimiento de la app de alertas: moneda, lado, entrada, stop y TP. Sin tamaño ni plata.
+ * Va después del #, así que no sale del navegador. Las que no tienen stop o TP no se pueden seguir y quedan en faltan.
+ */
+export function enlaceSeguir({ posiciones, estrategias }) {
+  const faltan = [];
+  const van = posiciones.flatMap((x) => {
+    const { signo } = lados[x.posSide];
+    const en = Number(x.avgPrice);
+    const stop = Number(stopsDe(x, estrategias)[0]?.stopLoss);
+    const tps = tpsDe(x, estrategias).map((t) => Number(t.precio)).filter((v) => (v - en) * signo > 0).sort((a, b) => (a - b) * signo).slice(0, 3);
+    if (!/^[A-Z0-9]{1,20}USDT$/.test(x.symbol) || !(stop > 0) || (en - stop) * signo <= 0 || !tps.length) { faltan.push(x.symbol); return []; }
+    return [[x.symbol.slice(0, -4), x.posSide, en, stop, tps.join('/')].join(',')];
+  }).slice(0, 12);
+  return { url: van.length ? `https://alertas-cripto.vercel.app/#seguir=${van.join(';')}` : null, faltan };
 }
 
 // ---------- Orden de las posiciones ----------

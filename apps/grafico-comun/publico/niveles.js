@@ -175,6 +175,9 @@ export function queLeer(on, marco) {
 }
 
 /** Junta los niveles prendidos: [{ v, nombres }]. Los que caen casi en el mismo precio van en una sola línea. velas: { '1H': [...] }. semanas: arma semanales con diarias. */
+/** Las que llevan línea más marcada y su precio escrito. */
+const fuerte = (n) => n === 'POC' || n.startsWith('Liq');
+
 export function armarNiveles({ on, marco, velas, interes, semanas }) {
   const N = [];
   const poner = (v, nombre) => { if (v > 0) N.push({ v, nombre }); };
@@ -195,8 +198,10 @@ export function armarNiveles({ on, marco, velas, interes, semanas }) {
   const juntos = [];
   for (const x of N.sort((a, b) => a.v - b.v)) {
     const u = juntos.at(-1);
-    if (u && x.v - u.desde <= cerca) { u.nombres.push(x.nombre); u.suma += x.v; u.v = u.suma / u.nombres.length; }
-    else juntos.push({ desde: x.v, suma: x.v, v: x.v, nombres: [x.nombre] });
+    const f = fuerte(x.nombre);
+    // Un POC o una liquidación nunca se promedia: el precio escrito tiene que ser el suyo.
+    if (u && x.v - u.desde <= cerca && !(f && u.f)) { u.nombres.push(x.nombre); u.suma += x.v; u.v = f ? x.v : u.f ? u.v : u.suma / u.nombres.length; u.f ||= f; }
+    else juntos.push({ desde: x.v, suma: x.v, v: x.v, nombres: [x.nombre], f });
   }
   // Los dos más cercanos de cada lado: más líneas tapan las velas. Las liquidaciones van siempre, porque suelen quedar más lejos.
   const px = alguna.at(-1).close;
@@ -229,9 +234,10 @@ const JUNTOS = 14; // píxeles: dos niveles más pegados que esto llevan un solo
 /**
  * Dibuja todo debajo de los dibujos del usuario. Devuelve la función que llama grafico.js cuando cambia algo a la vista.
  * Los textos no se dibujan acá: van a op como { p: prioridad, t, c, z: tamaño, en: [[x, y, ancla]] } y grafico.js pone los que entran sin tapar a otro.
+ * formato: cómo se escribe un precio de este contrato.
  * margen: desde dónde escribir a la izquierda, para no quedar bajo los agarres del stop y los TP.
  */
-export function crearCapa({ on, niveles, otes = () => [] }) {
+export function crearCapa({ on, niveles, otes = () => [], formato = String }) {
   let clave = '';
   let E = [];
   let B = [];
@@ -266,12 +272,20 @@ export function crearCapa({ on, niveles, otes = () => [] }) {
     }
     const grupos = [];
     for (const n of niveles().map((x) => ({ ...x, y: Y(x.v) })).filter((x) => adentro(x.y)).sort((a, b) => a.y - b.y)) {
-      const liq = n.nombres.every((x) => x.startsWith('Liq'));
-      g += `<line data-n="nivel" x1="0" y1="${n.y}" x2="${w}" y2="${n.y}" stroke="${liq ? VIOLETA : CELESTE}" stroke-width="1" stroke-opacity=".5" stroke-dasharray="1 5"/>`;
+      const f = n.nombres.filter(fuerte);
+      const c = f.some((x) => x !== 'POC') ? VIOLETA : CELESTE;
+      g += `<line data-n="nivel" x1="0" y1="${n.y}" x2="${w}" y2="${n.y}" stroke="${c}" ${f.length ? 'stroke-width="1.6" stroke-opacity=".9" stroke-dasharray="6 4"' : 'stroke-width="1" stroke-opacity=".5" stroke-dasharray="1 5"'}/>`;
+      if (f.length) {
+        const resto = n.nombres.filter((x) => !fuerte(x));
+        const xs = [[margen], [margen + 80], [w / 2, 'middle'], [w - 6, 'end']];
+        // Va antes que los rótulos del Fibonacci, que tienen más lugares donde correrse.
+        op.push({ p: 0.5, t: `${f[0]} ${formato(n.v)}${resto.length ? ` + ${resto[0]}` : ''}`, c, z: 11, en: xs.flatMap(([x, m]) => [[x, n.y - 4, m], [x, n.y + 12, m]]) });
+        continue;
+      }
       const u = grupos.at(-1);
-      if (u && n.y - u.y < JUNTOS) { u.nombres.push(...n.nombres); u.liq &&= liq; u.fin = n.y; } else grupos.push({ y: n.y, fin: n.y, nombres: [...n.nombres], liq });
+      if (u && n.y - u.y < JUNTOS) { u.nombres.push(...n.nombres); u.fin = n.y; } else grupos.push({ y: n.y, fin: n.y, nombres: [...n.nombres] });
     }
-    for (const n of grupos) op.push({ p: 3, t: `${n.nombres.slice(0, 2).join(' + ')}${n.nombres.length > 2 ? ' +' : ''}`, c: n.liq ? VIOLETA : CELESTE, z: 10, en: [[margen, n.y - 4], [margen, n.fin + 11], [margen + 80, n.y - 4], [margen + 80, n.fin + 11]] });
+    for (const n of grupos) op.push({ p: 3, t: `${n.nombres.slice(0, 2).join(' + ')}${n.nombres.length > 2 ? ' +' : ''}`, c: CELESTE, z: 10, en: [[margen, n.y - 4], [margen, n.fin + 11], [margen + 80, n.y - 4], [margen + 80, n.fin + 11]] });
     return g;
   };
 }
