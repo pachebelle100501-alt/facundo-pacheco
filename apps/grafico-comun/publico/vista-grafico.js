@@ -6,7 +6,7 @@ import { medir } from './aciertos.js';
 import { prepararSonido, revisar, sonar, vigilar } from './avisos.js';
 import { crearBuscador } from './contratos.js';
 import { crearFicha } from './ficha.js';
-import { aVela, crearFuente, semanas } from './historia.js';
+import { aVela, crearFuente, semanas, hayHueco } from './historia.js';
 import { historial } from './mercado.js';
 import { crearMini, intercambiar, leerCuantos, leerMinis, leyenda, MAXIMO, SIN_PANEL } from './mosaico.js';
 import * as N from './niveles.js';
@@ -32,7 +32,9 @@ const COLORES = [['#8fc3ff', 'Celeste'], ['#4fd18b', 'Verde'], ['#ff7b7b', 'Rojo
 const PUNTOS = { horizontal: ['Precio'], alerta: ['Avisar en'], canal: ['Punto 1', 'Punto 2', 'Ancho'] };
 
 const cargarScript = (src) => new Promise((listo, falla) => {
-  const s = Object.assign(document.createElement('script'), { src, onload: listo, onerror: () => { s.remove(); falla(new Error('No pude cargar el gráfico')); } });
+  const mal = () => { clearTimeout(tope); s.remove(); falla(new Error('No pude cargar el gráfico')); };
+  const s = Object.assign(document.createElement('script'), { src, onload: () => { clearTimeout(tope); listo(); }, onerror: mal });
+  const tope = setTimeout(mal, 20000);
   document.head.append(s);
 });
 let biblioteca = null;
@@ -79,6 +81,10 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   let reloj = null;
   let relojDivergencias = null;
   let turno = 0;
+  let pedido = null; // la moneda que se quiere ver, aunque todavía no haya cargado
+  let falla = null; // { symbol, vuelta } si el último intento no salió
+  let relojFalla = null;
+  let latido = null;
   let niveles = []; // [{ v, nombres }] de la moneda y el tiempo que se ven
   let otes = []; // zonas OTE de la moneda, de 4 h y de 1 día
   let relojNiveles = null;
@@ -157,7 +163,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
       const r = intercambiar(quePintan(), i, { s: antes, m: marco });
       ajustar({ minis: r.minis });
       ponerMarco(r.principal.m);
-      if (r.principal.s === antes) ver(antes).catch((error) => { tramo.textContent = error.message; });
+      if (r.principal.s === antes) ver(antes).catch(() => {});
       else alElegir(r.principal.s);
     } });
   /** Muestra los que se pidieron y apaga el resto. Se puede llamar siempre: el que ya está bien no se vuelve a leer. */
@@ -189,7 +195,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   }
   function elegirMarco(valor) {
     ponerMarco(valor);
-    if (vista) ver(vista.symbol).catch((error) => { tramo.textContent = error.message; });
+    if (pedido) ver(pedido).catch(() => {});
   }
 
   // ---------- Dibujos
@@ -368,7 +374,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
         if (!sigue()) return;
       }
       if (on.includes('LIQ')) {
-        try { const r = await mercado('open-interest-history', { symbol, period: '1h' }); interes = r?.list || r; } catch { falta = true; }
+        try { const r = await mercado('open-interest-history', { symbol, period: '1h' }, { fondo: true }); interes = r?.list || r; } catch { falta = true; }
         if (!sigue()) return;
       }
       // Si algo no se pudo leer se muestra lo demás; lo viejo no queda dibujado como si fuera de ahora.
@@ -406,7 +412,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     const ahora = Date.now();
     for (const [k, x] of leidas) if (ahora - x.hora > VALEN_VELAS_MS) leidas.delete(k);
     if (!leidas.has(clave)) {
-      const x = { hora: ahora, velas: mercado('candles', { symbol, interval, limit }).then((L) => L.map(aVela).sort((a, b) => a.timestamp - b.timestamp)) };
+      const x = { hora: ahora, velas: mercado('candles', { symbol, interval, limit }, { fondo: true }).then((L) => L.map(aVela).sort((a, b) => a.timestamp - b.timestamp)) };
       leidas.set(clave, x);
       x.velas.catch(() => { if (leidas.get(clave) === x) leidas.delete(clave); });
     }
@@ -456,7 +462,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     } catch { if (mio === turno) acierto.textContent = 'No pude medir el acierto de las divergencias. Tocá el tiempo para reintentar.'; }
   }
 
-  function pausar() { turno++; minis.forEach((m) => m.pausar()); clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); clearTimeout(relojNiveles); if (caja.classList.contains('lleno')) agrandar.click(); }
+  function pausar() { turno++; falla = null; latido = null; clearTimeout(relojFalla); minis.forEach((m) => m.pausar()); clearInterval(reloj); reloj = null; clearTimeout(relojDivergencias); clearTimeout(relojNiveles); if (caja.classList.contains('lleno')) agrandar.click(); }
 
   function ponerBotones(G) {
     if (herramientas.childElementCount) return;
@@ -474,8 +480,22 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     }));
   }
 
-  async function ver(symbol) {
+  // Al volver a la app o recuperar internet: reintenta lo que falló o pone al día las velas.
+  const despertar = () => {
+    if (document.hidden) return;
+    if (falla) ver(falla.symbol).catch(() => {});
+    else latido?.();
+  };
+  document.addEventListener('visibilitychange', despertar);
+  window.addEventListener('online', despertar);
+
+  /** vuelta: cuántas veces ya se reintentó solo. */
+  async function ver(symbol, vuelta = 0) {
     turno++;
+    pedido = symbol;
+    falla = null;
+    latido = null;
+    clearTimeout(relojFalla);
     clearInterval(reloj);
     reloj = null;
     clearTimeout(relojDivergencias);
@@ -491,22 +511,27 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     acierto.textContent = 'Midiendo las divergencias pasadas…';
     elContrato.textContent = `${symbol} ▾`;
     tramo.textContent = otra ? `Leyendo ${symbol}…` : '';
-    if (otra) { elPrecio.textContent = ''; zona = null; marcar(null); MARCOS.forEach((_, i) => anotar(i, '…')); }
+    if (otra) { elPrecio.textContent = ''; zona = null; marcar(null); MARCOS.forEach((_, i) => anotar(i, '…')); vista?.grafico.quitar(); vista = null; } // las velas de otra moneda no pueden quedar bajo este nombre
     ficha.elegir(symbol);
-    const G = await cargarBiblioteca();
-    if (mio !== turno) return;
-    ponerBotones(G);
     const visto = marco;
-    const fuente = crearFuente({ symbol, marco: visto, paso: G.PASO[visto], mercado, sigue: () => mio === turno });
+    let G;
+    let fuente;
     let contrato;
     let datos;
     try {
+      G = await cargarBiblioteca();
+      if (mio !== turno) return;
+      ponerBotones(G);
+      fuente = crearFuente({ symbol, marco: visto, paso: G.PASO[visto], mercado, sigue: () => mio === turno });
       [[contrato], datos] = await Promise.all([mercado('instruments', { symbol }), fuente.abrir()]);
       if (mio !== turno) return;
-      if (!contrato || !datos.length) throw new Error(`Bitget no tiene futuros USDT de ${symbol}`);
+      if (!contrato || !datos.length) throw Object.assign(new Error(`Bitget no tiene futuros USDT de ${symbol}`), { definitivo: true });
     } catch (error) {
       if (mio !== turno) return;
-      tramo.textContent = `No pude leer ${symbol}. Probá de nuevo o elegí otro contrato.`;
+      if (error.definitivo) { tramo.textContent = `${error.message}. Elegí otro contrato.`; throw error; }
+      tramo.replaceChildren(`No pude leer ${symbol}. Reintento solo. `, boton('Reintentar ahora', () => ver(symbol).catch(() => {})));
+      falla = { symbol };
+      relojFalla = setTimeout(() => { if (mio === turno) ver(symbol, vuelta + 1).catch(() => {}); }, Math.min(3000 * 2 ** vuelta, 30000));
       throw error;
     }
     vista?.grafico.quitar();
@@ -545,19 +570,23 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     probarAlertas(symbol, vista.ultima.close);
     verDivergencias(symbol, mio);
     medirAlVer(symbol, mio);
-    reloj = setInterval(async () => {
-      if (document.hidden) return;
+    let leyendo = false;
+    latido = async () => {
+      if (document.hidden || leyendo || mio !== turno) return;
+      leyendo = true;
       try {
         const nuevas = await fuente.ultimas();
         if (mio !== turno) return;
+        if (hayHueco(vista.ultima, nuevas)) { ver(symbol).catch(() => {}); return; }
         nuevas.forEach((x) => grafico.ultima(x));
         vista = { ...vista, ultima: nuevas.at(-1) };
         elPrecio.classList.remove('viejo');
         pintar();
         contarNiveles();
         probarAlertas(symbol, vista.ultima.close);
-      } catch { if (mio === turno) elPrecio.classList.add('viejo'); }
-    }, REFRESCO_MS);
+      } catch { if (mio === turno) elPrecio.classList.add('viejo'); } finally { leyendo = false; }
+    };
+    reloj = setInterval(latido, REFRESCO_MS);
     guardados.clear();
     ponerMosaico();
   }

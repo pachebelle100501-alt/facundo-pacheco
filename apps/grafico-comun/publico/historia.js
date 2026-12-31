@@ -30,6 +30,9 @@ export function semanas(dias) {
   return L;
 }
 
+/** Con el celular dormido pasaron velas que no se leyeron: hay que volver a pedir el tramo entero. */
+export const hayHueco = (ultima, nuevas) => nuevas.length > 0 && nuevas[0].timestamp > ultima.timestamp;
+
 const desdeElLunes = (dias) => { const i = dias.findIndex((d) => lunesDe(d.timestamp) === d.timestamp); return i > 0 ? dias.slice(i) : dias; };
 
 /** Fuente de velas de un gráfico: abrir(), anteriores() y ultimas(). paso: milisegundos de cada vela que se pide a Bitget. */

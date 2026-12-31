@@ -2,7 +2,7 @@
 // Muestran velas, medias, tus dibujos y tus líneas. Se dibuja, se edita y se opera solo en el principal.
 /* global Grafico */
 
-import { crearFuente } from './historia.js';
+import { crearFuente, hayHueco } from './historia.js';
 import { boton, h, p, precio as formato } from './ui.js';
 
 export const MAXIMO = 4;
@@ -38,6 +38,7 @@ export function crearMini({ mercado, marcos, dibujos, lineas, indicadores, alCon
   let turno = 0;
   let reloj = null;
   let aLaVista = true;
+  let relojFalla = null;
   const contrato = boton('', alContrato, 'contrato-actual');
   const tiempo = h('select', { ariaLabel: 'Tiempo de cada vela' }, ...marcos.map(([value, t]) => h('option', { value }, t)));
   tiempo.addEventListener('change', (e) => { e.stopPropagation(); alMarco(tiempo.value); });
@@ -57,10 +58,10 @@ export function crearMini({ mercado, marcos, dibujos, lineas, indicadores, alCon
     // Sin id: acá las líneas se miran, no se deslizan.
     vista.grafico.fijas(lineas(vista.symbol).map(({ v, n, c }) => ({ v, c, n: `${n} ${formato(v)}` })));
   }
-  function pausar() { turno++; clearInterval(reloj); reloj = null; }
+  function pausar() { turno++; clearTimeout(relojFalla); clearInterval(reloj); reloj = null; }
   function quitar() { pausar(); vista?.grafico.quitar(); vista = null; lienzo.replaceChildren(); }
 
-  async function ver(symbol, marco) {
+  async function ver(symbol, marco, vuelta = 0) {
     contrato.textContent = `${symbol.replace(/USDT$/, '')} ▾`;
     tiempo.value = marco;
     if (reloj && vista?.symbol === symbol && vista.marco === marco) return pintar();
@@ -85,7 +86,9 @@ export function crearMini({ mercado, marcos, dibujos, lineas, indicadores, alCon
       estado.textContent = '';
       pintar();
     } catch {
-      if (mio === turno) estado.replaceChildren(`No pude leer ${symbol}. `, boton('Reintentar', () => ver(symbol, marco)));
+      if (mio !== turno) return undefined;
+      estado.replaceChildren(`No pude leer ${symbol}. `, boton('Reintentar', () => ver(symbol, marco)));
+      relojFalla = setTimeout(() => { if (mio === turno) ver(symbol, marco, vuelta + 1); }, Math.min(4000 * 2 ** vuelta, 30000));
       return undefined;
     }
     reloj = setInterval(async () => {
@@ -93,6 +96,7 @@ export function crearMini({ mercado, marcos, dibujos, lineas, indicadores, alCon
       try {
         const nuevas = await fuente.ultimas();
         if (mio !== turno) return;
+        if (hayHueco(vista.ultima, nuevas)) { quitar(); ver(symbol, marco); return; }
         nuevas.forEach((x) => vista.grafico.ultima(x));
         vista = { ...vista, ultima: nuevas.at(-1) };
         valor.classList.remove('viejo');

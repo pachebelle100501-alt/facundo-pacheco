@@ -16,6 +16,56 @@ export function cambiar(archivo, cambios) {
 export function aplicarComun(carpeta) {
   cambiar(`${carpeta}/mercado.js`, [
     ['cantidad, sigue = () => true) {\n  const fin = Math.floor(horaBitget() / pasoMs)', 'cantidad, sigue = () => true, antesDe = null) {\n  const fin = Math.floor((antesDe ?? horaBitget()) / pasoMs)'],
+    ['const INTENTOS = 4;\n', 'const INTENTOS = 3;\nconst INTENTOS_FONDO = 2;\n'],
+    ['// Van de a uno y con pausa: Bitget corta si llegan muchos pedidos juntos.', '// Van pocos a la vez y espaciados: Bitget corta si llegan muchos juntos. Lo de fondo espera a lo que se está mirando.'],
+    ['let cola = Promise.resolve();\n', ''],
+    // Un corte de red o una respuesta que tarda no puede dejar el gráfico vacío: se vuelve a pedir. Son solo lecturas.
+    ['async function pedirAhora(recurso, parametros) {', 'async function pedirAhora(recurso, parametros, intentos = INTENTOS) {'],
+    [`    const respuesta = await fetch(\`\${BASE}\${recurso}?\${new URLSearchParams({ category: 'USDT-FUTURES', ...parametros })}\`, { signal: AbortSignal.timeout(10000) });
+    if (respuesta.status === 429 && intento < INTENTOS) {
+      await esperar(1000 * intento);
+      continue;
+    }
+    const json = await respuesta.json();
+`, `    let json;
+    try {
+      const respuesta = await fetch(\`\${BASE}\${recurso}?\${new URLSearchParams({ category: 'USDT-FUTURES', ...parametros })}\`, { signal: AbortSignal.timeout(8000) });
+      if (respuesta.status === 429 || respuesta.status >= 500) throw new Error(\`Bitget no respondió (\${respuesta.status})\`);
+      json = await respuesta.json();
+    } catch (error) {
+      if (intento >= intentos) throw error;
+      await esperar(700 * intento);
+      continue;
+    }
+`],
+    [`export function mercado(recurso, parametros = {}) {
+  const turno = cola.then(() => pedirAhora(recurso, parametros));
+  cola = turno.catch(() => {}).then(() => esperar(PAUSA_MS));
+  return turno;
+}
+`, `const JUNTOS = 4;
+const JUNTOS_FONDO = 2; // siempre queda lugar para lo que se está mirando
+const ENTRE_INICIOS_MS = 80;
+const esperan = [];
+const esperanFondo = [];
+let yendo = 0;
+let ultimoInicio = 0;
+let despertador = null;
+function despachar() {
+  if (despertador || yendo >= JUNTOS || !(esperan.length || (esperanFondo.length && yendo < JUNTOS_FONDO))) return;
+  const falta = ultimoInicio + ENTRE_INICIOS_MS - Date.now();
+  if (falta > 0 && falta <= ENTRE_INICIOS_MS) { despertador = setTimeout(() => { despertador = null; despachar(); }, falta); return; }
+  const x = esperan.shift() || esperanFondo.shift();
+  yendo++;
+  ultimoInicio = Date.now();
+  pedirAhora(x.recurso, x.parametros, x.fondo ? INTENTOS_FONDO : INTENTOS).then(x.listo, x.falla).finally(() => { yendo--; despachar(); });
+  despachar();
+}
+/** fondo: lo que nadie está esperando en pantalla (divergencias, niveles, alertas de otras monedas). */
+export function mercado(recurso, parametros = {}, { fondo = false } = {}) {
+  return new Promise((listo, falla) => { (fondo ? esperanFondo : esperan).push({ recurso, parametros, fondo, listo, falla }); despachar(); });
+}
+`],
   ]);
   cambiar(`${carpeta}/grafico.js`, [
     ["{'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5}", "{'1m':6e4,'3m':18e4,'5m':3e5,'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5}"],
