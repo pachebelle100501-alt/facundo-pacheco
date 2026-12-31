@@ -1,0 +1,4 @@
+.blood/
+*.db*
+/consultas
+/api

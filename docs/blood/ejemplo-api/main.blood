@@ -1,0 +1,73 @@
+namespace consultas
+
+@derive(std.Json, sql.Row, Eq, Show)
+struct Consulta { id: i64, nombre: str, telefono: str, seguro: str }
+
+@derive(std.Json)
+struct Consulta.Nueva { nombre: str, telefono: str, seguro: str }
+
+@derive(Copy)
+struct Falla {}
+
+impl http.Status for Falla {
+    fn status(e: Falla) -> u16 { 500 }
+}
+
+@derive(http.Api)
+service Consultas {
+    @http.get(path: "/api/consultas")
+    fn listar() -> Vec<Consulta> fails { Falla }
+
+    @http.post(path: "/api/consultas", status: 201)
+    @http.body(nueva)
+    fn crear(nueva: Consulta.Nueva) -> Consulta fails { std.Malformed, Falla }
+}
+
+fn digitos(s: str) -> u64 {
+    let n: u64 = 0
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b >= '0' && b <= '9' { n += 1 }
+    }
+    n
+}
+
+fn preparar() needs { sql.Db } fails { sql.Error } {
+    sql.exec_script("CREATE TABLE IF NOT EXISTS consultas(id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, telefono TEXT NOT NULL, seguro TEXT NOT NULL)")?
+}
+
+layer Consultas.Sql: Consultas needs { sql.Db } {
+    fn listar() -> Vec<Consulta> fails { Falla } {
+        sql"SELECT id, nombre, telefono, seguro FROM consultas ORDER BY id DESC".query_as<Consulta>() catch { _ => fail Falla {} }
+    }
+
+    fn crear(nueva: Consulta.Nueva) -> Consulta fails { std.Malformed, Falla } {
+        let nombre = nueva.nombre.trim()
+        if nombre.is_empty() || digitos(nueva.telefono) < 8 { fail std.Malformed { at: 0 } }
+        sql"INSERT INTO consultas(nombre, telefono, seguro) VALUES($nombre, ${nueva.telefono}, ${nueva.seguro}) RETURNING id, nombre, telefono, seguro".returning_one<Consulta>() catch { _ => fail Falla {} }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict, sql.Error } {
+    provide { std.sys.Host, sql.sqlite.Open("consultas.db", sql.sqlite.OpenOptions {}) } {
+        preparar()?
+        provide { Consultas.Sql, Consultas.Http.App } {
+            http.serve(8080)?
+        }
+    }
+}
+
+test "guarda y rechaza consultas" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory } {
+        preparar()?
+        provide { Consultas.Sql, Consultas.Http.App, http.Call.Loopback } {
+            let api = Consultas.Http.Client { base: "http://local" }
+            let c = api.crear(Consulta.Nueva { nombre: " Ana ", telefono: "3510000000", seguro: "auto" })?
+            assert c.nombre == "Ana"
+            assert api.listar()? == [c]
+            let mala = http.call(.Post, "/api/consultas", "content-type: application/json\r\n", r#"{"nombre":"Ana","telefono":"12","seguro":"auto"}"#)
+            assert mala.status == 400
+            assert api.listar()?.len() == 1
+        }
+    }
+}
