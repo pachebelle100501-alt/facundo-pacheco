@@ -148,5 +148,6 @@ test('avisos de lo abierto: no repite los de la terminal ni pide cerrar a mano',
   const A = ['entrada', 'tp1', 'tp2', 'giro5', 'be', 'stop'].map((k) => ({ k, title: 'SOL: x', body: 'Llegó. Cerrá tu long en Bitget.' }));
   assert.equal(C.limpiar(op, A).length, 6);
   const x = C.limpiar({ ...op, bit: true, bt: true }, A); assert.deepEqual(x.map((a) => a.k), ['tp2', 'be', 'stop']); assert.match(x[2].body, /Tu orden en Bitget la cierra/);
-  assert.deepEqual(C.limpiar({ ...op, bit: true, ss: true, stp: true }, A).map((a) => a.k), ['entrada', 'giro5', 'be']);
+  assert.deepEqual(C.limpiar({ ...op, bit: true, ss: true, stp: true }, A).map((a) => a.k), ['giro5', 'be']);
+  assert.equal(C.limpiar({ ...op, bit: true, ss: true, stp: true }, [{ k: 'sigue', title: 'x', body: 'Vas +1,0 %. Podés mantenerte: falta TP1 1.000, stop 50. El volumen no asegura que siga subiendo.' }])[0].body, 'Vas +1,0 %. Podés mantenerte. El volumen no asegura que siga subiendo.');
 });

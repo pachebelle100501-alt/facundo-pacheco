@@ -38,7 +38,8 @@ const SeguirConsejo=(()=>{
   // Para lo que está abierto en Bitget: sin lo que ya avisa la terminal, y sin pedir que cierre a mano lo que cierra su orden.
   function limpiar(op,A){
     if(!op.bit)return A;
-    return A.filter(a=>!(op.bt&&(/^(entrada|tp1$|giro)/.test(a.k)||(a.k==='objetivo'&&op.tp.length===1)))&&!(op.ss&&a.k==='stop')&&!(op.stp&&/^(tp|objetivo)/.test(a.k))).map(a=>{
+    return A.filter(a=>a.k!=='entrada'&&!(op.bt&&(/^(tp1$|giro)/.test(a.k)||(a.k==='objetivo'&&op.tp.length===1)))&&!(op.ss&&a.k==='stop')&&!(op.stp&&/^(tp|objetivo)/.test(a.k))).map(a=>{
+      if(a.k==='sigue'&&(op.ss||op.stp))return {...a,body:a.body.replace(/(Podés mantenerte): falta .*?\.(?= )/,'$1.')};
       const orden=/^(stop|vuelta|objetivo)$/.test(a.k);
       return {...a,title:orden?`${op.s}: ${a.k==='objetivo'?'llegó al último objetivo':a.k==='vuelta'?'volvió a tu entrada':'tocó el stop'}`:a.title.replace(/, cerrá (la mitad|un tercio)$/,''),body:orden?a.body.replace(/Cerrá tu (long|short) en Bitget\./,'Tu orden en Bitget la cierra: fijate que haya salido.'):a.body};
     });
