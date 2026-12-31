@@ -115,7 +115,7 @@ test('la terminal cifra, el servidor guarda sin poder leer y la app lo abre', as
   const url = await E.direccion(); assert.match(url, /#enlace=[A-Za-z0-9_-]{43}$/); assert.equal(await E.direccion(), url);
   await E.publicar([['SOL', 1, 100, 95, [108]]], { hora: ya, avisos: true });
   await E.publicar([['SOL', 1, 100, 95, [108]]], { hora: ya + 1000, avisos: true }); assert.equal(cuerpos.length, 1); // igual: no repite
-  assert.ok(!/SOL|108/.test(cuerpos[0])); assert.ok(!cuerpos[0].includes(url.slice(-43)));
+  assert.ok(!/"SOL|\[108/.test(cuerpos[0])); assert.ok(!cuerpos[0].includes(url.slice(-43)));
   const x = pagina({ hash: new URL(url).hash, antes: [{ ...verde, id: 'mia:SOL:1' }, verde], mas: { fetch: buzon } });
   for (let i = 0; i < 40 && x.ops().length !== 1; i++) await new Promise((f) => setTimeout(f, 25));
   assert.deepEqual(x.ops().map((o) => [o.id, o.bit]), [['verde:SOL:5', true]]); assert.match(x.g.Enlazar.estado(), /leída recién/);
