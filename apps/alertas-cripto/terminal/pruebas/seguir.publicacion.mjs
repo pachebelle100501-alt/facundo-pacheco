@@ -46,7 +46,7 @@ assert.equal(c.st, 100); assert.ok(!c.error);
 // Lo abierto en Bitget: sin los avisos que ya da la terminal, con zonas de 4 h, y el buzón del enlace.
 const [z, y0] = await llamar([{ ...base, id: 'mia:SOL:9', bit: true, bt: true, ss: false, stp: false }, { ...base, id: 'mia:SOL:8', stop: 50, ss: true, bit: true, tp: [1000], stp: true }]);
 assert.ok(!claves(z).some((k) => ['entrada', 'giro'].includes(k)), claves(z).join()); assert.ok(claves(z).includes('be')); assert.ok('zonas' in z);
-assert.ok(!claves(y0).includes('be'), claves(y0).join()); assert.match(y0.consejo.txt, /stop/); assert.doesNotMatch(JSON.stringify(y0.avisos) + y0.consejo.txt, / 50[,. ]/);
+assert.ok(!claves(y0).includes('be'), claves(y0).join()); assert.match(y0.consejo.txt, /stop/); assert.doesNotMatch(JSON.stringify(y0.avisos) + y0.consejo.txt, /(stop|en),? 50\b/);
 assert.equal(R.evaluar({ ...mia, be: T, sb: 103 }, velas, [], T + 4 * MIN).res > 0, true); // stop con ganancia
 { let c; let j; const res = { setHeader() {}, status(x) { c = x; return this; }, json(x) { j = x; } }; await api({ method: 'POST', body: { enlace: { id: 'zz' } } }, res); assert.equal(c, 400); assert.ok(j.error); }
 

@@ -63,7 +63,7 @@ const SeguirConsejo=(()=>{
     // Se viene en contra: recorrió la mitad del camino al stop (o 3 %, si no tiene). Una vez por operación.
     const medio=r.en-(op.ss?r.en*.03:Math.abs(r.en-op.stop)/2)*op.d,cruza=(v,x,lado)=>(lado>0?v[2]>=x:v[3]<=x),libre=!op.be&&!cobro;
     const mal=libre&&velas.find(v=>v[0]>r.te&&v[0]<=hasta&&cruza(v,medio,-op.d)),salio=r.ev.find(e=>e.k==='stop');
-    if(mal&&!(salio&&salio.t<=mal[0]))avisos.push({...M('contra',mal[0],'va en contra',`Llegó a ${num(medio)}, ${op.ss?'3 % en contra':'la mitad del camino a tu stop'}. ${Z?.contra?`Donde ${op.d>0?'podría rebotar':'podría girar a tu favor'}: ${deZona(Z.contra)}, ${Z.contra.n} toques en 4 h. `:''}${op.ss?elStop:`Tu stop está en ${num(op.stop)}: no lo alejes.`}`),k:'contra'});
+    if(mal&&!(salio&&salio.t<=mal[0]))avisos.push({...M('contra',mal[0],'va en contra',`Llegó a ${num(medio)} (${op.ss?'3 % en contra':'la mitad del camino a tu stop'}). ${Z?.contra?`Donde ${op.d>0?'podría rebotar':'podría girar a tu favor'}: ${deZona(Z.contra)}, ${Z.contra.n} toques en 4 h. `:''}${op.ss?elStop:`Tu stop está en ${num(op.stop)}: no lo alejes.`}`),k:'contra'});
     // Cierre parcial: llegó con ganancia a una zona donde el precio ya frenó. Como mucho un aviso por día.
     const riesgo=Math.abs(r.en-op.stop),vale=Math.max(op.ss||riesgo>r.en*.3?r.en*.03:riesgo,r.en*.01),z=Z?.favor,borde=z&&(op.d>0?z.lo:z.hi),conviene=z&&(borde-r.en)*op.d>=vale;
     const llego=conviene&&velas.find(v=>v[0]>r.te&&v[0]<=hasta&&now-v[0]<36e5&&cruza(v,borde,op.d));
