@@ -1,5 +1,5 @@
 // Aplica los cambios sobre los archivos publicados antes. Corre al publicar, desde la carpeta del proyecto en Vercel.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
@@ -136,3 +136,13 @@ cambiar('publico/app.js', [
   ["h('div', { id: 'grafico' }), h('div', { id: 'mi-posicion' }),", "h('div', { id: 'grafico' }), h('div', { className: 'lado' }, h('div', { id: 'mi-posicion' }),"],
   ["p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar);", "p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar));"],
 ]);
+
+// La biblioteca del gráfico sale de node_modules. Si falta, el gráfico queda vacío: por eso se corta la publicación.
+if (!existsSync('publico/klinecharts.min.js')) copyFileSync('node_modules/klinecharts/dist/umd/klinecharts.min.js', 'publico/klinecharts.min.js');
+
+// Todo archivo que la terminal pide tiene que estar.
+for (const n of readdirSync('publico').filter((x) => /\.(js|html)$/.test(x) && x !== 'klinecharts.min.js')) {
+  for (const [, pide] of readFileSync(`publico/${n}`, 'utf8').matchAll(/(?:from |import\(|import |cargarScript\(|register\(|src=|href=)['"](?:\.?\/)?([\w.-]+\.(?:m?js|css|svg|webmanifest))['"]/g)) {
+    if (!existsSync(`publico/${pide}`)) throw new Error(`${n} pide ${pide} y no está`);
+  }
+}
