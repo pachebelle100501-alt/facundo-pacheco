@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } fr
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace', 'capital']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
   // Al abrir con la sesión guardada no se saca a la persona de donde ya entró (cortaba la carga del gráfico).
@@ -135,6 +135,42 @@ ${ESTILO}`],
 cambiar('publico/app.js', [
   ["h('div', { id: 'grafico' }), h('div', { id: 'mi-posicion' }),", "h('div', { id: 'grafico' }), h('div', { className: 'lado' }, h('div', { id: 'mi-posicion' }),"],
   ["p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar);", "p('El tamaño es el valor total de la posición, no el margen.', 'suave'), enviar));"],
+]);
+
+// Resultados: además del PNL, cuánto creció la cuenta en cada período.
+cambiar('publico/vista-resultados.js', [
+  ["import * as H from './historial.js';\n", "import * as H from './historial.js';\nimport * as K from './capital.js';\n"],
+  ["const DE_A = 50;\n", "const DE_A = 50;\nconst CAPITAL = 'terminal.capital';\n"],
+  ["  async function actualizar() {\n", `  const leerCapital = () => JSON.parse(localStorage.getItem(CAPITAL) || '{}');
+  /** Guarda en este celular una foto del capital, para sacar el porcentaje ganado. */
+  function anotar(cuenta, con) {
+    const todo = leerCapital();
+    const fotos = todo[claveDe(con)];
+    const nuevas = K.anotar(fotos, K.capitalDe(cuenta), ahora());
+    if (nuevas === fotos || !nuevas.length) return;
+    localStorage.setItem(CAPITAL, JSON.stringify({ ...todo, [claveDe(con)]: nuevas }));
+    if (!fotos && !caja.hidden) ver();
+  }
+
+  async function actualizar() {
+`],
+  ["  function verPnl({ operaciones, desde }) {\n    const [actual, ...anteriores] = H.porPeriodo(operaciones, periodo, ahora());\n", `  function verPnl({ operaciones, desde }) {
+    const fotos = leerCapital()[claveDe(sesion())];
+    const periodos = H.porPeriodo(operaciones, periodo, ahora())
+      .map((x, i, todos) => ({ ...x, pct: K.porcentaje(fotos, operaciones, x.inicio, todos[i - 1]?.inicio) }));
+    const [actual, ...anteriores] = periodos;
+    const enPct = ({ pct }) => \`\${conSigno(pct.valor)} %\${pct.estimado ? ' aprox.' : ''}\`;
+`],
+  ["      p(`${conSigno(actual.neto)} USDT`, `grande ${signo(actual.neto)}`),\n", "      p(`${conSigno(actual.neto)} USDT`, `grande ${signo(actual.neto)}`),\n      actual.pct && p(h('strong', {}, `${enPct(actual)} de la cuenta`), signo(actual.pct.valor)),\n"],
+  ["h('strong', { className: signo(x.neto) }, `${conSigno(x.neto)} USDT`)),\n        p(detalle(x), 'suave'), aviso(x)", "h('strong', { className: signo(x.neto) }, `${conSigno(x.neto)} USDT`)),\n        x.pct && linea('Sobre la cuenta', enPct(x), signo(x.pct.valor)),\n        p(detalle(x), 'suave'), aviso(x)"],
+  ["      p('Ya tiene descontadas las comisiones y el funding.', 'suave'),\n", `      p('Ya tiene descontadas las comisiones y el funding.', 'suave'),
+      periodos.some((x) => x.pct?.estimado) && p('«Aprox.»: ese porcentaje supone que en ese tiempo no entró ni salió plata de la cuenta. Desde ahora la terminal anota tu capital en este celular y lo calcula mejor.', 'suave'),
+      periodos.some((x) => !x.pct) && p('Donde falta el porcentaje, no hay datos para calcularlo.', 'suave'),
+`],
+  ["  return { ver, actualizar };", "  return { ver, actualizar, anotar };"],
+]);
+cambiar('publico/app.js', [
+  ["    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n", "    try { resultados.anotar(cuenta, con); } catch { /* sin lugar para guardar: la cuenta se muestra igual */ }\n    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n"],
 ]);
 
 // La biblioteca del gráfico sale de node_modules. Si falta, el gráfico queda vacío: por eso se corta la publicación.
