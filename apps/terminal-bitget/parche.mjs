@@ -86,6 +86,24 @@ cambiar('publico/app.js', [
   ["    linea('Entrada / ahora', `${precio(x.avgPrice)} / ${precio(x.markPrice)}`),\n    Number(x.liquidationPrice)", "    gestion.roi(x),\n    linea('Entrada / ahora', `${precio(x.avgPrice)} / ${precio(x.markPrice)}`),\n    Number(x.liquidationPrice)"],
   ["    h('div', { className: 'botones' }, boton('Cancelar', (e) => conBoton(e.currentTarget, () => cancelar('/api/v3/trade/cancel-order',", "    h('div', { className: 'botones' }, ...gestion.botonesOrden(o), boton('Ver gráfico', () => { operador.elegir(o.symbol); mostrar('operar'); }, 'chico'),\n      boton('Cancelar', (e) => conBoton(e.currentTarget, () => cancelar('/api/v3/trade/cancel-order',"],
 ]);
+// Cuánto se pierde con el stop, cuánto se gana con todos los TP y el riesgo-beneficio: en cada operación, en cada orden y antes de abrir.
+cambiar('publico/app.js', [
+  ["    !conStop && p('No veo un stop", "    ...gestion.cuentas(x),\n    !conStop && p('No veo un stop"],
+  ['    gestion.vence(o),\n', '    ...gestion.cuentasOrden(o),\n    gestion.vence(o),\n'],
+  ["    partes.length > 1 && p(`El stop y el TP", "    gestion.lineaRatio(gestion.ratio(resumen.ganancia, resumen.perdida), ', con comisiones'),\n    partes.length > 1 && p(`El stop y el TP"],
+  ["  const elSenal = h('div', { hidden: true });\n", "  const elSenal = h('div', { hidden: true });\n  const elRatio = h('div', { 'aria-live': 'off' });\n  let ultimo = null;\n"],
+  ["    p('Con más de un TP, la posición se cierra en partes iguales.', 'suave'),\n", "    elRatio,\n    p('Con más de un TP, la posición se cierra en partes iguales.', 'suave'),\n"],
+  ['  // Al arrastrar en el gráfico cambian los campos', `  /** Con cada precio nuevo y con cada campo que cambia. A mercado la entrada es el precio de ahora. */
+  const verRatio = () => {
+    const x = plan();
+    const r = gestion.ratioDePlan(x, x.entrada ?? ultimo);
+    elRatio.replaceChildren(...[gestion.lineaRatio(r)].filter(Boolean));
+  };
+  // Al arrastrar en el gráfico cambian los campos`],
+  ['  const grafico = crearGrafico({ mercado,', '  const grafico = crearGrafico({ alPrecio: (v) => { ultimo = v; verRatio(); }, mercado,'],
+  ['{ f.elements[nombre].value = valor; };', '{ f.elements[nombre].value = valor; verRatio(); };'],
+  ["  f.addEventListener('change', (e) => {", "  f.addEventListener('input', verRatio);\n  f.addEventListener('change', (e) => {"],
+]);
 // El cierre de antes, que solo cerraba todo, queda reemplazado.
 {
   const app = readFileSync('publico/app.js', 'utf8');

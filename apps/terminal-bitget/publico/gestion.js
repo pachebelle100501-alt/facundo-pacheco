@@ -110,6 +110,24 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   // ---------- TP y stop en el gráfico ----------
 
   const plata = ({ usdt, aprox }) => `${aprox ? '≈ ' : ''}${conSigno(usdt).replace('-', '−')} USDT`;
+  const lineaRatio = (r, nota = '') => r !== null && linea(`Riesgo-beneficio${nota}`, `1 a ${num(r)}`);
+  /** Lo que está en juego en una operación o en una orden que espera: stop, todos los TP y ratio. */
+  function enJuego({ stop, todos, cuantos, cierran, ratio }) {
+    const { patrimonio } = estado().cuenta;
+    const deLaCuenta = (v) => (patrimonio > 0 ? ` (${num((Math.abs(v) / patrimonio) * 100)}%)` : '');
+    return [stop && linea('Si salta el stop', `${plata(stop)}${deLaCuenta(stop.usdt)}`, signo(stop.usdt)),
+      todos ? linea(cuantos > 1 ? `Si toca los ${cuantos} TP` : 'Si toca el TP', `${plata(todos)}${deLaCuenta(todos.usdt)}`, signo(todos.usdt)) : linea('Si toca los TP', 'No tiene TP puestos'),
+      lineaRatio(ratio, ', sin comisiones'),
+      stop && stop.usdt >= 0 && p('El stop ya está en tu entrada o mejor: no queda pérdida en riesgo.', 'suave'),
+      todos && cierran < 0.99 && p(`Los TP cierran el ${num(cierran * 100)}% de la posición; el resto queda abierto.`, 'suave')].filter(Boolean);
+  }
+  function cuentas(x) {
+    const { estrategias, ordenes } = estado().cuenta;
+    const plan = planDe(x);
+    const espera = plan && ordenes.some((o) => o.clientOid === plan.clientOid && !(Number(o.cumExecQty) > 0)); // esos TP son de otra orden, que todavía no entró
+    return enJuego(G.cuentasDe({ x, estrategias, plan: espera ? null : plan }));
+  }
+  const cuentasOrden = (o) => G.esperando([o]).flatMap((e) => enJuego(G.cuentasDeOrden(e, planDeOrden(o))));
   /** Lo que se gana o se pierde después de los cambios. Con id, solo esa línea y el total. */
   function resultados(datos, id) {
     const { tps, todos, stop } = G.comoQueda(datos);
@@ -118,6 +136,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     return [...(id === 'stop' ? [] : tps.filter((t) => !id || t.id === id).map((t) => linea(`Si toca ${id ? 'este TP' : `el ${t.nombre}`}`, plata(t), signo(t.usdt)))),
       id !== 'stop' && tps.length > 1 && linea('Si toca todos los TP', plata(todos), signo(todos.usdt)),
       (!id || id === 'stop') && lineaStop,
+      stop && tps.length > 0 && lineaRatio(G.ratio(todos.usdt, -stop.usdt)),
       p('Contado desde tu entrada, sin comisiones.', 'suave')];
   }
 
@@ -234,6 +253,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
         linea('Si salta el stop, perdés', `−${num(resumen.perdida)} USDT (${num((resumen.perdida / patrimonio) * 100)}% de la cuenta)`, 'baja'),
         ...partes.map((x, i) => linea(`Si toca el TP${i + 1}`, `${conSigno(x.ganancia)} USDT`, signo(x.ganancia))),
         partes.length > 1 && linea('Si toca todos los TP', `${conSigno(resumen.ganancia)} USDT`, signo(resumen.ganancia)),
+        lineaRatio(G.ratio(resumen.ganancia, resumen.perdida)),
         entraYa && p('El precio ya pasó esa entrada: la orden entra apenas la cambies.', 'alerta'),
         p('Con comisiones aproximadas.', 'suave')], 'Sí, cambiar')) { if (directo) return; continue; }
       const base = plan || P.crearPlan({ orden: { clientOid: o.clientOid, symbol }, partes, posSide, contrato, demo: estado().sesion.demo, ahora: Date.now() });
@@ -362,9 +382,9 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       h('div', { className: 'linea' }, h('strong', {}, `Tu ${x.posSide} abierto`), h('strong', { className: signo(Number(x.unrealisedPnl)) }, `${conSigno(x.unrealisedPnl)} USDT`)),
       ...G.tpsDe(x, cuenta.estrategias).map((t, i) => linea(`TP${i + 1}, cierra ${t.qty || 'todo'}`, precio(t.precio))),
       ...[G.stopsDe(x, cuenta.estrategias)[0]].map((e) => linea('Stop', e ? precio(e.stopLoss) : 'Sin stop', e ? '' : 'alerta')),
-      tocado(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))),
+      ...cuentas(x), tocado(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))),
     ...G.esperando(cuenta?.ordenes || []).filter(({ o }) => o.symbol === symbol).map(({ o, posSide, ent }) => h('div', { className: 'fila' },
-      linea(`Tu entrada ${posSide}, espera`, `${o.qty} a ${precio(ent)}`), h('div', { className: 'botones' }, ...botonesOrden(o)))));
+      linea(`Tu entrada ${posSide}, espera`, `${o.qty} a ${precio(ent)}`), ...cuentasOrden(o), h('div', { className: 'botones' }, ...botonesOrden(o)))));
   }
   const botonesOrden = (o) => (G.esperando([o]).length ? [accion('Editar', o, (y) => editarOrden(y))] : []);
 
@@ -459,7 +479,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     pendiente = { que, symbol };
     mostrar('cuenta');
   }
-  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada, lineasEspera, botonesOrden, ordenadas, verOrden, roi,
+  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada, lineasEspera, botonesOrden, ordenadas, verOrden, roi, cuentas, cuentasOrden, lineaRatio, ratio: G.ratio, ratioDePlan: G.ratioDePlan,
     vence: (o) => { const v = venceDe(o); return v && linea('Vence', `${fecha(v)}, se da de baja sola`); },
     textoVence: (v) => ` Si no entró antes del ${fecha(v)}, la terminal la da de baja${auto('baja') ? '' : ' (tiene que estar abierta y desbloqueada; para que lo haga cerrada, activalo en Cuenta)'}.`,
     /** Al borrar la clave: no queda ningún permiso ni aviso en el celular. */
