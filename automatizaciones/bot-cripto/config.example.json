@@ -1,0 +1,17 @@
+{
+  "modo": "demo",
+  "simbolo": "BTC/USDT:USDT",
+  "capital": 1000,
+  "intervalo_seg": 60,
+  "estrategia": {
+    "apalancamiento": 2,
+    "primera_caida": 0.03,
+    "escala_distancia": 1.2,
+    "escala_volumen": 1.3,
+    "caida_maxima": 0.80,
+    "toma_ganancia": 0.05,
+    "usar_filtro_ma200": true,
+    "rsi_maximo": null,
+    "stop_cuenta": 0.60
+  }
+}
