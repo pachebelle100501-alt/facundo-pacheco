@@ -38,6 +38,7 @@ Respuestas breves y precisas. Ahorrar tokens.
 - Fotos de producto: `product-shots`
 - Probar una web en celular: `probador-celular` (sin IA, no gasta tokens)
 - Tecnom CRM: `tecnom-al-dia`
+- Proyecto nuevo propio (herramienta, API interna, prototipo): lenguaje Blood, según `docs/blood/README.md`. No en proyectos existentes ni sitios de clientes.
 
 ## Carpetas
 - `web/<sitio>/` · `apps/<app>/` · `automatizaciones/<flujo>/`

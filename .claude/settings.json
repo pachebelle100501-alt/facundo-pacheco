@@ -1,6 +1,17 @@
 {
   "model": "sonnet",
+  "env": {
+    "CLAUDE_FLOW_MCP_TOOLS": "memory,swarm,task,agent_spawn,agent_list,agent_status,agent_terminate",
+    "RUFLO_HOOK_SKIP_NPX": "1",
+    "MCP_TIMEOUT": "120000"
+  },
   "extraKnownMarketplaces": {
+    "ruflo": {
+      "source": {
+        "source": "github",
+        "repo": "ruvnet/ruflo"
+      }
+    },
     "context-mode": {
       "source": {
         "source": "github",
@@ -39,6 +50,7 @@
     }
   },
   "enabledPlugins": {
+    "ruflo-core@ruflo": true,
     "context-mode@context-mode": true,
     "planning-with-files@planning-with-files": false,
     "codeburn@codeburn": true,

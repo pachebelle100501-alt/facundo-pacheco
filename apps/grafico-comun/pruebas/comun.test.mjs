@@ -18,7 +18,7 @@ writeFileSync(join(dir, 'aciertos.js'), 'export const medir = 0;');
 const traer = (f) => import(pathToFileURL(join(dir, f)));
 const C = await traer('contratos.js');
 const A = await traer('avisos.js');
-const { leerNivel } = await traer('vista-grafico.js');
+const { leerNivel, nivelesPropios } = await traer('vista-grafico.js');
 const { fusionar, avisaCerrada } = await traer('puente.js');
 const { armar } = createRequire(import.meta.url)('../../terminal-bitget/api/puestos.js');
 
@@ -56,6 +56,11 @@ test('nivel de Fibonacci a mano', () => {
   assert.equal(leerNivel(''), null);
 });
 const alerta = (v, x) => ({ id: 'd1', tipo: 'alerta', p: [{ t: 1, v }], ...x });
+test('Fibonacci: el 0,88 se suma a los niveles guardados de antes, una sola vez', () => {
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.5, 1] }), [0, 0.5, 0.88, 1]);
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.88] }), [0, 0.88]);
+  assert.deepEqual(nivelesPropios({ niveles: [0, 0.5, 1], con88: true }), [0, 0.5, 1]);
+});
 test('alerta: suena una vez, al llegar', () => {
   let { lista: L, sonaron } = A.revisar([alerta(110)], 100);
   assert.equal(L[0].dir, 'sube');
@@ -140,4 +145,59 @@ test('niveles: junta los que coinciden y dice qué sigue', () => {
   assert.deepEqual(N.armarNiveles({ on: [], marco: '1H', velas: {}, interes: null, semanas: (x) => x }), []);
   assert.deepEqual(N.queLeer(['LIQ', 'HORA', 'ZONA'], '1H'), ['4H', '1H']);
   assert.deepEqual(N.queLeer(['BOS'], '1H'), []);
+});
+
+const { zonaOte } = await traer('ote.js');
+// Baja, sube de 100 a 200 y retrocede hasta donde diga cada caso.
+const retroceso = (hasta) => {
+  const P = [...Array.from({ length: 20 }, (_, i) => 119 - i), ...Array.from({ length: 50 }, (_, i) => 102 + 2 * i)];
+  for (let p = 197; p > hasta; p -= 3) P.push(p);
+  P.push(hasta);
+  return P.map((p, i) => V(p, p * 1.005, p * 0.995, p, i));
+};
+test('OTE: marca la zona entre 61,8 y 78,6 % y dice en qué está', () => {
+  const x = zonaOte(retroceso(130));
+  assert.equal(x.estado, 'enote');
+  assert.ok(Math.abs(x.alto - (x.b - 0.618 * (x.b - x.a))) < 1e-9 && Math.abs(x.bajo - (x.b - 0.786 * (x.b - x.a))) < 1e-9);
+  assert.equal(x.invalida, x.a);
+  assert.equal(zonaOte(retroceso(170)).estado, 'esperando');
+  assert.equal(zonaOte(retroceso(145)).estado, 'cerca');
+  assert.equal(zonaOte(retroceso(110)).estado, 'profunda');
+  assert.equal(zonaOte(retroceso(199)).estado, 'encurso');
+  assert.equal(zonaOte(retroceso(90)), null); // perdió el inicio del tramo
+  assert.equal(zonaOte(retroceso(130).slice(0, 20)), null);
+});
+test('OTE: viene prendida aunque ya hubiera elegido otros niveles, y se puede apagar', () => {
+  assert.ok(N.conOte(['BOS']).includes('OTE'));
+  const no = N.alternar(['BOS'], 'OTE');
+  assert.ok(!N.conOte(no).includes('OTE') && no.includes('BOS'));
+  assert.ok(N.alternar(no, 'OTE').includes('OTE'));
+  assert.ok(!N.conOte(N.alternar(no, 'FVG')).includes('OTE'));
+  assert.deepEqual(N.queLeer(['OTE'], '15m').sort(), ['1D', '4H']);
+});
+test('rótulos: POC y liquidaciones llevan su precio, el resto comparte uno sin precio', () => {
+  const L = Array.from({ length: 30 }, (_, i) => V(100, 100.5, 99.5, 100, i));
+  const op = [];
+  const capa = N.crearCapa({ on: ['POC'], niveles: () => [{ v: 101, nombres: ['POC'] }, { v: 101.5, nombres: ['Liq. shorts ≈'] }, { v: 90, nombres: ['Mín. ayer'] }, { v: 90.5, nombres: ['Mín. semana'] }], formato: (v) => `$${v}`, otes: () => [{ alto: 97, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '4 h' }, { alto: 97.1, bajo: 95, desde: L[5].timestamp, estado: 'esperando', nombre: '1 día' }] });
+  capa({ L, X: () => 10, Y: (v) => (120 - v) * 10, w: 300, h: 400, r: { from: 0, to: 30 }, op, margen: 6 });
+  assert.deepEqual(op.map((o) => o.t), ['OTE 4 h y 1 día', 'Liq. shorts ≈ $101.5', 'POC $101', 'Mín. semana + Mín. ayer']);
+});
+
+test('varios gráficos: lo guardado se valida y pasar uno al principal los intercambia', async () => {
+  const { intercambiar, leerCuantos, leerMinis } = await traer('mosaico.js');
+  const marcos = ['15m', '1H', '4H', '1D'];
+  assert.deepEqual(leerMinis(undefined, marcos), [{ s: null, m: '4H' }, { s: null, m: '1D' }, { s: null, m: '15m' }]);
+  assert.deepEqual(leerMinis([{ s: '<b>', m: '9H' }, { s: 'ETHUSDT', m: '1H' }], marcos), [{ s: null, m: '4H' }, { s: 'ETHUSDT', m: '1H' }, { s: null, m: '15m' }]);
+  assert.deepEqual([undefined, 0, 5, 2.5, '3', 4].map(leerCuantos), [1, 1, 1, 1, 1, 4]);
+  const otra = intercambiar([{ s: 'ETHUSDT', m: '1D' }], 0, { s: 'BTCUSDT', m: '1H' });
+  assert.deepEqual(otra, { principal: { s: 'ETHUSDT', m: '1D' }, minis: [{ s: 'BTCUSDT', m: '1H' }] });
+  const misma = intercambiar([{ s: null, m: '1D' }], 0, { s: 'BTCUSDT', m: '1H' });
+  assert.deepEqual(misma, { principal: { s: 'BTCUSDT', m: '1D' }, minis: [{ s: null, m: '1H' }] });
+});
+test('hueco de velas después de tener el celular dormido', async () => {
+  const { hayHueco } = await traer('historia.js');
+  const v = (t) => ({ timestamp: t });
+  assert.equal(hayHueco(v(10), [v(10), v(20)]), false);
+  assert.equal(hayHueco(v(10), [v(20), v(30)]), true);
+  assert.equal(hayHueco(v(10), []), false);
 });

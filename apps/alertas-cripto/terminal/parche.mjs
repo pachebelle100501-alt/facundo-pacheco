@@ -1,5 +1,5 @@
 // Pone en la app de alertas el mismo gráfico que usa la terminal. Corre al publicar, antes de build.mjs, sobre los archivos ya publicados.
-import { appendFileSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { aplicarComun, cambiar, ESTILO } from '../../grafico-comun/parche-comun.mjs';
 
 aplicarComun('.');
@@ -22,7 +22,7 @@ tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // D
   // La operación vive en la misma lista que los dibujos; el gráfico compartido la recibe aparte.
   const abrirComun=()=>comun??=import('./puente.js').then(m=>m.crear({mercado:vista.mercado,
     dibujos:{leer:()=>Object.fromEntries(Object.entries(dibs.get()).map(([k,L])=>[k,sinPos(L)])),guardar:T=>{const v=dibs.get();dibs.set({...v,...Object.fromEntries(Object.entries(T).map(([k,L])=>[k,[...L,...(v[k]||[]).filter(d=>d.tipo==='pos')]]))})}},
-    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;if(c.niv)o.niv=c.niv;if(c.sinNiv)o.sinNiv=true;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
+    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;if(c.con88)o.con88=true;if(c.cuantos)o.cuantos=c.cuantos;if(c.minis)o.minis=c.minis;if(c.niv)o.niv=c.niv;if(c.sinNiv)o.sinNiv=true;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
     plan:()=>{const d=posicion();return d?{posSide:d.s>0?'long':'short',entrada:d.ent,stop:d.stop,objetivos:d.tp,t1:d.t1,t2:d.t2}:null},
     lineas:s=>Object.values(ords.get()).filter(x=>x.o.sym===s&&['esperando','abierta','conTps','sinStop'].includes(x.est)).flatMap(x=>[{v:x.o.ent,c:'#eef3ef',n:'Orden de prueba'},{v:x.o.stop,c:'#ff7b7b',n:'Stop de la orden'},...x.o.tps.map(t=>({v:t.p,c:'#4fd18b',n:'TP'+t.n+' de la orden'}))]),
     alLado:x=>ponPos({id:'d'+Date.now().toString(36),tipo:'pos',s:x.posSide==='long'?1:-1,t:Date.now(),t1:x.t1,t2:x.t2,ent:+x.entrada,stop:+x.stop,tp:x.objetivos.map(Number)}),
@@ -40,6 +40,7 @@ tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // D
   }
 `);
 cambiar('terminal.js', [
+  ["No pude abrir el gráfico. Volvé a entrar en un minuto.</p>'}", "No pude abrir el gráfico. Reintento solo en unos segundos.</p>';if(c)setTimeout(()=>{if(c.isConnected)grafico()},4000)}"],
   ["const e=V.querySelector('#pp');if(!e)return;const d=posicion();", "const e=V.querySelector('#pp');if(!e||!vista.f)return;const d=posicion();"],
   ["const e=V.querySelector('#rr'),d=posicion();if(!e||!d)return;", "const e=V.querySelector('#rr'),d=posicion();if(!e||!d||!vista.f)return;"],
   ['if(p.mio)return;\n    guardaPaso();ponLista(', 'if(p.mio)return;\n    ponLista('],
@@ -64,7 +65,7 @@ cambiar('terminal.html', [
   ['footer{height:40px}\n', `footer{height:40px}
 .aviso-grafico{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:10;max-width:608px;margin:0 auto;padding:12px 16px;border-radius:8px;background:var(--ink);color:var(--bg)}
 ${ESTILO}`],
-  ['<li><b>Dibujos:</b> quedan guardados por moneda en este celular.</li></ul>', `<li><b>Editar:</b> tocá un dibujo y abajo cambiás precios, color y, en Fibonacci, los niveles (por ejemplo 0,88).</li>
+  ['<li><b>Dibujos:</b> quedan guardados por moneda en este celular.</li></ul>', `<li><b>Editar:</b> tocá un dibujo y abajo cambiás precios, color y, en Fibonacci, los niveles, y das vuelta los puntos.</li>
 <li><b>Alerta:</b> arrastrá el punto amarillo hasta el precio. Suena una vez.</li>
 <li><b>Dibujos:</b> quedan guardados por moneda en este celular.</li></ul>`],
 ]);
@@ -74,7 +75,79 @@ ${ESTILO}`],
 if (process.env.SIN_API !== '1') {
   appendFileSync('api/saltos.js', `\n${readFileSync(mio('saltos-memoria.js'), 'utf8')}`);
   // Operaciones de la terminal real (id «term:»): se siguen 30 días y el stop lo mueve la terminal, no esta regla.
-  cambiar('seguir-regla.js', [['    const dura=op.dura||DURA,{d,ent,tp}=op,', "    if(String(op.id).startsWith('term:'))op={...op,fijo:true,dura:MAXIMO};\n    const dura=op.dura||DURA,{d,ent,tp}=op,"]]);
+  // «mia:» es lo mismo para una operación propia seguida en la app. op.be: desde cuándo el stop está en la entrada, si lo marcó.
+  cambiar('seguir-regla.js', [
+    ['    const dura=op.dura||DURA,{d,ent,tp}=op,', "    if(/^(term|mia):/.test(op.id))op={...op,fijo:true,dura:MAXIMO};\n    const dura=op.dura||DURA,{d,ent,tp}=op,"],
+    ["      if(!recien&&pasado(o,st)){cerrar(corre?'corrio':hechos&&!op.fijo?'vuelta'", "      if(op.be&&t>=op.be){const q=op.sb||en;if((q-st)*d>0)st=q}\n      if(!recien&&pasado(o,st)){cerrar(corre?'corrio':st===en||hechos&&!op.fijo?'vuelta'"],
+    ["if(toca(v,st)){cerrar(corre?'corrio':hechos&&!op.fijo?'vuelta'", "if(toca(v,st)){cerrar(corre?'corrio':st===en||hechos&&!op.fijo?'vuelta'"],
+    ["vuelta:'volvió a tu entrada después del objetivo'", "vuelta:'volvió a tu entrada'"],
+    ['vuelta:`Después de cobrar un objetivo volvió a tu entrada, ${num(e.p)}.`', "vuelta:`${r.hechos?'Después de cobrar un objetivo v':'V'}olvió a tu entrada, ${num(e.p)}.`"],
+    ['${op.fijo?`El stop queda donde está, ${num(op.stop)}. `:', "${op.fijo?String(op.id).startsWith('term:')?`El stop queda donde está, ${num(op.stop)}. `:op.be?'':`Buen momento para pasar el stop a tu entrada, ${num(r.en)}, y asegurar lo ganado. ${op.id.startsWith('verde:')?`El plan que medí lo deja en ${num(op.stop)}. `:''}`:"],
+  ]);
+  copyFileSync(mio('seguir-consejo.js'), 'seguir-consejo.js');
+  copyFileSync(mio('verde-auto.js'), 'verde-auto.js');
+  cambiar('api/seguir.js', [
+    ["const R=require('../seguir-regla.js'),", "const R=require('../seguir-regla.js'),C=require('../seguir-consejo.js'),"],
+    ['seg:fin(x.seg)?x.seg:null,', 'seg:fin(x.seg)?x.seg:null,be:fin(x.be)?x.be:null,...(x.bit===true?{bit:true,bt:x.bt===true,ss:x.ss===true,stp:x.stp===true,sb:fin(x.sb)?x.sb:null}:{}),'],
+    ['module.exports=async function(req,res){', `// Velas de 1 h ya cerradas, con o sin salida por giro, para aconsejar en las que no son de Trading Latino.
+async function lecturas(op,now){
+  const mk='USDT-FUTURES',it=TL.periods[mk][1],rows=await get(\`v3/market/candles?symbol=\${op.s}USDT&category=\${mk}&interval=\${it}&limit=500\`);if(!rows)return null;
+  try{return TL.series(rows,it,now).candles.filter(x=>x.end>op.t-3*H&&x.end<=now).map(x=>({t:x.end,p:x.c,ema:x.ema10,giro:x.bias===-op.d&&(x.c-x.ema10)*op.d<0}))}catch(e){return null}}
+// Velas de 4 h ya cerradas, para las zonas donde el precio frenó antes. Se guardan 15 minutos.
+const zonasDe=new Map();
+async function velas4h(op,now){
+  const k=op.s,g=zonasDe.get(k);if(g&&now-g.at<9e5)return g.v;
+  const rows=await get(\`v3/market/candles?symbol=\${op.s}USDT&category=USDT-FUTURES&interval=4H&limit=500\`);if(!Array.isArray(rows))return null;
+  const v=rows.map(r=>r.slice(0,5).map(Number)).filter(r=>r.every(Number.isFinite)&&r[0]+4*H<=now).sort((a,b)=>a[0]-b[0]);if(zonasDe.size>200)zonasDe.clear();zonasDe.set(k,{at:now,v});return v}
+module.exports=async function(req,res){`],
+    ["const [v,g,n]=await Promise.all([", "const mira=op.src==='salto'&&!op.id.startsWith('term:'),[v,g,n,l,q]=await Promise.all(["],
+    ["op.src==='salto'?normal(op):0]);", "op.src==='salto'?normal(op):0,mira?lecturas(op,now):null,mira&&op.mk!=='SPOT'?velas4h(op,now):null]);"],
+    ['return {id,...r,sinGiro:g===null,avisos:r.ev.map(e=>R.mensaje(op,e,r))}}));', 'const {avisos,consejo,zonas}=C.mirar(op,r,v,l,now,q);\n    return {id,...r,sinGiro:g===null||(mira&&l===null),consejo,zonas,avisos:C.limpiar(op,[...r.ev.map(e=>R.mensaje(op,e,r)),...avisos])}}));'],
+  ]);
+  appendFileSync('api/seguir.js', `\n${readFileSync(mio('verde-auto-api.js'), 'utf8')}`); // compras en verde para la terminal
+  // Lo que se toma con «Operar en Bitget» queda solo en seguimiento.
+  const NOTA = 'Al tocarlo queda en seguimiento en la app: te aviso si hay giro de salida, si conviene mantener y cuándo pasar a break even.';
+  cambiar('terminal-real.js', [
+    ['target="_blank" rel="noopener" data-real style=', 'target="_blank" rel="noopener" data-real data-seguir="${JSON.stringify(p).replace(/&/g,\'&amp;\').replace(/"/g,\'&quot;\').replace(/</g,\'&lt;\')}" style='],
+    ['Operar en Bitget (plata real)</a>`', `Operar en Bitget (plata real)</a><p style="margin:0 0 10px;font-size:14px">${NOTA}</p>\``],
+  ]);
+  appendFileSync('api/seguir.js', `\n${readFileSync(mio('enlace-api.js'), 'utf8')}`); // posiciones que deja la terminal
+  for (const f of ['seguir-solo.js', 'enlazar.js']) appendFileSync('terminal-real.js', readFileSync(mio(f), 'utf8'));
+  cambiar('latino-ui.js', [['tp:[p.target],vence:p.expires}', 'tp:[p.target],vence:p.expires,t:p.at}']]);
+  cambiar('seguimiento.js', [
+    ['te:o.te??null,seg:o.seg});', 'te:o.te??null,seg:o.seg,be:o.be||null,...(o.bit?{bit:true,bt:!!o.bt,ss:!!o.ss,stp:!!o.stp,sb:o.sb||null}:{})});'],
+    ["vuelta:['Salir: volvió a tu entrada después de un objetivo'", "vuelta:['Salir: volvió a tu entrada'"],
+    ['sinGiro:!!r.sinGiro};', 'sinGiro:!!r.sinGiro,consejo:r.consejo||null,zonas:r.zonas||null};'],
+    ['if(r.fin)o.fin=r.est}', 'if(r.fin&&!o.bit)o.fin=r.est}'], // lo abierto termina cuando Bitget lo muestra cerrado
+    ["vencida:['La entrada venció", "cerrada:['Cerrada en Bitget','mut'],vencida:['La entrada venció"],
+    ['if(activas().length>=MAX)', "if(o.mk!=='SPOT'&&ops.some(x=>x.bit&&!x.fin&&x.s===o.s&&x.d===o.d))return 'Ya la tenés abierta en Bitget y se sigue sola.';if(activas().filter(x=>!x.bit).length>=MAX)"],
+    ["body:JSON.stringify({ops:A.map(S.base)}),signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error(r.status);\n      const n=S.aplicar((await r.json()).ops);", "body:JSON.stringify({ops:lote.map(S.base)}),signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error(r.status);n.push(...S.aplicar((await r.json()).ops))}\n      "],
+    ["try{const r=await fetch('/api/seguir',", "try{const n=[];for(let i=0;i<A.length;i+=12){const lote=A.slice(i,i+12),r=await fetch('/api/seguir',"],
+    ["quitar:id=>{ops=ops.filter(o=>o.id!==id);guardar()},", "quitar:id=>{ops=ops.filter(o=>o.id!==id);guardar()},proteger:(id,t)=>{const o=ops.find(x=>x.id===id);if(o&&!o.fin){o.be=t;guardar()}},"],
+    ["o.src==='tl'?'Trading Latino':'Salto de volumen'}<br>", "o.bit?'Abierta en Bitget':(o.src==='tl'?'Trading Latino':o.id.startsWith('mia:')?'Tu operación':'Salto de volumen')+(window.Enlazar?.enlazada()&&!o.fin?', sin posición en Bitget':'')}<br>"],
+    ["`Entrada <b>${num(o.ent)}</b>`} · Stop", "`Entrada <b>${num(o.ent)}</b>`}${!o.fin&&r.consejo?`<br><b data-consejo style=\"color:var(--${{salir:'hot',be:'hot',mantener:'up',parcial:'hot',contra:'dn'}[r.consejo.c]||'hot'})\">${esc(r.consejo.txt)}</b><br>`:' · '}${o.fin||!r.zonas?'':Zonas(r.zonas,o.d,num,dif)}Stop"],
+    ['<b style="color:var(--dn)">${num(st)}</b>', '<b style="color:var(--dn)">${o.ss&&!o.be?\'sin poner\':num(st)}</b>'],
+    [':` (${dif(st)})`}<br>', ":o.ss?'':` (${dif(st)})`}<br>"],
+    ['${o.tp.map((v,i)=>', "${o.stp?'Sin TP puesto':o.tp.map((v,i)=>"],
+    ["${r.hechos&&o.src==='salto'&&!o.fin&&!o.id.startsWith('verde:')?", "${o.be&&!o.fin&&est!=='corre'?(o.sb?` (${dif(st)})`:' (en tu entrada)'):r.hechos&&o.src==='salto'&&!o.fin&&!/^(verde|mia):/.test(o.id)?"],
+    ["${en!=null?'Corregir entrada':'Ya entré'}</button>", "${en!=null?'Corregir entrada':'Ya entré'}</button>${r.consejo&&!o.be&&(!r.hechos||/^(verde|mia):/.test(o.id)||o.src==='tl')&&r.res>0?`<button type=\"button\" data-sg=\"be\" data-id=\"${id}\">Ya pasé el stop a mi entrada</button>`:''}"],
+    ["if(a==='listo')S.listo(id);", "if(a==='listo')S.listo(id);if(a==='be'){S.proteger(id,Date.now());at=0;revisar()}"],
+    [":`<button type=\"button\" data-sg=\"edit\"", ":o.bit?`<a href=\"https://terminal-bitget.vercel.app/#${{be:'be',salir:'giro',parcial:'giro',contra:'giro'}[r.consejo?.c]||'entro'}=${esc(o.s)}USDT\" target=\"_blank\" rel=\"noopener\">Manejarla en Bitget</a>`:`<button type=\"button\" data-sg=\"edit\""],
+    ['  function pinta(fuerza){', `  // Dónde frenó antes: del lado de la ganancia puede cortarla; del lado de la pérdida puede hacer de piso.
+  const rango=x=>num(x.lo)===num(x.hi)?num(x.lo):num(x.lo)+' a '+num(x.hi);
+  const Zonas=(z,d,num,dif)=>[z.favor&&\`Puede frenarse en <b>\${rango(z.favor)}</b> (\${dif(z.favor.p)}, \${z.favor.n} toques)\`,z.contra&&\`\${d>0?'Puede rebotar':'Puede girar a tu favor'} en <b>\${rango(z.contra)}</b> (\${dif(z.contra.p)}, \${z.contra.n} toques)\`].filter(Boolean).map(x=>x+'<br>').join('');
+  function pinta(fuerza){`],
+    ["box.hidden=!L.length;marcas();if(!L.length||", "const vacio=!L.length&&!window.Enlazar;box.hidden=vacio;marcas();if(vacio||"],
+    ["o.fin==='limite'?''", "o.fin==='limite'||o.fin==='cerrada'?''"],
+    ["num=v=>v==null?'—'", "SALIO=['stop','vuelta','objetivo','cierre','giro','limite','corrio','plazo'],num=v=>v==null?'—'"],
+    ["[txt,c]=S.ESTADO[est]||[est,'mut']", "[txt,c]=o.bit&&!o.fin&&SALIO.includes(est)?['Por el precio ya habría salido: abrí la terminal para confirmarlo','hot']:S.ESTADO[est]||[est,'mut']"],
+    ['    const html=`<ul', '    const html=`${window.Enlazar?`<p class="note">${esc(Enlazar.estado(now))}</p>${Enlazar.enlazada()?\'\':\'<button type="button" data-enlazar>Pegar el enlace</button>\'}`:\'\'}<ul'],
+    ['  window.Seguimiento=S;\n', `  // Lo que se guarda desde el botón de operar o desde la terminal de la app aparece acá sin recargar.
+  S.releer=()=>{S.leer();if(!box)return;alServidor();pinta(true);at=0;revisar()};
+  addEventListener('storage',e=>{if(e.key===S.LS)S.releer()});addEventListener('pageshow',e=>{if(e.persisted)S.releer()});
+  window.Seguimiento=S;\n`],
+    ['Te aviso cuándo salir y por qué.', 'Lo que tenés abierto en Bitget aparece acá solo y sale cuando se cierra. Te aviso si hay giro de salida, si va en contra, cuándo pasar el stop a tu entrada, cuándo cerrar una parte y cuándo salir. Las zonas de freno o rebote son precios donde ya se dio vuelta antes, en velas de 4 h: no aseguran nada.'],
+  ]);
   // saltos.js se carga solo en la app: el módulo va adentro para no tocar index.html.
   cambiar('saltos.js', [
     ["try{const r=await fetch('./api/saltos');if(!r.ok)throw Error(r.status);const j=await r.json();if(!Array.isArray(j.saltos))throw Error('formato');data=j;err=false;avisar();avisarCorto()}catch(e){err=true}",
@@ -150,3 +223,79 @@ cambiar('terminal.html', [
   ['<script src="orden-regla.js"></script>', '<script src="orden-regla.js"></script>\n<script src="senales-ya.js"></script>\n<script src="historial.js"></script>'],
   ['footer{height:40px}\n', 'footer{height:40px}\n.queda{color:var(--hot);font-weight:600;font-size:14px}.s .queda{grid-column:1/-1;text-align:left!important}\n'],
 ]);
+
+// ---- Objetivos de las señales de volumen (pedido del 30/12/2026): 1,75 y 5 veces el riesgo, y +100 % del precio, siempre de menor a mayor.
+// El short en contra no cambia. Los niveles viejos quedan solo para la variante a mercado («M»), que se usa para comparar.
+if (process.env.SIN_API !== '1') {
+  cambiar('saltos-regla.js', [
+    ['  const DIA=288;\n', "  const DIA=288;\n  // Si el stop está a más de 20 %, 5 veces el riesgo pasa el +100 %: se ordenan y los tres valen igual.\n  const OBJ={r:[1.75,5],sube:2};\n  const objetivos=(ent,stop)=>{const R=Math.max(ent-stop,ent*.003);return [...OBJ.r.map(x=>ent+R*x),ent*OBJ.sube].sort((a,b)=>a-b)};\n"],
+    ['Objetivos: el máximo, 127,2 % y 161,8 %, un tercio en cada uno.', 'Objetivos: los de OBJ, un tercio en cada uno.'],
+    ['const PLAN={v:1,', 'const PLAN={v:4,'],
+    ['ent:.382,sl:1.05,tp:[0,-.272,-.618],', 'ent:.382,sl:1.05,'],
+    ["tp=(ent==='M'?[-.272,-.618,-1]:PLAN.tp).map(lev);", "tp=ent==='M'?[-.272,-.618,-1].map(lev):objetivos(lim,stop).map(rd);"],
+    ['  // Objetivos: el máximo de la vela del salto, +30 % y +100 % de la entrada, en partes iguales y de menor a mayor.', '  // Objetivos: los de OBJ, en partes iguales y de menor a mayor.'],
+    ['  // Medido en 1.528 operaciones de 2020 a 2026:', '  // Medido con los objetivos anteriores (máximo de la vela, +30 % y +100 %) en 1.528 operaciones de 2020 a 2026:'],
+    ['const VERDE={v:3,ent:.382,min:576,sl:.998,tp:[1.3,2],', 'const VERDE={v:5,ent:.382,min:576,sl:.998,'],
+    ['tp=[...(d.h[i]>ent*1.003?[d.h[i]]:[]),...VERDE.tp.map(f=>ent*f)].map(rd).sort((a,b)=>a-b);', 'tp=objetivos(ent,stop).map(rd);'],
+    ['return {DIA,MIN_X,', 'return {OBJ,objetivos,DIA,MIN_X,'],
+  ]);
+  const OBJETIVOS = 'TP1 a 1,75 veces lo que arriesgás hasta el stop, TP2 a 5 veces y TP3 cuando la moneda sube 100 %. Un tercio en cada uno.';
+  cambiar('saltos.js', [
+    ['y objetivos en el máximo de la vela, 30 % y 100 %.', 'y objetivos en 1,75 y 5 veces el riesgo y en +100 %, de menor a mayor.'],
+    ['el máximo de la vela del salto, 30 % y 100 % arriba de la entrada, un tercio en cada uno. Si el máximo ya quedó atrás, son dos mitades.', `${OBJETIVOS} Si el stop está a más de 20 %, el 5 a 1 queda arriba del +100 % y se cobra último.`],
+    ['<p><b>Medido en futuros de Binance, 2020 a 2026:</b> 1.528 operaciones', '<p><b>Medido con los objetivos anteriores (máximo de la vela, 30 % y 100 %) en futuros de Binance, 2020 a 2026. Con los de ahora todavía no hay medición:</b> 1.528 operaciones'],
+    ['TP1 en el máximo, TP2 en 127,2 % y TP3 en 161,8 %. Un tercio en cada uno.', OBJETIVOS],
+    ['<p><b>Medido en 28 días (hasta el 26/12/2026):</b> 220', '<p><b>Medido con los objetivos anteriores (máximo, 127,2 % y 161,8 %) en 28 días, hasta el 26/12/2026. Con los de ahora todavía no hay medición:</b> 220'],
+    ['4.860 operaciones con el mismo plan,', '4.860 operaciones con esos mismos objetivos anteriores,'],
+  ]);
+  cambiar('seguimiento.js', [['En 3 años medidos rindió igual', 'En 3 años medidos, con los objetivos anteriores, rindió igual']]);
+}
+cambiar('terminal.js', [['tp:p.tp,vence:Orden.vence(p)})', "tp:p.tp,vence:Orden.vence(p),t:p.t,...(p.tl&&{mk:p.marco==='1 día/4 h'?'SPOT':'USDT-FUTURES'})})"]]);
+cambiar('terminal.js', [
+  ['Este plan rindió poco cuando lo medí: +1,2 %', 'Con los objetivos de ahora no hay medición. Con los anteriores rindió poco: +1,2 %'],
+  ['Este plan de compra perdió 0,5 % promedio por operación en 3 años de prueba.', 'Con los objetivos de ahora no hay medición. Con los anteriores perdió 0,5 % promedio por operación en 3 años de prueba.'],
+]);
+
+// ---- Fuera lo que quedó viejo: las órdenes simuladas (ahora se opera en Bitget) y el interruptor de un aviso que el servidor ya no manda.
+cambiar('terminal.js', [
+  ['// Pantalla de la terminal. Versión de prueba: todo lo que «se manda» va al Bitget de mentira, en memoria.', '// Señales, historial y gráfico. No manda órdenes: para operar abre la terminal de Bitget.'],
+  [",ords=LS('terminal.prueba.ordenes',{}),falso=LS('terminal.prueba.bitget',{ord:{},est:[]});", ";try{localStorage.removeItem('terminal.prueba.ordenes');localStorage.removeItem('terminal.prueba.bitget')}catch(e){}"],
+  ['  const bg=BitgetMentira.crear(falso.get(),falso.set),mesa=Orden.mesa({enviar:bg.enviar,leer:()=>ords.get(),guardar:ords.set});\n', ''],
+  ["const ya=ords.get()[Orden.id(p,'e')],r1=", 'const r1='],
+  ["return r2.innerHTML=cart+'<button class=\"p\" disabled>Revisar orden</button>'}", 'return r2.innerHTML=cart}'],
+  ["      ${ya?'<p class=\"av\">Ya mandaste una orden con esta señal. Está en <a href=\"#ordenes\">Órdenes</a>.</p>':''}\n", ''],
+  ["<button class=\"p\" data-a=\"revisar\" ${o.ok&&!ya?'':'disabled'}>Probar con la orden simulada</button>\n", '\n'],
+  ["['ordenes','como','grafico','historial']", "['como','grafico','historial']"],
+  ["else if(h==='ordenes')ordenes();", ''],
+  ["armar:()=>{let d=posicion();const s=par().slice(0,-4);if(ords.get()[Orden.id({s,mio:1,t:d.t},'e')]){cambiaPos(()=>({t:Date.now()}));d=posicion()}\n", 'armar:()=>{const d=posicion(),s=par().slice(0,-4);\n'],
+  ["const k=b.closest('article')?.dataset.k;await A[b.dataset.a](b,k);if(k||b.dataset.a==='borrar')ordenes()});", 'await A[b.dataset.a](b)});'],
+]);
+tramo('terminal.js', '  function dialogo(){', '  // ---- Gráfico para operar por cuenta propia', '');
+tramo('terminal.js', '    lineas:s=>Object.values(ords.get())', '    alLado:x=>', '    lineas:()=>[],\n');
+tramo('terminal.js', "    revisar:dialogo,'cerrar-d'", "  };\n  document.addEventListener('click',async e=>", '');
+tramo('orden-regla.js', '  // Pedidos tal como los describe la documentación v3', '  return {LEV,TOPE,VALE,', '');
+cambiar('orden-regla.js', [['margenPara,id,pedidos,mesa}', 'margenPara,id}']]);
+
+cambiar('terminal.html', [
+  ['<div class="top">Órdenes simuladas: no manda nada a Bitget ni toca tu plata</div>\n', ''],
+  ['<h1>Terminal</h1>', '<h1>Gráficos y señales</h1>'],
+  ['<a href="#ordenes">Órdenes</a>', ''],
+  ['grid-template-columns:repeat(5,1fr)', 'grid-template-columns:repeat(4,1fr)'],
+  ['<script src="bitget-mentira.js"></script>\n', ''],
+  ['<h2>Así sería con plata real</h2>\n<p>Tocás el aviso, revisás la orden y la confirmás vos. La terminal nunca manda nada sola.</p>', '<h2>Cómo se usa</h2>\n<p>Acá ves las señales y el gráfico. Las órdenes se mandan desde la terminal de Bitget.</p>'],
+]);
+tramo('terminal.html', '<details open><summary>Pasos de una orden</summary>', '<details><summary>Operar por tu cuenta</summary>', `<details open><summary>De la señal a la orden</summary><ol>
+<li>Tocá el aviso o la señal y mirá la entrada, el stop y los TP.</li>
+<li>Tocá <b>Operar en Bitget</b>. Se abre la terminal con la orden cargada, y la confirmás ahí con tu huella.</li>
+<li>Los TP, el break even y el cierre se manejan en la terminal.</li></ol></details>
+`);
+tramo('terminal.html', '<details><summary>Si algo falla</summary>', '<p class="n">Datos de la documentación de Bitget', '');
+cambiar('terminal.html', [['<p class="n">Datos de la documentación de Bitget y de pruebas sin clave, 28 de diciembre de 2026. Gráfico hecho', '<p class="n">Gráfico hecho']]);
+
+if (process.env.SIN_API !== '1') {
+  rmSync('bitget-mentira.js');
+  cambiar('terminal-enlace.js', [['Terminal, con órdenes simuladas', 'Gráficos y señales'], ["textContent='Armar orden'", "textContent='Ver y operar'"]]);
+  // El elemento queda escondido porque monedas-ui.js lo lee.
+  tramo('index.html', '<label class="mn-sw"><input type="checkbox" id="mnFlujo"', '<p class="note">Lectura para la próxima hora en 5 niveles.', '<input type="checkbox" id="mnFlujo" hidden>\n      ');
+  tramo('index.html', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte,', '<p class="note">Una hora es muy poco tiempo:', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada si Trading Latino da la salida en la posición que marcaste y cuando el precio llega a las zonas de Fibonacci. Los saltos de volumen se avisan desde Radar.</p>\n      ');
+}

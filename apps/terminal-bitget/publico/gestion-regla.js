@@ -22,7 +22,9 @@ export const pendientesDe = (plan) => (plan ? plan.objetivos.slice(0, -1).flatMa
 
 /** Lo que se manda para cambiar un TP o un stop. Lleva siempre los dos precios, para no perder el que no cambia. */
 export function cuerpoModificar(x, e, { takeProfit, stopLoss }) {
-  const nuevo = { orderId: e.orderId, qty: Number(e.qty) > 0 ? String(e.qty) : String(x.total) };
+  // Al ejecutarse un TP la posición se achica, pero el stop conserva la cantidad original. Si se manda esa, Bitget rechaza el cambio (25157).
+  const entra = Number(e.qty) > 0 && Number(e.qty) <= Number(x.total);
+  const nuevo = { orderId: e.orderId, qty: String(entra ? e.qty : x.total) };
   for (const [lado, precio, corto, cambio] of [['takeProfit', e.takeProfit, 'tp', takeProfit], ['stopLoss', e.stopLoss, 'sl', stopLoss]]) {
     if (!cambio && !(Number(precio) > 0)) continue;
     nuevo[lado] = String(cambio || precio);
@@ -215,6 +217,16 @@ export function paraAvisos(registro, { posiciones, estrategias }) {
     return [{ id: `term:${x.symbol.slice(0, -4)}:${x.posSide}:${r.desde.toString(36)}`, s: x.symbol.slice(0, -4), src: 'salto', mk: 'USDT-FUTURES', d: signo,
       ent: en, stop, tp: [r.tp1, r.tp2 && (r.tp2 - r.tp1) * signo > 0 ? r.tp2 : lejos], t: r.desde, exp: r.desde + 30 * 864e5, en, te: r.desde, seg: r.desde }];
   }).slice(0, 12);
+}
+
+/** Las posiciones abiertas para la app de alertas: [moneda, lado, entrada, stop, [TP]]. Van todas; sin stop va 0. Cuenta también los TP que esperan en el celular. */
+export function paraEnlace({ posiciones, estrategias }, planes = []) {
+  return posiciones.filter((x) => /^[A-Z0-9]{1,20}USDT$/.test(x.symbol)).map((x) => {
+    const { signo } = lados[x.posSide];
+    const plan = planes.find((q) => q.symbol === x.symbol && q.posSide === x.posSide && !q.fin);
+    const tps = [...tpsDe(x, estrategias), ...pendientesDe(plan)].map((t) => Number(t.precio)).filter((v) => v > 0).sort((p, q) => (p - q) * signo);
+    return [x.symbol.slice(0, -4), signo, Number(x.avgPrice), Number(stopsDe(x, estrategias)[0]?.stopLoss) || 0, [...new Set(tps)].slice(0, 3)];
+  });
 }
 
 // ---------- Orden de las posiciones ----------

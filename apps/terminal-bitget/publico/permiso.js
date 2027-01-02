@@ -18,6 +18,12 @@ function pedir(modo, accion) {
     };
   });
 }
+/** Lee, cambia y guarda en un solo paso, para que la terminal abierta y la cerrada no se pisen. */
+const cambiar = (clave, f) => pedir('readwrite', (t) => {
+  const g = t.get(clave);
+  g.onsuccess = () => t.put(f(g.result || []), clave);
+  return g;
+});
 export const leerRegistro = async () => (await pedir('readonly', (t) => t.get('registro'))) || {};
 export const guardarRegistro = (registro) => pedir('readwrite', (t) => t.put(registro, 'registro'));
 
@@ -25,7 +31,23 @@ export const guardarRegistro = (registro) => pedir('readwrite', (t) => t.put(reg
 export const leerEntradas = async () => (await pedir('readonly', (t) => t.get('entradas'))) || [];
 export const guardarEntradas = (lista) => pedir('readwrite', (t) => t.put(lista, 'entradas'));
 
-// modos: para qué se puede usar con la app cerrada. be: stop a break even. baja: cancelar entradas vencidas.
+export const cambiarEntradas = (f) => cambiar('entradas', f);
+
+// TP parciales de las órdenes que abrió sola la terminal, y lo último que se le pidió al servidor de avisos.
+export const leerPlanes = async () => (await pedir('readonly', (t) => t.get('planes'))) || [];
+export const cambiarPlanes = (f) => cambiar('planes', f);
+export const leerAvisado = () => pedir('readonly', (t) => t.get('avisado'));
+export const guardarAvisado = (v) => pedir('readwrite', (t) => t.put(v, 'avisado'));
+// Llave y último envío del enlace con la app de alertas.
+export const leerEnlace = () => pedir('readonly', (t) => t.get('enlace'));
+export const guardarEnlace = (v) => pedir('readwrite', (t) => t.put(v, 'enlace'));
+/** true la primera vez que se pide esa señal; después, siempre false. */
+export async function tomarVerde(id) {
+  const antes = await cambiar('verdes', (lista) => [...lista.filter((x) => x !== id), id].slice(-200));
+  return !(antes || []).includes(id);
+}
+
+// modos: para qué se puede usar con la app cerrada. be: stop a break even. baja: cancelar entradas vencidas. verde: abrir las compras en semáforo verde.
 export async function guardarPermiso({ clave, frase, llave, demo }, modos) {
   const cifra = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));

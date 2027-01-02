@@ -9,6 +9,7 @@ Revisar el código antes de instalar. Instalar: `/plugin marketplace add <owner>
 - jarrodwatts/claude-hud — muestra contexto y agentes activos.
 - Dicklesworthstone/destructive_command_guard — bloquea comandos peligrosos.
 - getagentseal/codeburn — mide tokens y costo.
+- ruvnet/ruflo — memoria compartida y coordinación de agentes. Solo `ruflo-core`, con 45 de sus 400 herramientas (`CLAUDE_FLOW_MCP_TOOLS` en `.claude/settings.json`) y sin telemetría de hooks. No correr `ruflo init`: agrega 98 agentes y reescribe CLAUDE.md. `agent_execute` queda afuera porque pide una API key paga.
 
 ## Web
 - anthropics/claude-plugins-official — directorio oficial.
