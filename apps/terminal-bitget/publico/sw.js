@@ -3,10 +3,11 @@
 import { publicar } from './enlace.js';
 import { crearFirmante } from './firma.js';
 import * as G from './gestion-regla.js';
+import * as T from './latino-regla.js';
 import * as L from './logica.js';
 import { horaBitget, mercado } from './mercado.js';
 import * as P from './parciales.js';
-import { cambiarEntradas, cambiarPlanes, guardarAvisado, guardarRegistro, leerAvisado, leerEntradas, leerPermiso, leerPlanes, leerRegistro, tomarVerde } from './permiso.js';
+import { cambiarEntradas, cambiarLatinas, cambiarPlanes, guardarAvisado, guardarRegistro, leerAvisado, leerEntradas, leerLatinas, leerPermiso, leerPlanes, leerRegistro, tomarVerde } from './permiso.js';
 import { leerRiesgo } from './riesgo.js';
 import * as V from './verde-regla.js';
 
@@ -99,7 +100,7 @@ async function alVencer(symbol) {
   const mias = todas.filter((e) => e.symbol === symbol && e.vence && e.vence <= Date.now() + 60000);
   if (mias.length && mias.every((e) => e.baja)) return decir(`${nombre}: la entrada venció`, 'Ya está dada de baja.');
   // Lo que abrió sola también lo da de baja sola.
-  const con = await permisoPara('baja') || (mias.length && mias.every((e) => e.auto) && await permisoPara('verde'));
+  const con = await permisoPara('baja') || (mias.length && mias.every((e) => e.auto) && await permisoPara('verde')) || (mias.length && mias.every((e) => e.latino) && await permisoPara('latino'));
   if (!con || !mias.length) return aMano();
   try {
     await mercado('tickers', { symbol }); // ajusta el reloj antes de firmar
@@ -245,8 +246,51 @@ async function alEntrar(symbol, titulo) {
   } catch (error) { return decir(titulo, `No pude poner los TP: ${error.message}. Abrí la terminal.`); }
 }
 
+/** El modelo de Trading Latino salió: cierra a mercado la operación abierta desde esa señal. null si no le toca a ella. */
+async function cerrarLatina(d) {
+  const giro = T.leerGiro(d);
+  const con = giro && await permisoPara('latino');
+  if (!con) return null;
+  const mias = T.latinasDe(await leerLatinas(), { ...giro, demo: con.demo });
+  if (!mias.length) return null;
+  const { symbol, posSide } = giro;
+  const nombre = symbol.slice(0, -4);
+  const decir = (title, body, que = 'entro') => mostrar(symbol, title, body, { tag: `giro-${symbol}`, data: { url: `/#${que}=${symbol}` } });
+  const aMano = (motivo) => decir(`${nombre}: Trading Latino salió, cerrala vos`, `${motivo} Tocá para decidir.`, 'giro');
+  const buscar = async () => (await leerCuenta(con)).posiciones.find((x) => x.symbol === symbol && x.posSide === posSide);
+  const reintentar = (f) => f().catch(() => esperar(PAUSA_MS).then(f)).catch(() => esperar(PAUSA_MS * 2).then(f)); // solo para leer
+  let mandada = false;
+  try {
+    const x = await reintentar(async () => { await mercado('tickers', { symbol }); return buscar(); }); // también ajusta el reloj antes de firmar
+    if (!x) return callado(d); // todavía no entró, o ya cerró por el stop o el TP
+    let orden = null;
+    for (const e of mias) {
+      const r = await pedir(con, 'GET', '/api/v3/trade/order-info', { clientOid: e.clientOid });
+      if (r.tipo === 'ok' && T.esDeLaOrden(x, r.datos)) orden = r.datos;
+    }
+    if (!orden) return aMano(`Tu ${posSide} no coincide con la orden de la señal (la cambiaste o le sumaste a mano), así que no la toqué.`);
+    const ajustes = await pedir(con, 'GET', '/api/v3/account/settings');
+    if (ajustes.tipo !== 'ok') throw new Error('no pude leer tu cuenta');
+    mandada = true;
+    const r = await pedir(con, 'POST', '/api/v3/trade/place-order', L.armarCierre(x, ajustes.datos.holdMode, L.nuevoClientOid()));
+    // Lo que vale es lo que muestra Bitget: con la terminal abierta pudo haberse cerrado un instante antes.
+    for (let i = 0; i < 4; i++) {
+      if (i) await esperar(2000);
+      if (!await buscar()) {
+        await cambiarLatinas((l) => l.filter((e) => !mias.some((m) => m.clientOid === e.clientOid)));
+        const pnl = Number(x.unrealisedPnl);
+        return decir(`${nombre}: cerrada, Trading Latino salió`, `Cerré tu ${posSide} a mercado cerca de ${precio(x.markPrice)}.${Number.isFinite(pnl) ? ` Resultado aproximado: ${pnl > 0 ? '+' : ''}${pnl.toLocaleString('es-AR', { maximumFractionDigits: 2 })} USDT, sin comisiones.` : ''}`);
+      }
+      if (r.tipo === 'rechazo') return aMano(`No pude cerrarla sola: ${r.mensaje}.`);
+    }
+    return aMano('Mandé el cierre, pero Bitget todavía la muestra abierta. Revisala antes de repetir.');
+  } catch (error) { return aMano(mandada ? `Mandé el cierre y se cortó (${error.message}). Revisala antes de repetir.` : `No pude cerrarla sola: ${error.message}.`); }
+}
+
 /** Salida por giro. Si la entrada nunca llegó a abrirse y ya se dio de baja, no molesta. */
 async function alGirar(symbol, d) {
+  const hecho = await cerrarLatina(d).catch(() => null);
+  if (hecho !== null) return hecho;
   const [registro, entradas] = await Promise.all([leerRegistro().catch(() => ({})), leerEntradas().catch(() => [])]);
   const mias = entradas.filter((e) => e.symbol === symbol);
   const abierta = Object.keys(registro).some((k) => k.startsWith(`${symbol}|`));

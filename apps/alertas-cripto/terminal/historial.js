@@ -9,6 +9,7 @@ const Historial=(()=>{
     if(x.kind!=='entrada'||!/^[A-Z0-9]{1,20}$/.test(s)||!(t>0)||!(+x.entry>0))return null;
     const est=x.status==='cerrada'?({bien:'tp',mal:'stop','sin entrada':'vencida'})[x.outcome]||'cierre':x.status==='en curso'?'abierta':'espera';
     return {s,tl:1,marco:'4 h/1 h',d:+x.side>0?1:-1,t,ent:+x.entry,stop:+x.stop,tp:[+x.target],tps:0,est,detalle:x.detail,
+      te:+x.filled_at||0,tf:+x.closed_at||0,sal:+x.exit||0,
       res:x.exit!=null&&x.r!=null?(+x.exit/+x.entry-1)*100*(+x.side>0?1:-1):null};
   }
   function estado(p,tipo,now){
@@ -18,7 +19,19 @@ const Historial=(()=>{
   }
   /** Solo las que entraron y terminaron. */
   function cuenta(L){const f=L.filter(p=>FIN[p.est]&&p.res!=null&&!['vencida','anulada'].includes(p.est));return {n:f.length,bien:f.filter(p=>p.res>0).length,prom:f.length?f.reduce((a,p)=>a+p.res,0)/f.length:0}}
+  const COMISION=.12; // % de ida y vuelta: Trading Latino se guarda sin descontarla
+  /** Señal cerrada con la forma del registro del gráfico (registro.js). null si no entró o no terminó. */
+  function operacion(p){
+    if(!FIN[p.est]||p.res==null||['vencida','anulada'].includes(p.est)||!(p.tf>0))return null;
+    const d=p.d===-1?-1:1,ent=+p.en||+p.ent,riesgo=Math.abs(ent-p.stop)/ent*100,pct=p.res-(p.tl?COMISION:0);
+    return {t:+p.te||p.t,f:+p.tf,d,ent,sal:p.sal||ent*(1+d*p.res/100),pct,r:riesgo>0?pct/riesgo:null,tp:p.tl?p.est==='tp':p.tps>0};
+  }
+  /** Las cerradas de una moneda. Una compra en verde que también salió como señal de volumen cuenta una vez. */
+  function deMoneda(L,s){
+    const mias=L.filter(p=>p.s===s),verdes=new Set(mias.filter(p=>p.g).map(p=>p.t));
+    return mias.filter(p=>p.g||p.tl||p.d===-1||!verdes.has(p.t)).map(operacion).filter(Boolean);
+  }
   async function traerLatino(){const r=await fetch(LOG);if(!r.ok)throw Error(r.status);return (await r.json()).list.map(deLatino).filter(Boolean)}
-  return {deLatino,estado,cuenta,traerLatino};
+  return {deLatino,estado,cuenta,operacion,deMoneda,traerLatino};
 })();
 if(typeof module!=='undefined')module.exports=Historial;

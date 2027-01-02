@@ -6,7 +6,7 @@ const SenalesYa=(()=>{
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},pone=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const sirve=j=>!!j&&j.at>0&&['saltos','planes','contra','verdes'].every(k=>Array.isArray(j[k]));
   const tipo=p=>p.d===-1?'short':p.g?'verde':'salto',clave=p=>`${tipo(p)}-${p.s}-${p.t}`;
-  const corta=(p,u)=>({s:p.s,d:p.d,g:p.g,t:p.t,ent:p.ent,en:p.en,stop:p.stop,tp:p.tp,tps:p.tps||0,est:p.est,res:p.res,tf:p.tf,u});
+  const corta=(p,u)=>({s:p.s,d:p.d,g:p.g,t:p.t,ent:p.ent,en:p.en,stop:p.stop,tp:p.tp,tps:p.tps||0,est:p.est,res:p.res,tf:p.tf,te:p.te,r:p.r,u});
   // Suma señales a una lista sin repetir. Vale la lectura más nueva; lo que ya salió de la ventana queda como estaba.
   function sumar(L,nuevas,now){
     const M=new Map(L.map(p=>[clave(p),p]));

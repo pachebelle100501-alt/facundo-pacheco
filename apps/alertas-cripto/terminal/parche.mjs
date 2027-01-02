@@ -15,14 +15,17 @@ function tramo(archivo, desde, hasta, nuevo) {
 }
 
 tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // Datos de la operación dibujada.', `  // ---- Gráfico para operar por cuenta propia: el mismo módulo que usa la terminal real (vista-grafico.js)
-  let comun=null,gr=null,vista={};
+  let comun=null,gr=null,vista={},senalesListas=false,llegaron=()=>{};
+  // Las señales cerradas que se marcan en el gráfico: recién se muestran cuando llegan todas, para no dar una cuenta a medias.
+  const traeCerradas=()=>Promise.all([SenalesYa.traerViejas(()=>{}),latinas2?0:Historial.traerLatino().then(L=>{latinas2=L}).catch(()=>{})]).finally(()=>{senalesListas=true;llegaron()});
   const par=()=>cfg.get().par||'BTCUSDT',marco=()=>cfg.get().tf||'1H';
   const lista=()=>dibs.get()[par()]||[],ponLista=L=>dibs.set({...dibs.get(),[par()]:L}),posicion=()=>lista().find(d=>d.tipo==='pos');
   const sinPos=L=>L.filter(d=>d.tipo!=='pos'),ponPos=d=>{ponLista([...sinPos(lista()),...(d?[d]:[])]);panel()};
   // La operación vive en la misma lista que los dibujos; el gráfico compartido la recibe aparte.
   const abrirComun=()=>comun??=import('./puente.js').then(m=>m.crear({mercado:vista.mercado,
     dibujos:{leer:()=>Object.fromEntries(Object.entries(dibs.get()).map(([k,L])=>[k,sinPos(L)])),guardar:T=>{const v=dibs.get();dibs.set({...v,...Object.fromEntries(Object.entries(T).map(([k,L])=>[k,[...L,...(v[k]||[]).filter(d=>d.tipo==='pos')]]))})}},
-    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;if(c.con88)o.con88=true;if(c.cuantos)o.cuantos=c.cuantos;if(c.minis)o.minis=c.minis;if(c.niv)o.niv=c.niv;if(c.sinNiv)o.sinNiv=true;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
+    ajustes:{leer:()=>{const c=cfg.get(),o={};if(c.tf)o.marco=c.tf;if(c.ind)o.ind=c.ind;if(c.niveles)o.niveles=c.niveles;if(c.con88)o.con88=true;if(c.cuantos)o.cuantos=c.cuantos;if(c.minis)o.minis=c.minis;if(c.niv)o.niv=c.niv;if(c.sinNiv)o.sinNiv=true;if(c.sinMarcas)o.sinMarcas=true;o.iman=!!c.iman;return o},guardar:({marco:tf,...x})=>cfg.set({...cfg.get(),...x,...(tf&&{tf})})},
+    registro:{deQuien:'Señales',leer:s=>senalesListas?Historial.deMoneda([...SenalesYa.historial(),...(latinas2||[])],s.replace(/USDT$/,'')):null,alLlegar:f=>{llegaron=f}},
     plan:()=>{const d=posicion();return d?{posSide:d.s>0?'long':'short',entrada:d.ent,stop:d.stop,objetivos:d.tp,t1:d.t1,t2:d.t2}:null},
     lineas:s=>Object.values(ords.get()).filter(x=>x.o.sym===s&&['esperando','abierta','conTps','sinStop'].includes(x.est)).flatMap(x=>[{v:x.o.ent,c:'#eef3ef',n:'Orden de prueba'},{v:x.o.stop,c:'#ff7b7b',n:'Stop de la orden'},...x.o.tps.map(t=>({v:t.p,c:'#4fd18b',n:'TP'+t.n+' de la orden'}))]),
     alLado:x=>ponPos({id:'d'+Date.now().toString(36),tipo:'pos',s:x.posSide==='long'?1:-1,t:Date.now(),t1:x.t1,t2:x.t2,ent:+x.entrada,stop:+x.stop,tp:x.objetivos.map(Number)}),
@@ -35,7 +38,7 @@ tramo('terminal.js', '  // ---- Gráfico para operar por cuenta propia', '  // D
     V.innerHTML='<div id="cg"><p>Abriendo el gráfico…</p></div><div id="pp"></div>';
     try{vista.mercado??=(await import('./mercado.js')).mercado;const g=await abrirComun();
       const a=/^#alerta-([A-Z0-9]{1,26}USDT)-(\\d{1,12}(?:\\.\\d{1,12})?)$/.exec(vista.enlace||'');vista.enlace='';if(a&&+a[2]>0)g.agregarAlerta(a[1],+a[2]);
-      const c=V.querySelector('#cg');if(!c)return;gr=g;c.replaceWith(g.caja);vista.f=null;await g.ver(par())}
+      const c=V.querySelector('#cg');if(!c)return;gr=g;c.replaceWith(g.caja);vista.f=null;traeCerradas().catch(()=>{});await g.ver(par())}
     catch(e){const c=V.querySelector('#cg');if(c)c.innerHTML='<p class="av">No pude abrir el gráfico. Volvé a entrar en un minuto.</p>'}
   }
 `);

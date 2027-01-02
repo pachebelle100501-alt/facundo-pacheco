@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } fr
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace', 'capital']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'latino-regla', 'enlace', 'capital', 'mis-operaciones']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
   // Al abrir con la sesión guardada no se saca a la persona de donde ya entró (cortaba la carga del gráfico).
@@ -58,7 +58,7 @@ cambiar('publico/app.js', [
   ['    verCuenta();\n    await ponerParciales(con);', '    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n    await ponerParciales(con);\n    if (con === sesion) gestion.despues();'],
   ["  $('v-cuenta').replaceChildren(hay ? formularioDesbloqueo()", "  $('v-cuenta').replaceChildren(...gestion.enBloqueada(), hay ? formularioDesbloqueo()"],
   ["    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),", "    ...gestion.panel(),\n    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),"],
-  ["    !conStop && p('No veo un stop para esta posición.', 'alerta'),", "    !conStop && p('No veo un stop para esta posición.', 'alerta'),\n    gestion.tocado(x),"],
+  ["    !conStop && p('No veo un stop para esta posición.', 'alerta'),", "    !conStop && p('No veo un stop para esta posición.', 'alerta'),\n    gestion.tocado(x),\n    gestion.latina(x),"],
   ["      boton('Cerrar', (e) => conBoton(e.currentTarget, () => cerrar(x)), 'chico'),", '      gestion.botones(x),'],
   ["  if ($('dialogo').open) $('dialogo').close('');\n  verCuentaBloqueada();", "  if ($('dialogo').open) $('dialogo').close('');\n  gestion.pintar();\n  verCuentaBloqueada();"],
   ['        localStorage.removeItem(HUELLA);\n        bloquear();', "        localStorage.removeItem(HUELLA);\n        await gestion.olvidar().catch((error) => avisar(`No pude borrar todo: ${error.message}`));\n        bloquear();"],
@@ -76,8 +76,8 @@ cambiar('publico/app.js', [
   ["  ]).filter((l) => l.v > 0);", '  ]).concat(gestion.lineasEspera(symbol)).filter((l) => l.v > 0);'],
   ['mercado, plan, lineas, alLado,', 'mercado, plan, lineas, alMoverLinea: (l, v) => gestion.mover(l, v), alLado,'],
   ["${senal?.vence ? ` La señal vence el ${fecha(senal.vence)}.` : ''}", "${senal?.vence ? gestion.textoVence(senal.vence) : ''}"],
-  ["  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {", "  if (limite !== null) await gestion.anotarEntrada({ clientOid: orden.clientOid, symbol, posSide: v.posSide, vence: senal?.vence, demo: sesion.demo });\n  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {"],
-  ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
+  ["  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {", "  const esLatina = senal?.origen === 'Trading Latino' && senal.symbol === symbol && senal.posSide === v.posSide;\n  if (limite !== null) await gestion.anotarEntrada({ clientOid: orden.clientOid, symbol, posSide: v.posSide, vence: senal?.vence, demo: sesion.demo, latino: esLatina });\n  if (esLatina) await gestion.anotarLatina({ clientOid: orden.clientOid, symbol, posSide: v.posSide, demo: sesion.demo });\n  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {"],
+  ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    await gestion.olvidarLatina(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
   ["`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),", "`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),\n    gestion.vence(o),"],
 ]);
 // Posiciones ordenadas, y órdenes que esperan con gráfico y edición.
@@ -189,6 +189,32 @@ cambiar('publico/vista-resultados.js', [
 ]);
 cambiar('publico/app.js', [
   ["    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n", "    try { resultados.anotar(cuenta, con); } catch { /* sin lugar para guardar: la cuenta se muestra igual */ }\n    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n"],
+]);
+
+// Registro: las operaciones cerradas de la cuenta, marcadas en el gráfico de cada moneda.
+cambiar('publico/app.js', [
+  ["import { crearResultados } from './vista-resultados.js';\n", `import { crearResultados } from './vista-resultados.js';
+import * as M from './mis-operaciones.js';
+let alCerradas = () => {}; // avisa al gráfico que hay operaciones cerradas nuevas
+let abiertas = null;
+const guardado = (n, con) => JSON.parse(localStorage.getItem(n) || '{}')[\`\${con.demo ? 'demo' : 'real'}-\${con.usuario}\`];
+const leerCerradas = async () => { await resultados.actualizar(); alCerradas(); };
+/** Con cada lectura de la cuenta: anota los stops nuevos y, si algo se cerró, trae el historial. */
+function seguirRegistro(cuenta, con) {
+  const clave = \`\${con.demo ? 'demo' : 'real'}-\${con.usuario}\`;
+  const stops = guardado('terminal.stops', con);
+  const nuevos = M.anotarStops(stops, cuenta, Date.now());
+  if (nuevos !== stops && nuevos.length) localStorage.setItem('terminal.stops', JSON.stringify({ ...JSON.parse(localStorage.getItem('terminal.stops') || '{}'), [clave]: nuevos }));
+  const ahora = { clave, ids: cuenta.posiciones.map((x) => \`\${x.symbol}-\${x.posSide}\`) };
+  if (abiertas?.clave === clave && abiertas.ids.some((x) => !ahora.ids.includes(x))) setTimeout(() => leerCerradas().catch(() => {}), 3000); // Bitget tarda un poco en sumarla al historial
+  abiertas = ahora;
+}
+`],
+  ["    try { resultados.anotar(cuenta, con); } catch {", "    try { resultados.anotar(cuenta, con); seguirRegistro(cuenta, con); } catch {"],
+  ["  resultados.actualizar(); // en cada desbloqueo", "  leerCerradas().catch(() => {}); // en cada desbloqueo"],
+  ["  const grafico = crearGrafico({ alPrecio:", `  const registro = { deQuien: 'Tus operaciones', alLlegar: (f) => { alCerradas = f; },
+    leer: (s) => { const datos = sesion && guardado('terminal.historial', sesion); return datos ? M.deMoneda(datos, guardado('terminal.stops', sesion), s) : null; } };
+  const grafico = crearGrafico({ registro, alPrecio:`],
 ]);
 
 // La biblioteca del gráfico sale de node_modules. Si falta, el gráfico queda vacío: por eso se corta la publicación.
