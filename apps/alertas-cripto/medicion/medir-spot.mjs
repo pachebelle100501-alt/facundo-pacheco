@@ -3,17 +3,15 @@
 // También deja la línea de base en R de las estrategias diarias (estrategias.js).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url), E = req('../estrategias.js');
+const req = createRequire(import.meta.url), E = req('../estrategias.js'), S = req('../terminal/spot-regla.js');
 const API = 'https://data-api.binance.vision/api/v3/', W = 7 * 864e5, COSTO = .998;
 const j = async (u) => { for (let k = 0; k < 4; k++) { try { const r = await fetch(API + u, { signal: AbortSignal.timeout(20000) }); if (r.ok) return r.json(); } catch {} await new Promise((l) => setTimeout(l, 800 * (k + 1))); } return null; };
 const info = await j('exchangeInfo?permissions=SPOT'), todos = info.symbols.filter((s) => s.quoteAsset === 'USDT');
-const NO = /^(USDC|BUSD|TUSD|USDP|PAX|USDS|USDSB|FDUSD|DAI|SUSD|UST|USTC|EUR|GBP|AUD|TRY|BRL|RUB|UAH|NGN|AEUR|EURI|XUSD|USD1|USDE|BFUSD|RLUSD|PAXG|XAUT|WBTC|WBETH|BNSOL|BKRW|IDRT|VAI|U)$/, LEV = /(UP|DOWN|BULL|BEAR)$/;
-const bases = todos.filter((s) => !NO.test(s.baseAsset) && !(LEV.test(s.baseAsset) && !['JUP', 'SYRUP'].includes(s.baseAsset)));
+const bases = todos.filter((s) => S.sirve(s.baseAsset));
 const V = {}; let fallas = 0; const Q = [...bases];
-await Promise.all(Array.from({ length: 8 }, async () => { while (Q.length) { const s = Q.shift(), r = await j(`klines?symbol=${s.symbol}&interval=1w&limit=1000`); if (!r) { fallas++; continue; } V[s.baseAsset] = { viva: s.status === 'TRADING', c: r.map((x) => ({ at: +x[0], h: +x[2], l: +x[3], c: +x[4], q: +x[7] })) }; } }));
-const ma = (c, i, n) => i + 1 < n ? null : c.slice(i - n + 1, i + 1).reduce((a, x) => a + x.c, 0) / n;
+await Promise.all(Array.from({ length: 8 }, async () => { while (Q.length) { const s = Q.shift(), r = await j(`klines?symbol=${s.symbol}&interval=1w&limit=1000`); if (!r) { fallas++; continue; } V[s.baseAsset] = { viva: s.status === 'TRADING', c: S.preparar(r) }; } }));
 let raras = 0;
-for (const s in V) { const c = V[s].c; if (c.some((x, i) => i && (x.c / c[i - 1].c > 15 || x.c / c[i - 1].c < 1 / 50 || x.at - c[i - 1].at > 3 * W))) { raras++; V[s].rara = 1; } let hi = 0; c.forEach((x, i) => { hi = Math.max(hi, x.h); x.dd = 1 - x.c / hi; x.m20 = ma(c, i, 20); x.m50 = ma(c, i, 50); x.q4 = i < 3 ? 0 : (c[i].q + c[i - 1].q + c[i - 2].q + c[i - 3].q) / 4; x.h52 = i < 52 ? null : Math.max(...c.slice(i - 52, i).map((y) => y.h)); }); }
+for (const s in V) { const c = V[s].c; if (c.some((x, i) => i && (x.c / c[i - 1].c > 15 || x.c / c[i - 1].c < 1 / 50 || x.at - c[i - 1].at > 3 * W))) { raras++; V[s].rara = 1; } c.forEach((x, i) => { x.h52 = i < 52 ? null : Math.max(...c.slice(i - 52, i).map((y) => y.h)); }); }
 const btc = new Map(V.BTC.c.map((x) => [x.at, x])), up = (x) => { const b = btc.get(x.at); return b?.m50 ? b.c > b.m50 : null; };
 const cruza = (c, i, m) => c[i][m] && c[i - 1][m] && c[i].c > c[i][m] && c[i - 1].c <= c[i - 1][m];
 const REG = {
@@ -27,7 +25,8 @@ const REG = {
   'cae80+btcBaja': (c, i) => c[i].dd >= .8 && up(c[i]) === false,
   'maximo52': (c, i) => c[i].h52 && c[i].c > c[i].h52, 'maximo52+btcSube': (c, i) => c[i].h52 && c[i].c > c[i].h52 && up(c[i]) === true,
 };
-const N = 104, PISO = 2e6;
+// Solo compras con los 2 años completos: si no, de los últimos meses quedarían únicamente las monedas que ya sacaron.
+const LIMITE = Date.now() - 105 * W, N = 104, PISO = 2e6;
 /** Múltiplo final con cada forma de vender. En la misma semana manda la baja. */
 function vende(c, i) {
   const e = c[i].c, f = Math.min(c.length - 1, i + N); let pk = 1;
@@ -50,11 +49,14 @@ const out = {}, hoy = {};
 for (const [n, f] of Object.entries(REG)) {
   const L = [];
   for (const s in V) { if (s === 'BTC' || V[s].rara) continue; const c = V[s].c; let sig = 52;
-    for (let i = 52; i < c.length - 1; i++) { if (i < sig || c[i].q4 < PISO || !f(c, i)) continue; if (V[s].viva && i + N >= c.length) { if (i >= c.length - 9) (hoy[n] ??= []).push(s); continue; }
+    for (let i = 52; i < c.length - 1; i++) { if (i < sig || c[i].q4 < PISO || !f(c, i)) continue; if (c[i].at > LIMITE) { if (i >= c.length - 5) (hoy[n] ??= []).push(s); continue; }
       const b0 = btc.get(c[i].at), b1 = btc.get(c[Math.min(c.length - 1, i + N)].at); L.push({ s, t: c[i].at, ...vende(c, i), btc: b0 && b1 ? b1.c / b0.c : null }); sig = i + 52; } }
   const A = {}; for (const x of L) (A[new Date(x.t).getUTCFullYear()] ??= []).push(x);
   out[n] = { total: res(L), ...Object.fromEntries(Object.entries(A).map(([k, l]) => [k, res(l)])), top: [...L].sort((a, b) => b.pk - a.pk).slice(0, 6).map((x) => `${x.s} ${new Date(x.t).toISOString().slice(0, 7)} x${x.pk.toFixed(0)}`) };
 }
+{ const debajo = S.btcDebajo(V.BTC.c), L = [], Z = []; for (const s in V) { if (s === 'BTC' || V[s].rara) continue; const c = V[s].c; for (const i of S.senales(c, debajo)) if (c[i].at > LIMITE) Z.push([s, new Date(c[i].at).toISOString().slice(0, 10), c[i].c, c.at(-1).c]); else { const b = btc.get(c[Math.min(c.length - 1, i + N)].at); L.push({ s, t: c[i].at, ...vende(c, i), btc: b ? b.c / btc.get(c[i].at).c : null }); } }
+  const A = {}; for (const x of L) (A[new Date(x.t).getUTCFullYear()] ??= []).push(x);
+  out.FINAL = { total: res(L), ...Object.fromEntries(Object.entries(A).map(([k, l]) => [k, res(l)])), top: [...L].sort((a, b) => b.pk - a.pk).slice(0, 15).map((x) => `${x.s} ${new Date(x.t).toISOString().slice(0, 7)} x${x.pk.toFixed(0)}`) }; hoy.FINAL = Z.filter((x) => x[1] > new Date(Date.now() - 200 * 864e5).toISOString()); }
 // Estrategias diarias: resultado en R, neto de 0,12 %.
 const d = {}; for (const s of ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'DOGE', 'ADA', 'LINK']) { const r = await j(`klines?symbol=${s}USDT&interval=1d&limit=1000`); if (r) d[s] = r; }
 const t = E.tune(d), base = {}, R = (L) => { const x = L.map((o) => { const ri = Math.abs(o.entry - o.stop) / o.entry; return ((o.exit / o.entry - 1) * o.d - .0012) / ri; }); return { n: x.length, gana: pc(x, (v) => v > 0), R: r2(x.reduce((a, b) => a + b, 0)), prom: r2(pr(x)) }; };
