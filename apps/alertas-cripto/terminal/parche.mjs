@@ -4,7 +4,7 @@ import { aplicarComun, cambiar, ESTILO } from '../../grafico-comun/parche-comun.
 
 aplicarComun('.');
 const mio = (n) => new URL(`./${n}`, import.meta.url);
-for (const n of ['puente.js', 'senales-ya.js', 'historial.js']) copyFileSync(mio(n), n);
+for (const n of ['puente.js', 'senales-ya.js', 'historial.js', 'fuerza-latino.js']) copyFileSync(mio(n), n);
 
 /** Cambia un tramo entero, desde un texto hasta antes de otro. Los dos tienen que aparecer una sola vez. */
 function tramo(archivo, desde, hasta, nuevo) {
@@ -223,7 +223,7 @@ cambiar('terminal.js', [
 cambiar('terminal.html', [
   ['grid-template-columns:repeat(4,1fr);background:var(--card)', 'grid-template-columns:repeat(5,1fr);background:var(--card)'],
   ['<a href="#senales">Señales</a><a href="#grafico">', '<a href="#senales">Señales</a><a href="#historial">Historial</a><a href="#grafico">'],
-  ['<script src="orden-regla.js"></script>', '<script src="orden-regla.js"></script>\n<script src="senales-ya.js"></script>\n<script src="historial.js"></script>'],
+  ['<script src="orden-regla.js"></script>', '<script src="orden-regla.js"></script>\n<script src="senales-ya.js"></script>\n<script src="historial.js"></script>\n<script src="fuerza-latino.js"></script>'],
   ['footer{height:40px}\n', 'footer{height:40px}\n.queda{color:var(--hot);font-weight:600;font-size:14px}.s .queda{grid-column:1/-1;text-align:left!important}\n'],
 ]);
 
@@ -302,3 +302,19 @@ if (process.env.SIN_API !== '1') {
   tramo('index.html', '<label class="mn-sw"><input type="checkbox" id="mnFlujo"', '<p class="note">Lectura para la próxima hora en 5 niveles.', '<input type="checkbox" id="mnFlujo" hidden>\n      ');
   tramo('index.html', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada: si la lectura es fuerte,', '<p class="note">Una hora es muy poco tiempo:', 'Con «Activar avisos» prendido, el servidor te avisa aunque la app esté cerrada si Trading Latino da la salida en la posición que marcaste y cuando el precio llega a las zonas de Fibonacci. Los saltos de volumen se avisan desde Radar.</p>\n      ');
 }
+
+// Fuerza de cada señal de Trading Latino (fuerza-latino.js).
+cambiar('terminal.js', [
+  ["const deLatino=(s,m,c)=>", "const deLatino=(s,m,c,fz)=>"],
+  ["entro:c.filled||0,frena:!!c.blocked,p:c.price}", "entro:c.filled||0,frena:!!c.blocked,p:c.price,fz}"],
+  ["const p=deLatino(s,m,TradingLatino.analyze(await r.json(),m).current);", "const j=await r.json(),c=TradingLatino.analyze(j,m).current,p=deLatino(s,m,c,m==='SPOT'||!c?.entry?null:FuerzaLatino.medir(c,TradingLatino.series(j.major,'4H',Date.now()).candles,await(btc??=velasBtc())));"],
+  ["  async function latino(){\n", `  const velasBtc=()=>fetch('./api/latino?symbol=BTCUSDT&market=USDT-FUTURES').then(r=>r.ok?r.json():null).then(j=>j&&TradingLatino.series(j.major,'4H',Date.now()).candles).catch(()=>null);
+  const fuerza=p=>{const x=p.tl&&FuerzaLatino.NIVEL[p.fz];return x?\`<span class="fz \${x.c}"><b>\${x.n}</b>: \${x.de100} de cada 100 llegaron al objetivo</span>\`:p.tl?\`<span class="n">Fuerza \${p.marco==='1 día/4 h'?'sin medir en 1 día/4 h':'sin datos ahora'}</span>\`:''};
+  async function latino(){
+    let btc=null;
+`],
+  ['<span class="n">Entrada ${num(p.ent)}</span>${plazo(p)}</button>', '<span class="n">Entrada ${num(p.ent)}</span>${fuerza(p)}${plazo(p)}</button>'],
+  ['${plazo(p)}<div id="r1"></div>', '${p.tl?`<p class="fzt">${fuerza(p)}</p>`:""}${plazo(p)}<div id="r1"></div>'],
+  ["${p.tl?' El modelo también sale si gira el impulso, y eso lo cerrás vos.':''}", "${p.tl?`${FuerzaLatino.NIVEL[p.fz]?` En los últimos 90 días, las de esta fuerza ${FuerzaLatino.NIVEL[p.fz].r}, contando comisiones.`:''} El modelo también sale si gira el impulso: la terminal la cierra sola si prendés «Salida de Trading Latino» en Cuenta.`:''}"],
+]);
+cambiar('terminal.html', [['.up{color:var(--up)}', '.fz{display:block;grid-column:1/-1;font-size:15px}.fz b{font-size:inherit}.fzt{margin:8px 0}.up{color:var(--up)}']]);
