@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const m = { exports: {} }; new Function('module', readFileSync(new URL('../fuerza-latino.js', import.meta.url), 'utf8'))(m); const { medir, NIVEL } = m.exports;
+const at = Date.UTC(2027, 0, 1, 8), v = (o) => [{ end: at, c: 100, ema55: 90, adx: 20, bias: 1, ...o }, { end: at + 1, c: 1, ema55: 999, adx: 1, bias: 0 }];
+const c = { at, d: 1, entry: 100, stop: 98, target: 103, source: 'EMA 55' };
+test('a favor de la tendencia y con objetivo cerca es fuerte', () => assert.equal(medir(c, v(), v()), 'fuerte'));
+test('objetivo lejano, stop chico y de noche es débil', () => assert.equal(medir({ ...c, at: at + 12 * 36e5, stop: 99, target: 105 }, [{ end: at, c: 80, ema55: 90, adx: 40 }], [{ end: at, c: 80, ema55: 90, bias: 1 }]), 'debil'));
+test('objetivo lejano con lo demás a favor queda en el medio', () => assert.equal(medir({ ...c, target: 108 }, v({ c: 80 }), v()), 'media'));
+test('sin velas de BTC no inventa', () => { assert.equal(medir(c, v(), null), null); assert.equal(medir({ ...c, source: 'otra' }, v(), v()), null); });
+test('cada nivel tiene su porcentaje medido', () => assert.deepEqual(['debil', 'media', 'fuerte'].map((k) => NIVEL[k].de100), [13, 19, 37]));

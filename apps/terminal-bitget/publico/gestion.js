@@ -443,6 +443,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     p('Va con stop y los 3 TP, y se da de baja si no entró en 12 horas. No abre si ya tenés algo en esa moneda, si alguna posición no tiene stop o si el mínimo de Bitget arriesga más de 1 %.', 'suave'),
     p('El stop sale a mercado: con un movimiento brusco podés perder más de 1 %. No la cierra por tiempo: el plan medido sale a los 7 días y eso queda a mano. Apagarlo no cierra ni cancela lo que ya abrió.', 'alerta')],
   latino: () => [p('Vale para lo que abras con una señal de Trading Latino desde esta terminal: en Cuenta, cada una dice «Se cierra sola». El stop y el objetivo ya quedan puestos en Bitget. También da de baja esas entradas si vencen sin entrar.', 'suave'),
+    p('Medido en 90 días, salir con el modelo dio casi lo mismo que esperar al objetivo o al stop: las dos formas perdieron en promedio.', 'suave'),
     p('No toca lo que abriste por tu cuenta ni una operación a la que le sumaste a mano: ahí solo te avisa. En cada operación podés elegir «La cierro yo».', 'suave')] };
   async function prenderAuto(modo) {
     const si = await preguntar(EXPLICA[modo][0], [...(modo === 'verde' || modo === 'latino' ? [real()] : []), p(EXPLICA[modo][1]), ...(DETALLE[modo]?.() || []),
