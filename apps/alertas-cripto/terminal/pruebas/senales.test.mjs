@@ -49,3 +49,12 @@ test('Trading Latino: solo entradas confirmadas y con su resultado', () => {
   assert.equal(H.deLatino({ ...x, kind: 'pre' }), null);
   assert.deepEqual(H.cuenta([{ ...p, res: 20 }, { est: 'stop', res: -10 }, { est: 'vencida', res: 0 }]), { n: 2, bien: 1, prom: 5 });
 });
+
+test('señales cerradas de una moneda, para el gráfico', () => {
+  const b = { s: 'SOL', d: 1, t: 10, ent: 100, en: 100, stop: 95, tp: [105], tf: 99 };
+  const L = [{ ...b, g: 1, tps: 1, est: 'tp3', res: 10 }, { ...b, tps: 1, est: 'tp3', res: 10 }, { ...b, t: 20, est: 'stop', tps: 0, res: -5.1 },
+    { ...b, t: 30, est: 'espera', res: null }, { ...b, t: 40, est: 'vencida', res: null }, { ...b, s: 'BTC', est: 'stop', res: -5 }];
+  const r = H.deMoneda(L, 'SOL');
+  assert.equal(r.length, 2); // la verde repetida como volumen cuenta una vez
+  assert.deepEqual([r[0].r, r[0].tp, r[1].tp, r[1].f], [2, true, false, 99]);
+});

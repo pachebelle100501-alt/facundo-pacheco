@@ -3,6 +3,7 @@
 /* global Grafico */
 
 import { medir } from './aciertos.js';
+import * as R from './registro.js';
 import { prepararSonido, revisar, sonar, vigilar } from './avisos.js';
 import { crearBuscador } from './contratos.js';
 import { crearFicha } from './ficha.js';
@@ -66,8 +67,9 @@ export const nivelesPropios = ({ niveles, con88 }) => (con88 || niveles.includes
  * guardarPlan() y ponerPlan(foto): para deshacer y borrar; la foto es de quien usa el gráfico y null borra la operación.
  * lineas(symbol): [{ v, n, c }]. Con id se puede deslizar: al soltarla llama a alMoverLinea(linea, precio como texto). ent: contra qué mostrar el %. plata(v): cuánto se gana o se pierde ahí.
  * dibujos y ajustes: { leer, guardar }. alAlertas(symbol, lista): cambió alguna alerta. masDeAlerta(symbol, d): algo más para mostrar en su editor.
+ * registro: { deQuien, leer(symbol), alLlegar(f) } con las operaciones cerradas de cada moneda (ver registro.js). alLlegar avisa cuando hay nuevas.
  */
-export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alPrecio, alContrato, alElegir, avisar, alAlertas = () => {}, masDeAlerta = () => null, alMoverLinea = () => {},
+export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guardarPlan, ponerPlan, alPrecio, alContrato, alElegir, avisar, alAlertas = () => {}, masDeAlerta = () => null, alMoverLinea = () => {}, registro = null,
   dibujos: almacen = enCelular('terminal.dibujos', {}), ajustes = enCelular('terminal.grafico', {}) }) {
   const cfg = () => ({ marco: '1H', ind: ['EMA10', 'VOL', 'RSI'], iman: false, niv: N.DE_ENTRADA, sinNiv: false, ...ajustes.leer() });
   const ajustar = (x) => ajustes.guardar({ ...ajustes.leer(), ...x });
@@ -128,11 +130,25 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   const avisoNiv = p('', 'suave');
   const ayuda = p('Debajo de cada tiempo: divergencia de RSI vigente y hace cuántas velas.', 'suave');
   const acierto = p('', 'acierto');
+  const elRegistro = h('div', { className: 'registro', hidden: true });
+  let cerradas = []; // operaciones cerradas de la moneda que se ve
+  function leerRegistro() {
+    if (!registro || !vista) return;
+    try { cerradas = registro.leer(vista.symbol); } catch { cerradas = null; }
+    if (!cerradas) { cerradas = []; elRegistro.hidden = true; ponerCapa(); return; } // todavía no se sabe, o la terminal está bloqueada
+    const [uno, dos] = R.textos(cerradas, { deQuien: registro.deQuien, moneda: vista.symbol.replace(/USDT$/, '') });
+    const marcas = cerradas.length > 0 && apretar(boton('Marcas', () => { ajustar({ sinMarcas: !cfg().sinMarcas }); leerRegistro(); }), !cfg().sinMarcas);
+    if (marcas) marcas.title = 'Muestra u oculta las entradas y salidas en el gráfico';
+    elRegistro.replaceChildren(...[h('div', {}, h('b', {}, uno), dos && p(dos, 'suave')), marcas].filter(Boolean));
+    elRegistro.hidden = false;
+    ponerCapa();
+  }
+  registro?.alLlegar?.(() => leerRegistro());
   const ficha = crearFicha({ mercado, ui });
   const caja = h('div', { className: 'gc' },
     h('div', { className: 'cab' }, elContrato, elPrecio),
     h('div', { className: 'marcos', role: 'group', ariaLabel: 'Tiempo de cada vela' }, ...botones),
-    herramientas, mosaico, acciones, editor,
+    elRegistro, herramientas, mosaico, acciones, editor,
     h('div', { className: 'pie' }, tramo, h('h3', {}, 'Indicadores'), indicadores, ayuda, acierto,
       h('h3', {}, 'Smart Money'), chipsNiv(N.OPCIONES.smc, 'Smart Money'), h('h3', {}, 'Niveles importantes'), chipsNiv(N.OPCIONES.niv, 'Niveles importantes'), cercaNiv, textoOte, avisoNiv,
       p('Son zonas probables, no seguras. Las liquidaciones son una estimación con el interés abierto: Bitget no publica los precios reales. Las OTE son las de Mis monedas: solo tramos que suben, y en la prueba con historia no le ganaron al azar por sí solas.', 'suave')), ficha.caja);
@@ -341,7 +357,8 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
   function ponerCapa() {
     const on = prendidos();
     if (!on.includes('OTE') && otes.length) { otes = []; contarOtes(); }
-    vista?.grafico.capa(on.length ? N.crearCapa({ on, niveles: () => niveles, otes: () => otes, formato }) : null);
+    const capas = [cerradas.length && !cfg().sinMarcas && R.crearCapaRegistro(cerradas), on.length && N.crearCapa({ on, niveles: () => niveles, otes: () => otes, formato })].filter(Boolean);
+    vista?.grafico.capa(capas.length ? (x) => capas.map((f) => f(x)).join('') : null);
   }
   /** Qué tiene cerca el precio y qué sigue si lo rompe. */
   function contarNiveles() {
@@ -511,7 +528,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     acierto.textContent = 'Midiendo las divergencias pasadas…';
     elContrato.textContent = `${symbol} ▾`;
     tramo.textContent = otra ? `Leyendo ${symbol}…` : '';
-    if (otra) { elPrecio.textContent = ''; zona = null; marcar(null); MARCOS.forEach((_, i) => anotar(i, '…')); vista?.grafico.quitar(); vista = null; } // las velas de otra moneda no pueden quedar bajo este nombre
+    if (otra) { elPrecio.textContent = ''; zona = null; marcar(null); MARCOS.forEach((_, i) => anotar(i, '…')); vista?.grafico.quitar(); vista = null; cerradas = []; elRegistro.hidden = true; } // las velas de otra moneda no pueden quedar bajo este nombre
     ficha.elegir(symbol);
     const visto = marco;
     let G;
@@ -563,6 +580,7 @@ export function crearGrafico({ mercado, plan, lineas, alLado, alArrastrar, guard
     grafico.datos(datos, { paso: vista.paso, pasoP: tick, decP, alPedir });
     puestos = '-';
     ponerIndicadores();
+    leerRegistro();
     ponerCapa();
     leerNiveles();
     pintar();

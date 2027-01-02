@@ -3,13 +3,14 @@
 import * as A from './avisos-tp.js';
 import * as E from './enlace.js';
 import * as G from './gestion-regla.js';
+import * as T from './latino-regla.js';
 import * as L from './logica.js';
 import { mercado } from './mercado.js';
 import * as P from './parciales.js';
-import { borrarPermiso, cambiarEntradas, cambiarModos, cambiarPlanes, guardarEnlace, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerPlanes, leerRegistro } from './permiso.js';
+import { borrarPermiso, cambiarEntradas, cambiarLatinas, cambiarModos, cambiarPlanes, guardarEnlace, guardarEntradas, guardarPermiso, guardarRegistro, leerEntradas, leerLatinas, leerPlanes, leerRegistro } from './permiso.js';
 import { REGLAS, pedido, unirPlanes } from './verde-regla.js';
 
-const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto', verde: 'terminal.verde.auto' }; // lo que puede hacer sola con la app cerrada
+const AUTO = { be: 'terminal.be.auto', baja: 'terminal.baja.auto', verde: 'terminal.verde.auto', latino: 'terminal.latino.auto' }; // lo que puede hacer sola con la app cerrada
 const VERDE_DESDE = 'terminal.verde.desde';
 const ORDEN = '/api/v3/trade/place-order';
 const CANCELAR = '/api/v3/trade/cancel-order';
@@ -26,6 +27,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   let enlace = null;
   let pendiente = null; // { que, symbol } del aviso que se tocó
   let entradas = []; // las que mandó la terminal con vencimiento
+  let latinas = []; // lo abierto desde una señal de Trading Latino
   const intentado = {}; // para no repetir el automático en cada lectura
   const auto = (modo = 'be') => localStorage.getItem(AUTO[modo]) === '1';
   const real = () => (estado().sesion?.demo ? p('Cuenta demo: no es plata real.', 'suave') : p('CUENTA REAL.', 'alerta'));
@@ -110,6 +112,24 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   // ---------- TP y stop en el gráfico ----------
 
   const plata = ({ usdt, aprox }) => `${aprox ? '≈ ' : ''}${conSigno(usdt).replace('-', '−')} USDT`;
+  const lineaRatio = (r, nota = '') => r !== null && linea(`Riesgo-beneficio${nota}`, `1 a ${num(r)}`);
+  /** Lo que está en juego en una operación o en una orden que espera: stop, todos los TP y ratio. */
+  function enJuego({ stop, todos, cuantos, cierran, ratio }) {
+    const { patrimonio } = estado().cuenta;
+    const deLaCuenta = (v) => (patrimonio > 0 ? ` (${num((Math.abs(v) / patrimonio) * 100)}%)` : '');
+    return [stop && linea('Si salta el stop', `${plata(stop)}${deLaCuenta(stop.usdt)}`, signo(stop.usdt)),
+      todos ? linea(cuantos > 1 ? `Si toca los ${cuantos} TP` : 'Si toca el TP', `${plata(todos)}${deLaCuenta(todos.usdt)}`, signo(todos.usdt)) : linea('Si toca los TP', 'No tiene TP puestos'),
+      lineaRatio(ratio, ', sin comisiones'),
+      stop && stop.usdt >= 0 && p('El stop ya está en tu entrada o mejor: no queda pérdida en riesgo.', 'suave'),
+      todos && cierran < 0.99 && p(`Los TP cierran el ${num(cierran * 100)}% de la posición; el resto queda abierto.`, 'suave')].filter(Boolean);
+  }
+  function cuentas(x) {
+    const { estrategias, ordenes } = estado().cuenta;
+    const plan = planDe(x);
+    const espera = plan && ordenes.some((o) => o.clientOid === plan.clientOid && !(Number(o.cumExecQty) > 0)); // esos TP son de otra orden, que todavía no entró
+    return enJuego(G.cuentasDe({ x, estrategias, plan: espera ? null : plan }));
+  }
+  const cuentasOrden = (o) => G.esperando([o]).flatMap((e) => enJuego(G.cuentasDeOrden(e, planDeOrden(o))));
   /** Lo que se gana o se pierde después de los cambios. Con id, solo esa línea y el total. */
   function resultados(datos, id) {
     const { tps, todos, stop } = G.comoQueda(datos);
@@ -118,6 +138,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     return [...(id === 'stop' ? [] : tps.filter((t) => !id || t.id === id).map((t) => linea(`Si toca ${id ? 'este TP' : `el ${t.nombre}`}`, plata(t), signo(t.usdt)))),
       id !== 'stop' && tps.length > 1 && linea('Si toca todos los TP', plata(todos), signo(todos.usdt)),
       (!id || id === 'stop') && lineaStop,
+      stop && tps.length > 0 && lineaRatio(G.ratio(todos.usdt, -stop.usdt)),
       p('Contado desde tu entrada, sin comisiones.', 'suave')];
   }
 
@@ -163,6 +184,19 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     entradas = entradas.filter((e) => e.clientOid !== clientOid);
     await cambiarEntradas((l) => l.filter((e) => e.clientOid !== clientOid)).catch(() => {});
   }
+  /** Lo que se abre desde Trading Latino, para cerrarlo cuando salga el modelo. */
+  async function anotarLatina(e) {
+    const nueva = { ...e, creada: Date.now() };
+    latinas = [...latinas, nueva];
+    await cambiarLatinas((l) => [...l, nueva]).catch(() => avisar('Este navegador no guarda datos: esta operación no se va a cerrar sola'));
+  }
+  async function olvidarLatinas(sirve) {
+    latinas = latinas.filter((e) => !sirve(e));
+    await cambiarLatinas((l) => l.filter((e) => !sirve(e))).catch(() => {});
+  }
+  const suyas = (x) => T.latinasDe(latinas, { ...x, demo: estado().sesion?.demo });
+  const latina = (x) => auto('latino') && suyas(x).length > 0 && h('div', {}, p('Se cierra sola cuando Trading Latino sale.', 'suave'),
+    boton('La cierro yo', (e) => conBoton(e.currentTarget, async () => { const ids = suyas(x).map((y) => y.clientOid); await olvidarLatinas((y) => ids.includes(y.clientOid)); verCuenta(); pintar(); }), 'chico'));
   const venceDe = (o) => entradas.find((e) => e.clientOid === o.clientOid)?.vence;
   async function darDeBaja({ e, orden }) {
     const nombre = `${e.symbol} ${e.posSide}`;
@@ -234,6 +268,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
         linea('Si salta el stop, perdés', `−${num(resumen.perdida)} USDT (${num((resumen.perdida / patrimonio) * 100)}% de la cuenta)`, 'baja'),
         ...partes.map((x, i) => linea(`Si toca el TP${i + 1}`, `${conSigno(x.ganancia)} USDT`, signo(x.ganancia))),
         partes.length > 1 && linea('Si toca todos los TP', `${conSigno(resumen.ganancia)} USDT`, signo(resumen.ganancia)),
+        lineaRatio(G.ratio(resumen.ganancia, resumen.perdida)),
         entraYa && p('El precio ya pasó esa entrada: la orden entra apenas la cambies.', 'alerta'),
         p('Con comisiones aproximadas.', 'suave')], 'Sí, cambiar')) { if (directo) return; continue; }
       const base = plan || P.crearPlan({ orden: { clientOid: o.clientOid, symbol }, partes, posSide, contrato, demo: estado().sesion.demo, ahora: Date.now() });
@@ -304,6 +339,8 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       await guardarRegistro(registro);
       await cambiarEntradas((l) => G.limpiarEntradas(l, cuenta.ordenes, Date.now()));
       entradas = await leerEntradas();
+      await cambiarLatinas((l) => T.limpiar(l, { ...cuenta, demo: sesion.demo }, Date.now()));
+      latinas = await leerLatinas();
       conAvisos = await A.activos();
       if (conAvisos) A.sincronizar({ seguir: [...(auto('verde') ? [pedido(Number(localStorage.getItem(VERDE_DESDE)))] : []), ...G.paraAvisos(registro, cuenta), ...G.entradasParaAvisos(entradas, cuenta.ordenes, planesDe(sesion))].slice(0, 12), monedas: G.monedasDe(cuenta) }).catch(() => {}); // se reintenta en la próxima lectura
       if (!sesion.demo) {
@@ -362,9 +399,9 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       h('div', { className: 'linea' }, h('strong', {}, `Tu ${x.posSide} abierto`), h('strong', { className: signo(Number(x.unrealisedPnl)) }, `${conSigno(x.unrealisedPnl)} USDT`)),
       ...G.tpsDe(x, cuenta.estrategias).map((t, i) => linea(`TP${i + 1}, cierra ${t.qty || 'todo'}`, precio(t.precio))),
       ...[G.stopsDe(x, cuenta.estrategias)[0]].map((e) => linea('Stop', e ? precio(e.stopLoss) : 'Sin stop', e ? '' : 'alerta')),
-      tocado(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))),
+      ...cuentas(x), tocado(x), latina(x), h('div', { className: 'botones' }, ...botones(x).filter(Boolean)))),
     ...G.esperando(cuenta?.ordenes || []).filter(({ o }) => o.symbol === symbol).map(({ o, posSide, ent }) => h('div', { className: 'fila' },
-      linea(`Tu entrada ${posSide}, espera`, `${o.qty} a ${precio(ent)}`), h('div', { className: 'botones' }, ...botonesOrden(o)))));
+      linea(`Tu entrada ${posSide}, espera`, `${o.qty} a ${precio(ent)}`), ...cuentasOrden(o), h('div', { className: 'botones' }, ...botonesOrden(o)))));
   }
   const botonesOrden = (o) => (G.esperando([o]).length ? [accion('Editar', o, (y) => editarOrden(y))] : []);
 
@@ -398,14 +435,17 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     be: ['Break even automático', 'Cuando se ejecute el TP1, el stop pasa solo a tu entrada, aunque la terminal esté cerrada o bloqueada.'],
     baja: ['Baja automática', 'Cuando venza una entrada que mandaste desde una señal, se cancela sola aunque la terminal esté cerrada o bloqueada.'],
     verde: ['Abrir solas las compras en verde', 'Cuando salga una compra en semáforo verde nueva, la terminal manda la orden REAL a Bitget sin preguntarte, aunque esté cerrada o bloqueada. Las demás señales siguen a mano.'],
+    latino: ['Salir solo con Trading Latino', 'Cuando el modelo de Trading Latino sale por giro, la terminal cierra a mercado la operación REAL que abriste desde esa señal, sin preguntarte, aunque esté cerrada o bloqueada.'],
   };
   const DETALLE = { verde: () => [
     linea('Si salta el stop, perdés', `${REGLAS.riesgo} % de la cuenta`), linea('Apalancamiento', 'El máximo del contrato'), linea('Margen', 'Cruzado'), linea('Cantidad de operaciones', 'Sin tope'),
     linea('No abre si el MMR pasa', `${REGLAS.mmr} %`), linea('No abre si todos los stops juntos pasan', `${REGLAS.juntos} % de la cuenta`),
     p('Va con stop y los 3 TP, y se da de baja si no entró en 12 horas. No abre si ya tenés algo en esa moneda, si alguna posición no tiene stop o si el mínimo de Bitget arriesga más de 1 %.', 'suave'),
-    p('El stop sale a mercado: con un movimiento brusco podés perder más de 1 %. No la cierra por tiempo: el plan medido sale a los 7 días y eso queda a mano. Apagarlo no cierra ni cancela lo que ya abrió.', 'alerta')] };
+    p('El stop sale a mercado: con un movimiento brusco podés perder más de 1 %. No la cierra por tiempo: el plan medido sale a los 7 días y eso queda a mano. Apagarlo no cierra ni cancela lo que ya abrió.', 'alerta')],
+  latino: () => [p('Vale para lo que abras con una señal de Trading Latino desde esta terminal: en Cuenta, cada una dice «Se cierra sola». El stop y el objetivo ya quedan puestos en Bitget. También da de baja esas entradas si vencen sin entrar.', 'suave'),
+    p('No toca lo que abriste por tu cuenta ni una operación a la que le sumaste a mano: ahí solo te avisa. En cada operación podés elegir «La cierro yo».', 'suave')] };
   async function prenderAuto(modo) {
-    const si = await preguntar(EXPLICA[modo][0], [...(modo === 'verde' ? [real()] : []), p(EXPLICA[modo][1]), ...(DETALLE[modo]?.() || []),
+    const si = await preguntar(EXPLICA[modo][0], [...(modo === 'verde' || modo === 'latino' ? [real()] : []), p(EXPLICA[modo][1]), ...(DETALLE[modo]?.() || []),
       p('Para eso este celular guarda un permiso para firmar en Bitget sin pedir la huella. Tu clave no sale del celular ni va a otro servidor, y no tiene permiso de retiro.'),
       p('Mientras esté prendido, alguien con tu celular desbloqueado podría aprovechar ese permiso. Apagalo cuando no lo uses.', 'alerta'),
       p('Se revisa cada 2 minutos, más o menos. Necesita internet y que el ahorro de batería no frene el navegador. Si no puede, te avisa para hacerlo a mano.', 'suave')], 'Prender automático');
@@ -442,6 +482,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
       elegirAuto('be', 'Stop a break even cuando toca el TP1', 'Lo confirmo yo', 'Automático'),
       elegirAuto('baja', 'Dar de baja la entrada vencida', 'Con la terminal abierta', 'También cerrada'),
       elegirAuto('verde', 'Abrir las compras en semáforo verde', 'Las mando yo', 'Automático'),
+      elegirAuto('latino', 'Salida de Trading Latino', 'La hago yo', 'Automática'),
       boton('Apagar avisos', cambiar(async () => { await apagarAuto(); await A.apagar(); }), 'chico')];
   }
   /** Lo que se ve con la terminal bloqueada. */
@@ -449,7 +490,7 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
   const enBloqueada = () => [
     pendiente && p(`Desbloqueá para ${PIDE[pendiente.que](pendiente.symbol)}.`, 'alerta'),
     Object.keys(AUTO).some(auto) && h('div', { className: 'recuadro' }, h('strong', {}, 'Automático prendido'),
-      p(`${[auto('verde') && 'Compras en verde', auto('be') && 'Break even', auto('baja') && 'Baja de entradas vencidas'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Sigue activo con la terminal bloqueada.`),
+      p(`${[auto('verde') && 'Compras en verde', auto('latino') && 'Salida de Trading Latino', auto('be') && 'Break even', auto('baja') && 'Baja de entradas vencidas'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Sigue activo con la terminal bloqueada.`),
       boton('Apagar', (e) => conBoton(e.currentTarget, async () => { await apagarAuto(); verBloqueada(); }), 'chico'))].filter(Boolean);
 
   function tomarAviso() {
@@ -459,9 +500,9 @@ export function crearGestion({ ui, estado, pedir, mandarOrden, refrescar, contra
     pendiente = { que, symbol };
     mostrar('cuenta');
   }
-  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada, lineasEspera, botonesOrden, ordenadas, verOrden, roi,
+  return { alLeer, despues, botones, tocado, panel, enBloqueada, pintar, tomarAviso, lineasDe, mover, anotarEntrada, olvidarEntrada, anotarLatina, olvidarLatina: (id) => olvidarLatinas((e) => e.clientOid === id), latina, lineasEspera, botonesOrden, ordenadas, verOrden, roi, cuentas, cuentasOrden, lineaRatio, ratio: G.ratio, ratioDePlan: G.ratioDePlan,
     vence: (o) => { const v = venceDe(o); return v && linea('Vence', `${fecha(v)}, se da de baja sola`); },
     textoVence: (v) => ` Si no entró antes del ${fecha(v)}, la terminal la da de baja${auto('baja') ? '' : ' (tiene que estar abierta y desbloqueada; para que lo haga cerrada, activalo en Cuenta)'}.`,
     /** Al borrar la clave: no queda ningún permiso ni aviso en el celular. */
-    olvidar: async () => { registro = {}; await apagarAuto(); await guardarRegistro({}); entradas = []; await guardarEntradas([]); await guardarEnlace(undefined); enlace = null; enlazada = null; await A.apagar(); } };
+    olvidar: async () => { registro = {}; await apagarAuto(); await guardarRegistro({}); entradas = []; await guardarEntradas([]); latinas = []; await cambiarLatinas(() => []); await guardarEnlace(undefined); enlace = null; enlazada = null; await A.apagar(); } };
 }

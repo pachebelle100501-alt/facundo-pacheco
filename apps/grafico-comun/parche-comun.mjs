@@ -107,6 +107,12 @@ export function mercado(recurso, parametros = {}, { fondo = false } = {}) {
     svg.addEventListener('pointerup',e=>soltar(e,true));svg.addEventListener('pointercancel',e=>soltar(e,false));
     svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.as');if(!g||arr)return;e.preventDefault();if(g.dataset.f)return agarrar(e,g);`],
   ]);
+  // Long y short: el riesgo-beneficio va al lado de la entrada. Con varios TP, cada uno cierra una parte igual.
+  cambiar(`${carpeta}/grafico.js`, [
+    ["${id==='e'?'':' '+pc(v,d.ent)}", "${id==='e'?ratioDe(d):' '+pc(v,d.ent)}"],
+    ['    function forma(d,w,h){', `    const ratioDe=d=>{const r=d.tp.reduce((a,v)=>a+Math.abs(v-d.ent),0)/d.tp.length/Math.abs(d.ent-d.stop);return Number.isFinite(r)?' · 1 a '+r.toLocaleString('es-AR',{maximumFractionDigits:2}):''};
+    function forma(d,w,h){`],
+  ]);
   // Capa de niveles y Smart Money (niveles.js), detrás de los dibujos.
   cambiar(`${carpeta}/grafico.js`, [
     ['let h=marcas()+', "let h=(capa?capa({L,X,Y,w:b.width,h:b.height,r:ch.getVisibleRange(),rot}):'')+marcas()+"],

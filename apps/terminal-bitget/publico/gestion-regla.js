@@ -142,6 +142,29 @@ export function comoQueda({ x, estrategias, plan, cambios }) {
     stop: stop ? { precio: Number(stop.stopLoss), ...resultadoEn(caso, 'stop', Number(stop.stopLoss)) } : null };
 }
 
+/** Cuántas veces lo que se arriesga se puede ganar. null si falta un lado o no hay nada en riesgo. */
+export const ratio = (gana, pierde) => (gana > 0 && pierde > 0 ? gana / pierde : null);
+/** El mismo ratio solo con precios, para antes de abrir: los TP cierran partes iguales. null si algún precio está del lado equivocado. */
+export function ratioDePlan({ posSide, stop, objetivos }, entrada) {
+  const { signo } = lados[posSide];
+  if (!(entrada > 0 && stop > 0) || !objetivos.length || objetivos.some((o) => (o - entrada) * signo <= 0)) return null;
+  return ratio(objetivos.reduce((a, o) => a + (o - entrada) * signo, 0) / objetivos.length, (entrada - stop) * signo);
+}
+/** Una operación abierta: qué pasa si salta el stop y si se cumplen todos los TP. cierran: la parte que se llevan los TP, de 0 a 1. */
+export function cuentasDe(caso) {
+  const { tps, todos, stop } = comoQueda({ ...caso, cambios: [] });
+  return { stop, todos: tps.length ? todos : null, cuantos: tps.length, cierran: Math.min(1, tps.reduce((a, t) => a + t.qty, 0) / Number(caso.x.total)),
+    ratio: stop && tps.length ? ratio(todos.usdt, -stop.usdt) : null };
+}
+/** Lo mismo para una orden que todavía espera. */
+export function cuentasDeOrden({ o, posSide, ent }, plan) {
+  const objetivos = objetivosDe(o, plan);
+  const en = (v) => (v - ent) * lados[posSide].signo * Number(o.qty);
+  const stop = Number(o.stopLoss) > 0 ? { usdt: en(Number(o.stopLoss)), aprox: false } : null;
+  const todos = objetivos.length ? { usdt: objetivos.reduce((a, v) => a + en(v), 0) / objetivos.length, aprox: objetivos.length > 1 } : null;
+  return { stop, todos, cuantos: objetivos.length, cierran: 1, ratio: stop && todos ? ratio(todos.usdt, -stop.usdt) : null };
+}
+
 /** Cantidad para un % de la posición, redondeada hacia abajo como exige el contrato. */
 export function parteDe(x, porcentaje, contrato) {
   if (!(porcentaje > 0 && porcentaje <= 100)) throw new Error('La parte va de 1 a 100 %');

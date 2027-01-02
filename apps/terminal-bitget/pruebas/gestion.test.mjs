@@ -187,6 +187,28 @@ test('cómo queda la operación después de los cambios', () => {
   assert.equal(Math.round(ver({ nuevo: '61500', parte: '10' }).todos.usdt), 45 + 200 + 400 + 420);
 });
 
+test('lo que está en juego: stop, todos los TP y ratio', () => {
+  const x = { ...largo, avgPrice: '60000' };
+  const ver = (estrategias, plan = null) => G.cuentasDe({ x, estrategias, plan });
+  const c = ver(base);
+  assert.deepEqual([c.stop.usdt, c.todos.usdt, c.cuantos, c.ratio, c.cierran].map((v) => +v.toFixed(6)), [-600, 1200, 3, 2, 1]);
+  assert.equal(ver([base[1]]).ratio, null); // sin stop
+  assert.equal(ver([E('S', { stopLoss: '58000' })]).todos, null);
+  assert.equal(ver([E('S', { stopLoss: '60000' }), base[1]]).ratio, null); // en break even no hay riesgo
+  assert.ok(Math.abs(ver([E('S', { stopLoss: '58000' }), base[1]]).cierran - 1 / 3) < 1e-6);
+  const o = { symbol: 'BTCUSDT', side: 'sell', posSide: 'short', price: '100', qty: '3', stopLoss: '110', takeProfit: '70' };
+  const [e] = G.esperando([o]);
+  assert.equal(G.cuentasDeOrden(e, null).ratio, 3);
+  const q = G.cuentasDeOrden(e, { objetivos: ['90', '80', '70'] });
+  assert.deepEqual([q.stop.usdt, q.todos.usdt, q.ratio, q.todos.aprox], [-30, 60, 2, true]);
+});
+test('ratio antes de abrir, solo con precios bien puestos', () => {
+  const r = (posSide, stop, objetivos, ent = 100) => G.ratioDePlan({ posSide, stop, objetivos }, ent);
+  assert.equal(r('long', 90, [110, 130]), 2);
+  assert.equal(r('short', 110, [80]), 2);
+  for (const mal of [r('long', 110, [120]), r('long', 90, [95]), r('long', 90, []), r('long', null, [120]), r('long', 90, [120], null)]) assert.equal(mal, null);
+});
+
 test('posiciones de mayor a menor por tamaño, PNL o ROI, y filtradas', () => {
   const P = (symbol, total, avgPrice, markPrice, leverage, unrealisedPnl) => ({ symbol, total, avgPrice, markPrice, leverage, unrealisedPnl });
   const lista = [P('A', '1', '100', '110', '2', '10'), P('B', '10', '100', '99', '5', '-10'), P('C', '2', '50', '52', '20', '4'), P('D', '1', '1', '1', '', '0')];
