@@ -4,7 +4,7 @@ import { aplicarComun, cambiar, ESTILO } from '../../grafico-comun/parche-comun.
 
 aplicarComun('.');
 const mio = (n) => new URL(`./${n}`, import.meta.url);
-for (const n of ['puente.js', 'senales-ya.js', 'historial.js', 'fuerza-latino.js']) copyFileSync(mio(n), n);
+for (const n of ['puente.js', 'senales-ya.js', 'historial.js', 'fuerza-latino.js', 'otras-senales.js']) copyFileSync(mio(n), n);
 
 /** Cambia un tramo entero, desde un texto hasta antes de otro. Los dos tienen que aparecer una sola vez. */
 function tramo(archivo, desde, hasta, nuevo) {
@@ -76,6 +76,8 @@ ${ESTILO}`],
 
 // ---- Señales al instante, tiempo que queda e historial
 if (process.env.SIN_API !== '1') {
+  copyFileSync(mio('spot-regla.js'), 'spot-regla.js');
+  appendFileSync('api/saltos-historial.js', `\n${readFileSync(mio('estrategias-api.js'), 'utf8')}`); // velas diarias y compras en spot
   appendFileSync('api/saltos.js', `\n${readFileSync(mio('saltos-memoria.js'), 'utf8')}`);
   // Operaciones de la terminal real (id «term:»): se siguen 30 días y el stop lo mueve la terminal, no esta regla.
   // «mia:» es lo mismo para una operación propia seguida en la app. op.be: desde cuándo el stop está en la entrada, si lo marcó.
@@ -318,3 +320,53 @@ cambiar('terminal.js', [
   ["${p.tl?' El modelo también sale si gira el impulso, y eso lo cerrás vos.':''}", "${p.tl?`${FuerzaLatino.NIVEL[p.fz]?` En los últimos 90 días, las de esta fuerza ${FuerzaLatino.NIVEL[p.fz].r}, contando comisiones.`:''} El modelo también sale si gira el impulso, y eso lo cerrás vos.`:''}"],
 ]);
 cambiar('terminal.html', [['.up{color:var(--up)}', '.fz{display:block;grid-column:1/-1;font-size:15px}.fz b{font-size:inherit}.fzt{margin:8px 0}.up{color:var(--up)}']]);
+
+// ---- Señales de velas diarias (Ruptura de 20 días y Retroceso a la EMA 50) y Spot x10, con filtro propio (otras-senales.js).
+cambiar('orden-regla.js', [
+  ["const tipo=p=>p.mio?", "const tipo=p=>p.es?p.es:p.mio?"],
+  ["p.tl?p.vence:", "p.tl||p.es?p.vence:"],
+  ["latino:'l',propia:'p'}", "latino:'l',propia:'p',ruptura:'r',ema50:'e'}"],
+]);
+{
+  const t = readFileSync('terminal.js', 'utf8'), viejo = '/^(verde|salto|short|latino|propia)-/';
+  if (t.split(viejo).length !== 3) throw new Error('terminal.js: cambiaron los tipos de señal');
+  writeFileSync('terminal.js', t.replaceAll(viejo, '/^(verde|salto|short|latino|propia|ruptura|ema50)-/'));
+}
+tramo('terminal.js', '  const chipsFiltro=f=>', '  function senales(){', `  const chipsFiltro=(f,spot)=>\`<div class="chips" role="group" aria-label="Qué señales ver">\${[['todas','Todas'],['volumen','Volumen'],['latino','Trading Latino'],['diarias','Diarias'],...(spot?[['spot','Spot x10']]:[])].map(([k,n])=>\`<button data-a="filtro" data-f="\${k}" aria-pressed="\${f===k}">\${n}</button>\`).join('')}</div>\`;
+  const pasa=(f,p)=>f==='todas'||f===(p.tl?'latino':p.es?'diarias':'volumen');
+  let pidiendo=false;
+  // Compras en spot: van aparte porque no tienen stop ni se operan desde la terminal de futuros.
+  function spot(){
+    V.innerHTML='<h2>Elegí una señal</h2>'+chipsFiltro('spot',1)+OtrasSenales.spot();
+    if(!OtrasSenales.leidoSpot()&&!pidiendo&&!M){pidiendo=true;OtrasSenales.pedirSpot(()=>{pidiendo=false;const h=location.hash.slice(1);if((!h||h==='senales')&&cfg.get().filtro==='spot')V.innerHTML='<h2>Elegí una señal</h2>'+chipsFiltro('spot',1)+OtrasSenales.spot()})}
+  }
+  // Las de velas diarias cambian una vez por día, al cierre de las 21 h.
+  let diariasAt=0;
+  function diarias(){if(M||Date.now()-diariasAt<6e5)return;diariasAt=Date.now();return OtrasSenales.pedir(()=>{const h=location.hash.slice(1);if(!h||h==='senales')senales();else if(h==='historial')historial();else if(/^(ruptura|ema50)-/.test(h)&&(!act||clave(act)!==h))ticket(h)})}
+`);
+cambiar('terminal.js', [
+  ["const f=cfg.get().filtro||'todas',L=[...SenalesYa.historial(),...(latinas2||[])].filter(p=>f==='todas'||(f==='latino')===!!p.tl)", "const g=cfg.get().filtro||'todas',f=g==='spot'?'todas':g,L=cerradas().filter(p=>pasa(f,p))"],
+  ["const f=cfg.get().filtro||'todas',L=todas().filter(p=>viva(p)&&!p.mio&&(f==='todas'||(f==='latino')===!!p.tl))", "const f=cfg.get().filtro||'todas';if(f==='spot')return spot();const L=todas().filter(p=>viva(p)&&!p.mio&&pasa(f,p))"],
+  [`<h2>Elegí una señal</h2><div class="chips" role="group" aria-label="Qué señales ver">\${[['todas','Todas'],['volumen','Volumen'],['latino','Trading Latino']].map(([k,n])=>\`<button data-a="filtro" data-f="\${k}" aria-pressed="\${f===k}">\${n}</button>\`).join('')}</div>`, '<h2>Elegí una señal</h2>${chipsFiltro(f,1)}'],
+  ["...latinas,...Object.values(propias.get())]", "...latinas,...OtrasSenales.vigentes(),...Object.values(propias.get())],cerradas=()=>[...SenalesYa.historial(),...(latinas2||[]),...OtrasSenales.cerradas()]"],
+  ["m<60?`hace ${m} min`:", "m>2880?`hace ${Math.floor(m/1440)} días`:m<60?`hace ${m} min`:"],
+  ["propia:'Tu operación'};", "propia:'Tu operación',...OtrasSenales.NOMBRE};"],
+  [":p.mio?`Tu ${p.d>0?'long':'short'}`:", ":p.es?`${TIPO[p.es]}, ${p.d>0?'long':'short'}`:p.mio?`Tu ${p.d>0?'long':'short'}`:"],
+  ["(k.startsWith('latino-')?latinoLeido==null:", "(k.startsWith('latino-')?latinoLeido==null:/^(ruptura|ema50)-/.test(k)?!OtrasSenales.listo():"],
+  ["Historial.deMoneda([...SenalesYa.historial(),...(latinas2||[])],", "Historial.deMoneda(cerradas(),"],
+  ["Promise.all([SenalesYa.traerViejas(()=>{}),latinas2?0:", "Promise.all([SenalesYa.traerViejas(()=>{}),OtrasSenales.listo()?0:OtrasSenales.pedir(),latinas2?0:"],
+  ["const p=[...SenalesYa.historial(),...(latinas2||[])].find(", "const p=cerradas().find("],
+  ["buscando=true;pinta();latino();\n", "buscando=true;pinta();latino();diarias();\n"],
+  ["if(M||document.hidden||buscando||", "if(!document.hidden)diarias();if(M||document.hidden||buscando||"],
+  ["p.tl&&p.marco==='1 día/4 h'?'4H':", "p.es?'1D':p.tl&&p.marco==='1 día/4 h'?'4H':"],
+  ["Es tu idea: no hay medición detrás.`}[", "Es tu idea: no hay medición detrás.`,...(p.es&&{[p.es]:OtrasSenales.nota(p.es)+` Si en ${p.max} días no tocó ni el stop ni el TP, la estrategia la cierra, y eso lo hacés vos.`})}["],
+]);
+cambiar('terminal.html', [
+  ['<script src="fuerza-latino.js"></script>', '<script src="fuerza-latino.js"></script>\n<script src="otras-senales.js"></script>'],
+  ['<details><summary>Trading Latino</summary>', `<details><summary>Diarias y Spot x10</summary><ul>
+<li><b>Diarias:</b> Ruptura de 20 días y Retroceso a la EMA 50, en BTC, ETH, SOL, XRP, BNB, DOGE, ADA y LINK. Salen al cierre de las 21 h y la entrada vale 12 horas.</li>
+<li><b>Historial:</b> las cerradas salen de una simulación con precios reales, no de operaciones tuyas.</li>
+<li><b>Spot x10:</b> compras sin apalancamiento para guardar hasta 2 años. Se hacen en Bitget spot, no desde la terminal.</li></ul></details>
+<details><summary>Trading Latino</summary>`],
+  ['.fz{display:block;', '.sp{padding:12px 16px}.sp p{margin:0 0 4px}.sp a{display:inline-flex;align-items:center;min-height:44px}.fz{display:block;'],
+]);

@@ -2,7 +2,7 @@
 const Historial=(()=>{
   const LOG='https://alertas-cripto.pachebelle100501.workers.dev/latino/log';
   const FIN={vencida:['No llegó a la entrada','mut'],anulada:['Sin efecto','mut'],stop:['Tocó el stop','dn'],entrada:['TP1 y salida en la entrada','up'],tp:['Llegó al objetivo','up'],tp3:['Todos los objetivos','up'],cierre:['Cerrada por tiempo','mut']};
-  const VIDA={verde:7.5*864e5,salto:16*36e5,short:25*36e5,latino:30*864e5};
+  const VIDA={verde:7.5*864e5,salto:16*36e5,short:25*36e5,latino:30*864e5,ruptura:45*864e5,ema50:45*864e5};
   /** Orden del servidor de avisos con la forma de la terminal. Las «posibles entradas» no se cuentan: valen solo las confirmadas. */
   function deLatino(x){
     const s=String(x.symbol||'').replace(/USDT$/,''),t=+x.at||+x.sent_at;
