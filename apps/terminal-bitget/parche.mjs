@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } fr
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace', 'capital', 'mis-operaciones']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace', 'capital', 'mis-operaciones', 'toque']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
   // Al abrir con la sesión guardada no se saca a la persona de donde ya entró (cortaba la carga del gráfico).
@@ -215,6 +215,58 @@ function seguirRegistro(cuenta, con) {
   ["  const grafico = crearGrafico({ alPrecio:", `  const registro = { deQuien: 'Tus operaciones', alLlegar: (f) => { alCerradas = f; },
     leer: (s) => { const datos = sesion && guardado('terminal.historial', sesion); return datos ? M.deMoneda(datos, guardado('terminal.stops', sesion), s) : null; } };
   const grafico = crearGrafico({ registro, alPrecio:`],
+]);
+
+// Un solo toque desde la app de alertas: con el enlace firmado, la orden sale sin volver a confirmar. El resto sigue quedando cargado para revisar.
+cambiar('publico/app.js', [
+  ["import * as R from './riesgo.js';\n", "import * as R from './riesgo.js';\nimport * as T from './toque.js';\n"],
+  ["let senal = null; // operación que llegó desde la app de alertas\n", "let senal = null; // operación que llegó desde la app de alertas\nlet toque = null; // la que espera que se desbloquee la terminal para salir sola\n"],
+  ["      elSenal.hidden = false;\n    },\n", "      elSenal.hidden = false;\n    },\n    form: f,\n    /** Qué pasa con la que se mandó con un toque, arriba de la operación cargada. */\n    decir(texto, clase) { elSenal.querySelector('[role=status]')?.remove(); const x = p(texto, clase); x.setAttribute('role', 'status'); elSenal.firstChild.after(x); },\n"],
+  ["/** Carga la operación del enlace. Solo completa el formulario: nunca manda nada sin tu confirmación. */", "/** Carga la operación del enlace. Solo completa el formulario, salvo que llegue firmada por el botón de un solo toque de la app de alertas. */"],
+  ["    const nueva = L.leerSenal(location.hash);\n", "    const { hash } = location;\n    const nueva = L.leerSenal(hash);\n"],
+  ["    operador.cargar(nueva);\n    mostrar('operar');\n  } catch (error) { avisar(error.message); }\n}\n", `    operador.cargar(nueva);
+    toque = null;
+    mostrar('operar');
+    T.revisar(hash).then((r) => (r?.vale ? conUnToque(nueva) : r && noSalio(nueva, r.motivo))).catch((error) => noSalio(nueva, error.message));
+  } catch (error) { avisar(error.message); }
+}
+
+function noSalio(s, motivo) {
+  if (senal !== s) return;
+  operador.decir(\`No se mandó: \${motivo}. Quedó cargada acá: si igual la querés, revisala y confirmala.\`, 'alerta');
+  avisar(\`No se mandó: \${motivo}\`);
+}
+
+/** Manda la orden que se tocó en la app de alertas. Si la terminal está bloqueada, espera a que se abra. */
+async function conUnToque(s) {
+  await recuperando;
+  if (senal !== s) return; // se descartó o llegó otra
+  if (!sesion) {
+    toque = { s, hasta: Date.now() + T.ESPERA_MS };
+    mostrar('cuenta');
+    avisar('Desbloqueá la terminal y la orden sale sola');
+    return;
+  }
+  operador.decir('Mandando la orden…', 'suave');
+  // Una por vez, también entre pestañas: la segunda ya encuentra la orden de la primera y no la repite.
+  await navigator.locks.request('terminal.toque', async () => {
+    try {
+      for (let i = 0; leyendo && i < 100; i++) await esperar(100);
+      const maximo = Math.floor(L.apalancamientoMaximo(await contratoDe(s.symbol)));
+      if (senal !== s || !sesion) return;
+      operador.cargar(s);
+      operador.decir('Mandando la orden…', 'suave');
+      const { elements } = operador.form;
+      elements.riesgo.value = '1';
+      elements.apalancamiento.value = Math.min(Number(localStorage.getItem(APALANCAMIENTO) || 3), maximo);
+      await operar(operador.form, s);
+    } catch (error) { noSalio(s, error.message); }
+  });
+}
+`],
+  ["async function operar(f) {\n", "/** directo: la señal que llegó con un solo toque; no vuelve a preguntar, pero frena si algo no cierra. */\nasync function operar(f, directo = null) {\n"],
+  ["  const si = await preguntar(`${v.posSide", "  if (directo) {\n    if (senal !== directo) return;\n    T.frenar({ senal: directo, cuenta, precioActual, resumen, esMinimo: calculado?.esMinimo, ahora: Date.now() });\n  }\n  const si = directo || await preguntar(`${v.posSide"],
+  ["  volverAOperar = false;\n}\n", "  volverAOperar = false;\n  const t = toque;\n  toque = null;\n  if (t && senal === t.s) { if (Date.now() < t.hasta) conUnToque(t.s); else noSalio(t.s, 'tardaste en desbloquear la terminal'); }\n}\n"],
 ]);
 
 // La biblioteca del gráfico sale de node_modules. Si falta, el gráfico queda vacío: por eso se corta la publicación.

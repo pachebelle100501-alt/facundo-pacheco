@@ -35,18 +35,28 @@ export function perdidaJunta({ posiciones, estrategias, ordenes }) {
   return [...abiertas, ...enEspera].reduce((a, b) => a + b, 0);
 }
 
-/** Arma la orden o explica con un error por qué no se abre. */
-export function decidir({ senal, cuenta, riesgo, contrato, tramos, precioActual, ahora }) {
-  const { patrimonio, holdMode } = cuenta;
-  if (senal.vence <= ahora) throw new Error('la señal ya venció');
-  if (!contrato) throw new Error('Bitget no tiene ese contrato');
+/** Lo que frena una apertura sin confirmación. Devuelve con qué sumar la pérdida de la nueva a la de todos los stops, en % de la cuenta. */
+export function frenos({ senal, cuenta, riesgo, precioActual, ahora }) {
+  const { patrimonio } = cuenta;
+  if (senal.vence && senal.vence <= ahora) throw new Error('la señal ya venció');
   if (!(patrimonio > 0)) throw new Error('no pude leer tu saldo');
-  if (riesgo.mmr === null || !Number.isFinite(riesgo.mmr)) throw new Error('no pude leer el MMR de tu cuenta');
+  if (!Number.isFinite(riesgo?.mmr ?? NaN)) throw new Error('no pude leer el MMR de tu cuenta');
   if (riesgo.mmr > REGLAS.mmr) throw new Error(`tu MMR está en ${num(riesgo.mmr)} %, arriba de ${REGLAS.mmr} %`);
   if (cuenta.posiciones.some((x) => x.symbol === senal.symbol)) throw new Error('ya tenés una posición en esa moneda');
   if (cuenta.ordenes.some((o) => o.symbol === senal.symbol)) throw new Error('ya tenés una orden esperando en esa moneda');
+  if (senal.objetivos.length && (precioActual - senal.objetivos[0]) * L.lados[senal.posSide].signo >= 0) throw new Error('el precio ya pasó el TP1');
+  return (perdida) => {
+    const juntos = ((perdidaJunta(cuenta) + perdida) / patrimonio) * 100;
+    if (juntos > REGLAS.juntos) throw new Error(`con esta, todos tus stops juntos sumarían ${num(juntos)} % de la cuenta, arriba de ${REGLAS.juntos} %`);
+    return juntos;
+  };
+}
 
-  if (precioActual >= senal.objetivos[0]) throw new Error('el precio ya pasó el TP1');
+/** Arma la orden o explica con un error por qué no se abre. */
+export function decidir({ senal, cuenta, riesgo, contrato, tramos, precioActual, ahora }) {
+  const { patrimonio, holdMode } = cuenta;
+  if (!contrato) throw new Error('Bitget no tiene ese contrato');
+  const sumar = frenos({ senal, cuenta, riesgo, precioActual, ahora });
 
   const maximo = Math.floor(L.apalancamientoMaximo(contrato));
   const tamano = L.tamanoPorRiesgo({ contrato, entrada: senal.entrada, stop: senal.stop, patrimonio, riesgo: REGLAS.riesgo, apalancamiento: maximo });
@@ -56,9 +66,7 @@ export function decidir({ senal, cuenta, riesgo, contrato, tramos, precioActual,
   const armada = L.armarApertura({ contrato, precioActual, posSide: senal.posSide, tipo: 'limit', precio: senal.entrada, stop: senal.stop, objetivos: senal.objetivos,
     repartir: P.repartir, tramos, patrimonio, usdt: nominal, apalancamiento: Math.min(maximo, Math.floor(Number(tramo?.leverage)) || 1), holdMode, clientOid: senal.clientOid });
 
-  const juntos = ((perdidaJunta(cuenta) + armada.resumen.perdida) / patrimonio) * 100;
-  if (juntos > REGLAS.juntos) throw new Error(`con esta, todos tus stops juntos sumarían ${num(juntos)} % de la cuenta, arriba de ${REGLAS.juntos} %`);
-  return { ...armada, juntos };
+  return { ...armada, juntos: sumar(armada.resumen.perdida) };
 }
 
 /** Une los TP que puso la terminal cerrada con los que lleva la app. Devuelve qué guardar en cada lado; null borra. */
