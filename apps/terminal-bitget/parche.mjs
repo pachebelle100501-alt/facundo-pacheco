@@ -226,3 +226,6 @@ for (const n of readdirSync('publico').filter((x) => /\.(js|html)$/.test(x) && x
     if (!existsSync(`publico/${pide}`)) throw new Error(`${n} pide ${pide} y no está`);
   }
 }
+
+// Señales de velas diarias de la app de alertas.
+cambiar('publico/logica.js', [["propia: 'Tu dibujo' }", "propia: 'Tu dibujo', ruptura: 'Ruptura de 20 días', ema50: 'Retroceso a la EMA 50' }"]]);

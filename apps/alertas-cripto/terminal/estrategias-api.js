@@ -12,9 +12,10 @@
     const M=new Map(),resumen={};
     for(const id of ids){
       const x=t[id],una=(o,est)=>({s:o.sym,es:id,d:o.d,t:o.at,ent:o.entry,stop:o.stop,tp:[o.target],tps:est==='tp'?1:0,est,max:o.max,vence:o.at+VALE,
-        ...(est==='espera'?{}:{te:o.at,entro:o.at}),...(o.status?{tf:o.end,sal:o.exit,res:res(o)}:{})});
+        ...(est==='espera'?{}:{te:o.at,entro:o.at}),...(o.status?{tf:Math.min(o.end,now),sal:o.exit,res:res(o)}:{})});
       for(const o of x.trades.filter(o=>o.at>=x.cut))M.set(id+o.sym+o.at,una(o,cerrar[o.status]));
-      for(const o of [...x.today,...x.open])if(!M.has(id+o.sym+o.at)&&!x.trades.some(y=>y.sym===o.sym&&y.at===o.at))M.set(id+o.sym+o.at,una(o,now<o.at+VALE&&x.today.some(y=>y.sym===o.sym&&y.at===o.at)?'espera':'abierta'));
+      // Una señal nueva en una moneda que ya tiene operación abierta con la misma estrategia no se suma.
+      for(const o of x.open)M.set(id+o.sym+o.at,una(o,now<o.at+VALE?'espera':'abierta'));
       resumen[id]={desde:x.cut,prueba:cuenta(x.val),todo:cuenta(x.trades)};
     }
     return {L:[...M.values()].sort((a,b)=>b.t-a.t),resumen};
