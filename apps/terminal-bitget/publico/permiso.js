@@ -38,9 +38,6 @@ export const leerPlanes = async () => (await pedir('readonly', (t) => t.get('pla
 export const cambiarPlanes = (f) => cambiar('planes', f);
 export const leerAvisado = () => pedir('readonly', (t) => t.get('avisado'));
 export const guardarAvisado = (v) => pedir('readwrite', (t) => t.put(v, 'avisado'));
-// Lo que abrió desde una señal de Trading Latino (ver latino-regla.js).
-export const leerLatinas = async () => (await pedir('readonly', (t) => t.get('latinas'))) || [];
-export const cambiarLatinas = (f) => cambiar('latinas', f);
 // Llave y último envío del enlace con la app de alertas.
 export const leerEnlace = () => pedir('readonly', (t) => t.get('enlace'));
 export const guardarEnlace = (v) => pedir('readwrite', (t) => t.put(v, 'enlace'));
@@ -51,7 +48,6 @@ export async function tomarVerde(id) {
 }
 
 // modos: para qué se puede usar con la app cerrada. be: stop a break even. baja: cancelar entradas vencidas. verde: abrir las compras en semáforo verde.
-// latino: cerrar lo que se abrió desde Trading Latino cuando el modelo sale.
 export async function guardarPermiso({ clave, frase, llave, demo }, modos) {
   const cifra = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
