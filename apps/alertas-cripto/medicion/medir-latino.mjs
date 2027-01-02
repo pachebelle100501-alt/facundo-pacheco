@@ -55,7 +55,7 @@ await Promise.all(Array.from({ length: 10 }, async () => {
       const w = num(w0), SA = TL.series(A, '4H', ahora).candles;
       for (const x of TL.analyze({ major: A, minor: B, tick: paso }, 'USDT-FUTURES', ahora).history) {
         if (!x.filled || x.exit == null) continue;
-        const i = w.findIndex((y) => y.at >= x.filled - H && (x.d > 0 ? y.l <= x.entry : y.h >= x.entry)); if (i < 0 || w[i].at > x.filled) continue;
+        const i = w.findIndex((y) => y.at >= x.filled - H && (x.d > 0 ? y.l <= x.entry : y.h >= x.entry)); if (i < 0 || w[i].at > x.filled || w[i].at + 72 * H > ahora) continue; // solo las que tuvieron sus 72 h: si no, quedan los stops y faltan las ganadoras
         const o = { s, t: w[i].at, d: x.d, en: x.entry, stop: x.stop }, ri = Math.abs(x.entry - x.stop), T = (x.target - x.entry) * x.d / ri, fee = FEE / (ri / x.entry * 100);
         const r = { modelo: (x.exit - x.entry) * x.d / ri, objetivo: seguir(w, i, o, T), tp1: seguir(w, i, o, 1), tp15: seguir(w, i, o, 1.5), tp2: seguir(w, i, o, 2), tp3: seguir(w, i, o, 3), beObjetivo: seguir(w, i, o, T, { be: 1 }), mitadObjetivo: seguir(w, i, o, T, { mitad: 1 }), mitad3: seguir(w, i, o, 3, { mitad: 1 }) };
         if (Object.values(r).some((v) => v === null)) continue;
@@ -74,6 +74,10 @@ const wil = (g, n) => { if (!n) return '0-0'; const z = 1.96, p = g / n, k = 1 +
 const res = (G, k) => { const v = G.map((x) => x.r[k]), n = v.length, m = v.reduce((a, b) => a + b, 0) / (n || 1), sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (n || 1)), g = v.filter((x) => x > 0).length; return [n, Math.round(g / (n || 1) * 100), wil(g, n), +(m * n).toFixed(1), +m.toFixed(3), +(1.96 * sd / Math.sqrt(n || 1)).toFixed(3)]; };
 const c = Math.floor(L.length * .6), V = L.slice(0, c), Nu = L.slice(c), salidas = Object.keys(L[0]?.r || {});
 out.n = L.length; out.desde = L[0]?.t; out.corte = Nu[0]?.t; out.giros = L.filter((x) => x.giro).length;
+out.sinMejores = Object.fromEntries(salidas.map((k) => [k, [1, 3, 10].map((n) => +L.map((x) => x.r[k]).sort((a, b) => b - a).slice(n).reduce((a, b) => a + b, 0).toFixed(1))]));
+const desdeVivo = Date.UTC(2026, 11, 17); out.enVivo = Object.fromEntries(salidas.map((k) => [k, res(L.filter((x) => x.t >= desdeVivo), k)]));
+out.mejores = [...L].sort((a, b) => b.r.modelo - a.r.modelo).slice(0, 5).map((x) => [x.s, new Date(x.t).toISOString().slice(0, 13), +x.r.modelo.toFixed(1), +x.r.tp3.toFixed(1), x.giro]);
+out.meses = Object.fromEntries(['modelo', 'objetivo', 'tp2', 'tp3', 'mitad3'].map((k) => [k, [0, 1, 2].map((i) => res(L.filter((x) => Math.min(2, Math.floor((x.t - L[0].t) / (30 * D))) === i), k))]));
 out.columnas = '[casos, % que gana, margen, R total, R por operación, ± R]';
 out.salidas = Object.fromEntries(salidas.map((k) => [k, { todo: res(L, k), viejo: res(V, k), nuevo: res(Nu, k) }]));
 // Fuerza: suma de ventajas de cada dato, medidas solo en lo viejo y achicadas cuando hay pocos casos.

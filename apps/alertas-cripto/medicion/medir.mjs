@@ -35,8 +35,8 @@ function recorrer(w, t, d, en, stop, horas) {
     if (d > 0 ? x.l <= stop : x.h >= stop) return { mfe, mae: 1, stop: x.at, i, r: -1 };
     mfe = Math.max(mfe, ((d > 0 ? x.h : x.l) - en) * d / ri); mae = Math.max(mae, -((d > 0 ? x.l : x.h) - en) * d / ri); c = x.c;
   }
-  if (w.at(-1).at + 6 * H < fin) return null; // todavía abierta
-  return { mfe, mae, stop: 0, r: (c - en) * d / ri };
+  // Abierta: cuenta solo en los objetivos que ya tocó. Descartarla entera sacaba ganadoras recientes y dejaba los stops.
+  return { mfe, mae, stop: 0, r: (c - en) * d / ri, ab: w.at(-1).at + 6 * H < fin };
 }
 // Segunda entrada: después del stop, primera vela que cierra otra vez del lado bueno del stop. Stop nuevo: el extremo de la barrida.
 function segunda(w, o, k, horas, espera) {
@@ -53,9 +53,10 @@ function segunda(w, o, k, horas, espera) {
 }
 const MUL = [.5, .75, 1, 1.5, 2, 3];
 const wil = (g, n) => { if (!n) return [0, 0]; const z = 1.96, p = g / n, q = 1 + z * z / n, a = (p + z * z / 2 / n) / q, b = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / q; return [Math.round((a - b) * 100), Math.round((a + b) * 100)]; };
+const lista_ = (L, m) => L.filter((x) => !x.k.ab || x.k.mfe >= m);
 const res = (x, m) => (x.k.mfe >= m ? m : x.k.r) - FEE / x.rp;
-function tabla(L) { return MUL.map((m) => { const g = L.filter((x) => x.k.mfe >= m).length; return [m, L.length, L.length ? Math.round(g / L.length * 100) : 0, wil(g, L.length).join('-'), +L.reduce((s, x) => s + res(x, m), 0).toFixed(1)]; }); }
-const fila = (L, m) => { const g = L.filter((x) => x.k.mfe >= m).length; return { n: L.length, ac: L.length ? +(g / L.length * 100).toFixed(0) : 0, mg: wil(g, L.length).join('-'), R: +L.reduce((s, x) => s + res(x, m), 0).toFixed(1) }; };
+function tabla(L) { return MUL.map((m) => { const T = L; L = lista_(T, m); const g = L.filter((x) => x.k.mfe >= m).length, f = [m, L.length, L.length ? Math.round(g / L.length * 100) : 0, wil(g, L.length).join('-'), +L.reduce((s, x) => s + res(x, m), 0).toFixed(1)]; L = T; return f; }); }
+const fila = (L, m) => { L = lista_(L, m); const g = L.filter((x) => x.k.mfe >= m).length; return { n: L.length, ac: L.length ? +(g / L.length * 100).toFixed(0) : 0, mg: wil(g, L.length).join('-'), R: +L.reduce((s, x) => s + res(x, m), 0).toFixed(1) }; };
 // Filtros: se eligen con el 70 % viejo y se comprueban con el 30 % nuevo.
 function filtros(L, F, minimo) {
   L = [...L].sort((a, b) => a.t - b.t); const c = Math.floor(L.length * .7), A = L.slice(0, c), B = L.slice(c), P = [];
@@ -119,11 +120,11 @@ for (const [k, L] of Object.entries(S)) {
   const a = [], b = [], hs = k === 'verdes' ? 168 : k === 'contra' ? 24 : 48;
   await enlotes(L.filter((x) => x.te && x.en), 8, async (x) => {
     const w = await (cache[x.s] ||= velas(x.s + 'USDT', '5m', ahora - 14 * 24 * H, ahora).then(num)), d = x.d || 1, g = recorrer(w, x.te, d, x.en, x.stop, hs); if (!g) return;
-    const y = sem.get(x.s + x.t), q = btcEn(x.t), o = { s: x.s, t: x.t, d, en: x.en, stop: x.stop, rp: Math.abs(x.en - x.stop) / x.en * 100, k: g, x: x.x, v: x.v, ch: x.ch, prev: x.prev, n: y?.n, sub: y?.sub, cae: y?.cae, btcT: (q.c - q.ema55) * d > 0, btcB: q.bias === d };
+    const y = sem.get(x.s + x.t), q = btcEn(x.t), o = { app: k === 'volumen' ? 0 : x, s: x.s, t: x.t, d, en: x.en, stop: x.stop, rp: Math.abs(x.en - x.stop) / x.en * 100, k: g, x: x.x, v: x.v, ch: x.ch, prev: x.prev, n: y?.n, sub: y?.sub, cae: y?.cae, btcT: (q.c - q.ema55) * d > 0, btcB: q.bias === d };
     a.push(o); if (g.stop) { const z = segunda(w, o, g, hs, 24); if (z) b.push(z); }
   });
   const G = { x: (x) => x.x, vol: (x) => x.v, ch: (x) => x.ch, prev: (x) => x.prev, sub: (x) => x.sub, cae: (x) => x.cae, riesgo: (x) => x.rp, btcTendencia: (x) => x.btcT, btcImpulso: (x) => x.btcB };
-  out[k] = { dias: dias(a), horas: hs, todas: tabla(a), stops: a.filter((x) => x.k.stop).length, segunda: tabla(b), ...(k === 'volumen' ? { filtros: filtros(a, G, 20), monedas: monedas(a, 1) } : {}) };
+  out[k] = { dias: dias(a), horas: hs, todas: tabla(a), stops: a.filter((x) => x.k.stop).length, segunda: tabla(b), ...(k === 'volumen' ? {} : { lista: a.map((x) => ({ s: x.s, t: new Date(x.t).toISOString().slice(0, 16), mfe: +x.k.mfe.toFixed(2), stop: !!x.k.stop, ab: !!x.k.ab, rp: +x.rp.toFixed(1), app: x.app })) }), ...(k === 'volumen' ? { filtros: filtros(a, G, 20), monedas: monedas(a, 1) } : {}) };
 }
 out.pedidos = pedidos; out.fallas = fallas; out.seg = Math.round((Date.now() - ahora) / 1000);
 mkdirSync('out', { recursive: true }); writeFileSync('out/r.json', JSON.stringify(out)); writeFileSync('out/index.html', 'ok'); console.log(JSON.stringify(out).length, out.seg, pedidos, fallas);
