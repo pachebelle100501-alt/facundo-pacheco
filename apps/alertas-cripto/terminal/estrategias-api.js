@@ -31,7 +31,8 @@
     const Q=info.symbols.filter(s=>s.quoteAsset==='USDT'&&s.status==='TRADING'&&s.baseAsset!=='BTC'&&R.sirve(s.baseAsset)&&hay.has(s.symbol)),total=Q.length;let leidas=0;
     await Promise.all(Array.from({length:16},async()=>{while(Q.length){const {symbol,baseAsset:s}=Q.shift();try{
       const c=R.preparar(await trae(`${BN}klines?symbol=${symbol}&interval=1w&limit=1000`));leidas++;const i=R.senales(c,debajo).at(-1),u=c.at(-1);
-      if(i>=c.length-5)L.push({s,t:c[i].at+7*D,ent:c[i].c,precio:u.c,max:c[i].max,cae:c[i].dd});
+      // Si ya volvió a caer debajo de su promedio, la compra dejó de estar vigente.
+      if(i>=c.length-5&&u.c>u.m20)L.push({s,t:c[i].at+7*D,ent:c[i].c,precio:u.c,max:c[i].max,cae:c[i].dd});
     }catch(e){}}}));
     if(leidas<total*.9)throw Error('faltan monedas');
     return {at:now,total,leidas,btcDebajo:debajo(B.at(-2).at),L:L.sort((a,b)=>b.t-a.t||b.cae-a.cae)};
