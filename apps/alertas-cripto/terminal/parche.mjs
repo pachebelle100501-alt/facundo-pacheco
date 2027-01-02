@@ -315,6 +315,6 @@ cambiar('terminal.js', [
 `],
   ['<span class="n">Entrada ${num(p.ent)}</span>${plazo(p)}</button>', '<span class="n">Entrada ${num(p.ent)}</span>${fuerza(p)}${plazo(p)}</button>'],
   ['${plazo(p)}<div id="r1"></div>', '${p.tl?`<p class="fzt">${fuerza(p)}</p>`:""}${plazo(p)}<div id="r1"></div>'],
-  ["${p.tl?' El modelo también sale si gira el impulso, y eso lo cerrás vos.':''}", "${p.tl?`${FuerzaLatino.NIVEL[p.fz]?` En los últimos 90 días, las de esta fuerza ${FuerzaLatino.NIVEL[p.fz].r}, contando comisiones.`:''} El modelo también sale si gira el impulso: la terminal la cierra sola si prendés «Salida de Trading Latino» en Cuenta.`:''}"],
+  ["${p.tl?' El modelo también sale si gira el impulso, y eso lo cerrás vos.':''}", "${p.tl?`${FuerzaLatino.NIVEL[p.fz]?` En los últimos 90 días, las de esta fuerza ${FuerzaLatino.NIVEL[p.fz].r}, contando comisiones.`:''} El modelo también sale si gira el impulso, y eso lo cerrás vos.`:''}"],
 ]);
 cambiar('terminal.html', [['.up{color:var(--up)}', '.fz{display:block;grid-column:1/-1;font-size:15px}.fz b{font-size:inherit}.fzt{margin:8px 0}.up{color:var(--up)}']]);

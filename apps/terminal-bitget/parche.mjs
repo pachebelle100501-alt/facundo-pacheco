@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } fr
 import { aplicarComun, cambiar, ESTILO } from '../grafico-comun/parche-comun.mjs';
 
 aplicarComun('publico');
-for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'latino-regla', 'enlace', 'capital', 'mis-operaciones']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
+for (const n of ['riesgo', 'gestion', 'gestion-regla', 'avisos-tp', 'permiso', 'sw', 'verde-regla', 'enlace', 'capital', 'mis-operaciones']) copyFileSync(new URL(`./publico/${n}.js`, import.meta.url), `publico/${n}.js`);
 
 cambiar('publico/app.js', [
   // Al abrir con la sesión guardada no se saca a la persona de donde ya entró (cortaba la carga del gráfico).
@@ -58,7 +58,7 @@ cambiar('publico/app.js', [
   ['    verCuenta();\n    await ponerParciales(con);', '    await gestion.alLeer();\n    if (con !== sesion) return;\n    verCuenta();\n    await ponerParciales(con);\n    if (con === sesion) gestion.despues();'],
   ["  $('v-cuenta').replaceChildren(hay ? formularioDesbloqueo()", "  $('v-cuenta').replaceChildren(...gestion.enBloqueada(), hay ? formularioDesbloqueo()"],
   ["    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),", "    ...gestion.panel(),\n    h('div', { className: 'botones' }, boton('Bloquear', () => bloquear())),"],
-  ["    !conStop && p('No veo un stop para esta posición.', 'alerta'),", "    !conStop && p('No veo un stop para esta posición.', 'alerta'),\n    gestion.tocado(x),\n    gestion.latina(x),"],
+  ["    !conStop && p('No veo un stop para esta posición.', 'alerta'),", "    !conStop && p('No veo un stop para esta posición.', 'alerta'),\n    gestion.tocado(x),"],
   ["      boton('Cerrar', (e) => conBoton(e.currentTarget, () => cerrar(x)), 'chico'),", '      gestion.botones(x),'],
   ["  if ($('dialogo').open) $('dialogo').close('');\n  verCuentaBloqueada();", "  if ($('dialogo').open) $('dialogo').close('');\n  gestion.pintar();\n  verCuentaBloqueada();"],
   ['        localStorage.removeItem(HUELLA);\n        bloquear();', "        localStorage.removeItem(HUELLA);\n        await gestion.olvidar().catch((error) => avisar(`No pude borrar todo: ${error.message}`));\n        bloquear();"],
@@ -76,8 +76,8 @@ cambiar('publico/app.js', [
   ["  ]).filter((l) => l.v > 0);", '  ]).concat(gestion.lineasEspera(symbol)).filter((l) => l.v > 0);'],
   ['mercado, plan, lineas, alLado,', 'mercado, plan, lineas, alMoverLinea: (l, v) => gestion.mover(l, v), alLado,'],
   ["${senal?.vence ? ` La señal vence el ${fecha(senal.vence)}.` : ''}", "${senal?.vence ? gestion.textoVence(senal.vence) : ''}"],
-  ["  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {", "  const esLatina = senal?.origen === 'Trading Latino' && senal.symbol === symbol && senal.posSide === v.posSide;\n  if (limite !== null) await gestion.anotarEntrada({ clientOid: orden.clientOid, symbol, posSide: v.posSide, vence: senal?.vence, demo: sesion.demo, latino: esLatina });\n  if (esLatina) await gestion.anotarLatina({ clientOid: orden.clientOid, symbol, posSide: v.posSide, demo: sesion.demo });\n  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {"],
-  ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    await gestion.olvidarLatina(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
+  ["  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {", "  if (limite !== null) await gestion.anotarEntrada({ clientOid: orden.clientOid, symbol, posSide: v.posSide, vence: senal?.vence, demo: sesion.demo });\n  try { await mandarOrden('/api/v3/trade/place-order', orden); } catch (error) {"],
+  ["    guardarPlan(orden.clientOid, null); // solo", "    await gestion.olvidarEntrada(orden.clientOid);\n    guardarPlan(orden.clientOid, null); // solo"],
   ["`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),", "`${o.qty} a ${Number(o.price) ? precio(o.price) : 'mercado'}`),\n    gestion.vence(o),"],
 ]);
 // Posiciones ordenadas, y órdenes que esperan con gráfico y edición.
