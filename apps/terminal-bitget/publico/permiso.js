@@ -47,6 +47,12 @@ export async function tomarVerde(id) {
   return !(antes || []).includes(id);
 }
 
+/** Igual, para cada toque que llega de la app de alertas. */
+export async function tomarToque(n) {
+  const antes = await cambiar('toques', (lista) => [...lista.filter((x) => x !== n), n].slice(-200));
+  return !(antes || []).includes(n);
+}
+
 // modos: para qué se puede usar con la app cerrada. be: stop a break even. baja: cancelar entradas vencidas. verde: abrir las compras en semáforo verde.
 export async function guardarPermiso({ clave, frase, llave, demo }, modos) {
   const cifra = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);

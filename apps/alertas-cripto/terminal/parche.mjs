@@ -117,7 +117,7 @@ module.exports=async function(req,res){`],
     ['Operar en Bitget (plata real)</a>`', `Operar en Bitget (plata real)</a><p style="margin:0 0 10px;font-size:14px">${NOTA}</p>\``],
   ]);
   appendFileSync('api/seguir.js', `\n${readFileSync(mio('enlace-api.js'), 'utf8')}`); // posiciones que deja la terminal
-  for (const f of ['seguir-solo.js', 'enlazar.js']) appendFileSync('terminal-real.js', readFileSync(mio(f), 'utf8'));
+  for (const f of ['seguir-solo.js', 'enlazar.js', 'toque.js']) appendFileSync('terminal-real.js', readFileSync(mio(f), 'utf8'));
   cambiar('latino-ui.js', [['tp:[p.target],vence:p.expires}', 'tp:[p.target],vence:p.expires,t:p.at}']]);
   cambiar('seguimiento.js', [
     ['te:o.te??null,seg:o.seg});', 'te:o.te??null,seg:o.seg,be:o.be||null,...(o.bit?{bit:true,bt:!!o.bt,ss:!!o.ss,stp:!!o.stp,sb:o.sb||null}:{})});'],
@@ -291,7 +291,8 @@ cambiar('terminal.html', [
 ]);
 tramo('terminal.html', '<details open><summary>Pasos de una orden</summary>', '<details><summary>Operar por tu cuenta</summary>', `<details open><summary>De la señal a la orden</summary><ol>
 <li>Tocá el aviso o la señal y mirá la entrada, el stop y los TP.</li>
-<li>Tocá <b>Operar en Bitget</b>. Se abre la terminal con la orden cargada, y la confirmás ahí con tu huella.</li>
+<li>Tocá <b>Abrir ahora con plata real</b>: la orden sale en ese toque, arriesgando el 1 % de tu cuenta. Si la terminal está bloqueada, te pide la huella. Con <b>Revisarla antes</b> queda cargada y la confirmás ahí.</li>
+<li>Para eso las dos apps tienen que estar enlazadas: se hace una sola vez, desde Cuenta en la terminal.</li>
 <li>Los TP, el break even y el cierre se manejan en la terminal.</li></ol></details>
 `);
 tramo('terminal.html', '<details><summary>Si algo falla</summary>', '<p class="n">Datos de la documentación de Bitget', '');
